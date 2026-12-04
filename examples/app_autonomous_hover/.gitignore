@@ -1,0 +1,6 @@
+build/
+cf2_ahover_*.bin
+test/build/
+tools/__pycache__/
+*.csv
+*.raw

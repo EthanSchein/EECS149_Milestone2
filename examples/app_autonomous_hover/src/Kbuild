@@ -1,0 +1,49 @@
+# Pure logic: no firmware dependencies, also unit-tested on the host (../test).
+obj-y += ahover_safety.o
+obj-y += ahover_trigger.o
+obj-y += ahover_ringlog.o
+obj-y += ahover_proto.o
+obj-y += ahover_rangestats.o
+
+# Firmware glue: tasks, logging, LEDs, state machine, command link.
+obj-y += ahover_main.o
+obj-y += ahover_sensors.o
+obj-y += ahover_datalog.o
+obj-y += ahover_flight.o
+obj-y += ahover_led.o
+obj-y += ahover_link.o
+obj-y += ahover_watchdog.o
+obj-y += ahover_summary.o
+
+# Exactly one actuator implementation is linked. The bench actuator does not
+# include or call the high-level commander, so a bench image cannot fly.
+ifeq ($(AHOVER_FLIGHT),1)
+obj-y += ahover_actuator_flight.o
+ccflags-y += -DAHOVER_FLIGHT_BUILD=1
+else
+obj-y += ahover_actuator_bench.o
+ccflags-y += -DAHOVER_FLIGHT_BUILD=0
+endif
+
+# Optional compile-time defaults, see ../Makefile.
+ifneq ($(AHOVER_HEIGHT),)
+ccflags-y += -DAHOVER_CFG_HEIGHT_M=$(AHOVER_HEIGHT)
+endif
+ifneq ($(AHOVER_HOVER_S),)
+ccflags-y += -DAHOVER_CFG_HOVER_S=$(AHOVER_HOVER_S)
+endif
+ifneq ($(AHOVER_UP_MPS),)
+ccflags-y += -DAHOVER_CFG_UP_MPS=$(AHOVER_UP_MPS)
+endif
+ifneq ($(AHOVER_DOWN_MPS),)
+ccflags-y += -DAHOVER_CFG_DOWN_MPS=$(AHOVER_DOWN_MPS)
+endif
+ifneq ($(AHOVER_SAMPLE_HZ),)
+ccflags-y += -DAHOVER_CFG_SAMPLE_HZ=$(AHOVER_SAMPLE_HZ)
+endif
+ifneq ($(AHOVER_LOG_CCM),)
+ccflags-y += -DAHOVER_LOG_CCM_RECORDS=$(AHOVER_LOG_CCM)
+endif
+ifneq ($(AHOVER_LOG_RAM),)
+ccflags-y += -DAHOVER_LOG_RAM_RECORDS=$(AHOVER_LOG_RAM)
+endif

@@ -1,0 +1,11 @@
+CONFIG_APP_ENABLE=y
+CONFIG_APP_PRIORITY=1
+CONFIG_APP_STACKSIZE=300
+#
+# Safety: the brushed Crazyflie 2.1 auto-arms by default. Require an explicit
+# arming request instead, so only this app (after its start gesture and
+# preflight checks) can arm the supervisor.
+CONFIG_MOTORS_REQUIRE_ARMING=y
+#
+# Keep the motors still while armed but not yet flying (brushed default).
+CONFIG_MOTORS_DEFAULT_IDLE_THRUST=0
