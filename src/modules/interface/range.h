@@ -27,6 +27,8 @@
 
 #pragma once
 
+#include <stdint.h>
+
 typedef enum {
     rangeFront=0,
     rangeBack,
@@ -52,6 +54,18 @@ void rangeSet(rangeDirection_t direction, float range_m);
  * @return Distance to an object in meter
  */
 float rangeGet(rangeDirection_t direction);
+
+/**
+ * Get the time of the latest update of a certain direction
+ *
+ * The drivers update a direction once per completed measurement, also when
+ * the measurement is invalid. Read the tick, then the range, then the tick
+ * again: if the two ticks differ a new sample arrived in between.
+ *
+ * @param direction Direction of the range
+ * @return System tick of the latest rangeSet() for the direction, 0 if never set
+ */
+uint32_t rangeGetUpdateTick(rangeDirection_t direction);
 
 /**
  * Enqueue a range measurement for distance to the ground in the current estimator.

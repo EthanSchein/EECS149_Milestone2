@@ -26,6 +26,9 @@
  */
 #include <stdint.h>
 
+#include "FreeRTOS.h"
+#include "task.h"
+
 #include "log.h"
 
 #include "range.h"
@@ -33,12 +36,26 @@
 #include "estimator.h"
 
 static uint16_t ranges[RANGE_T_END] = {0,};
+// Tick of the latest rangeSet() per direction, 0 = never. The drivers call
+// rangeSet() once per completed measurement (also when the measurement is
+// invalid), so this is the arrival time of the value in ranges[]. Consumers
+// need it to tell a new sample from a held one: the value alone cannot, since
+// consecutive readings are often identical.
+static uint32_t updateTicks[RANGE_T_END] = {0,};
 
 void rangeSet(rangeDirection_t direction, float range_m)
 {
   if (direction > (RANGE_T_END-1)) return;
 
   ranges[direction] = range_m * 1000;
+  updateTicks[direction] = xTaskGetTickCount();
+}
+
+uint32_t rangeGetUpdateTick(rangeDirection_t direction)
+{
+  if (direction > (RANGE_T_END-1)) return 0;
+
+  return updateTicks[direction];
 }
 
 float rangeGet(rangeDirection_t direction)
