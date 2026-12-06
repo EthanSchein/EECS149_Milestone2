@@ -1,20 +1,26 @@
 /**
- * ahover_watchdog.h - Independent check that the flight task is alive.
+ * ahover_watchdog.h - Independent check that the flight task is alive, and the
+ * failsafe landing if it is not.
  *
  * Runs in the sensor acquisition task (a different FreeRTOS task than the
- * state machine). If the flight task stops advancing its heartbeat for
- * AHOVER_WATCHDOG_STALL_MS while the drone is in TAKEOFF or HOVER, the
- * watchdog commands a controlled landing itself. Without it, a stalled flight
- * task would leave the high-level commander holding the hover setpoint until
- * the battery ran out.
+ * state machine and the core). The flight task sends a setpoint every 100 ms;
+ * if it stops, the supervisor would level the drone after 0.5 s, keep the last
+ * vertical speed, and after 2 s cut the motors and lock, wherever the drone
+ * is. Before that happens the watchdog takes over the setpoints: a fixed slow
+ * descent with no horizontal motion, motors off on the ground
+ * (ahoverFailsafe_t, ahover_safety.h). It needs nothing from the flight task
+ * or the core, which may be what stopped.
  */
 #pragma once
 
 #include <stdbool.h>
 #include <stdint.h>
 
-/** Call once per sensor sample. */
-void ahoverWatchdogCheck(uint32_t nowMs);
+#include "ahover_types.h"
 
-/** True once the watchdog has commanded a landing during this flight. */
+/** Call once per sensor sample, with that sample. */
+void ahoverWatchdogCheck(const ahoverSnapshot_t* s);
+
+/** True once the watchdog has taken over the landing of this flight. While it
+ *  is true the flight task must not send setpoints. */
 bool ahoverWatchdogTripped(void);

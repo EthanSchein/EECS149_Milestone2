@@ -1,6 +1,9 @@
 /**
- * ahover_main.c - Entry point of the autonomous hover app, plus its param and
- * log definitions.
+ * ahover_main.c - Entry point of the app, plus its param and log definitions.
+ *
+ * The app flies the InspectionDrone core (src/inspection/): a wall-following
+ * controller whose components carry assume-guarantee contracts that are
+ * evaluated at every step. The ahover_* modules are the platform around it.
  *
  * How the app layer starts (src/modules/src/app_handler.c, system.c):
  *  - With CONFIG_APP_ENABLE=y, systemInit() calls appInit() from the system
@@ -13,7 +16,7 @@
  * accepting registrations as soon as its CRTP task starts, which happens
  * before appMain() would run. Overriding appInit() is the documented way to
  * take control (docs/userguides/app_layer.md); no task is then created for
- * appMain(), so this file creates its own two tasks.
+ * appMain(), so this file creates its own tasks.
  *
  * Nothing here arms the drone or touches the motors. Those calls only exist
  * in ahover_actuator_flight.c, which is linked only into flight images.
@@ -32,6 +35,7 @@
 #include "ahover_config.h"
 #include "ahover_datalog.h"
 #include "ahover_flight.h"
+#include "ahover_hal.h"
 #include "ahover_led.h"
 #include "ahover_link.h"
 #include "ahover_main.h"
@@ -40,16 +44,9 @@
 ahoverParams_t ahoverParams = {
   .enable       = 0,
   .land         = 0,
-  .height       = AHOVER_DEFAULT_HEIGHT_M,
-  .hoverTime    = AHOVER_DEFAULT_HOVER_S,
-  .upRate       = AHOVER_DEFAULT_ASCENT_MPS,
-  .downRate     = AHOVER_DEFAULT_DESCENT_MPS,
-  .sampleHz     = AHOVER_DEFAULT_SAMPLE_HZ,
   .vbatTakeoff  = AHOVER_VBAT_TAKEOFF_MIN_V,
-  .vbatLand     = AHOVER_VBAT_LAND_V,
   .clearHoriz   = AHOVER_CLEAR_HORIZ_M,
   .geofence     = AHOVER_GEOFENCE_M,
-  .flowSqualMin = AHOVER_FLOW_SQUAL_MIN,
   .varZMax      = AHOVER_VARZ_MAX,
   .flightBuild  = AHOVER_FLIGHT_BUILD,
   .testStall    = 0,
@@ -58,7 +55,17 @@ ahoverParams_t ahoverParams = {
 
 ahoverTelemetry_t ahoverTlm;
 
+/* Filled in appInit(): most defaults are the core's own (a function, not
+ * constants), so that the two can never drift apart. */
+ahoverInspParams_t ahoverInspParams;
+
+ahoverInspTlm_t ahoverInsp = {
+  .mode = AHOVER_INSP_MODE_NONE,
+};
+
 void appInit(void) {
+  ahoverHalParamsDefault(&ahoverInspParams);
+
   /* Order matters: the memory handler must be registered here, before the
    * memory subsystem's task starts (see file comment). */
   ahoverDatalogInit();
@@ -75,34 +82,20 @@ void appMain(void) {
 }
 
 /**
- * Autonomous hover app settings. Profile values are latched when the preflight
- * sequence starts, so changes during a flight have no effect.
+ * Platform settings. Values are latched when the preflight sequence starts,
+ * so changes during a flight have no effect.
  */
 PARAM_GROUP_START(ahover)
 /** @brief 1 = accept the start gesture (set before unplugging USB). Cleared automatically at takeoff. */
 PARAM_ADD(PARAM_UINT8, enable, &ahoverParams.enable)
 /** @brief Set to 1 to land now (in flight) or cancel the preflight sequence. Self-clearing. */
 PARAM_ADD(PARAM_UINT8, land, &ahoverParams.land)
-/** @brief Target hover height [m], clamped to 0.2..1.5 */
-PARAM_ADD(PARAM_FLOAT, height, &ahoverParams.height)
-/** @brief Hover duration [s], clamped to 1..30 */
-PARAM_ADD(PARAM_FLOAT, hoverTime, &ahoverParams.hoverTime)
-/** @brief Ascent rate [m/s], clamped to 0.1..0.5 */
-PARAM_ADD(PARAM_FLOAT, upRate, &ahoverParams.upRate)
-/** @brief Descent rate [m/s], clamped to 0.1..0.5 */
-PARAM_ADD(PARAM_FLOAT, downRate, &ahoverParams.downRate)
-/** @brief Sensor acquisition and recording rate [Hz], clamped to 5..50 */
-PARAM_ADD(PARAM_UINT8, sampleHz, &ahoverParams.sampleHz)
 /** @brief Minimum resting battery voltage to start a flight [V] */
 PARAM_ADD(PARAM_FLOAT, vbatTakeoff, &ahoverParams.vbatTakeoff)
-/** @brief Land when the battery stays below this voltage [V] */
-PARAM_ADD(PARAM_FLOAT, vbatLand, &ahoverParams.vbatLand)
-/** @brief Minimum front/back/left/right clearance [m] */
+/** @brief Minimum clearance [m]: all four sides before takeoff; front (plus a speed-dependent margin), back and right in flight. The left side is the wall and belongs to the contracts. */
 PARAM_ADD(PARAM_FLOAT, clearHoriz, &ahoverParams.clearHoriz)
-/** @brief Maximum horizontal drift from the takeoff point [m] */
+/** @brief Maximum sideways drift from the takeoff point [m] (the corridor is 0.5 m longer than insp.endX at both ends) */
 PARAM_ADD(PARAM_FLOAT, geofence, &ahoverParams.geofence)
-/** @brief Land if motion.squal stays below this (0 = check disabled) */
-PARAM_ADD(PARAM_UINT8, flowSqualMin, &ahoverParams.flowSqualMin)
 /** @brief Land if kalman.varZ stays above this [m^2]; a filter reset gives 1.0 */
 PARAM_ADD(PARAM_FLOAT, varZMax, &ahoverParams.varZMax)
 /** @brief 1 if this image can fly, 0 for a bench image (read only) */
@@ -116,11 +109,54 @@ PARAM_ADD(PARAM_UINT8, horizDiag, &ahoverParams.horizDiag)
 PARAM_GROUP_STOP(ahover)
 
 /**
- * Autonomous hover app status. The raw measurements are available in the
- * firmware's own groups: range.*, motion.*, stateEstimate.*, pm.vbat.
+ * InspectionDrone mission and contract parameters. Defaults: the mission
+ * values from ahover_config.h, everything else from the core's
+ * insp_default_params(). Latched and clamped when the preflight sequence
+ * starts; an inconsistent set blocks the start (log insp.cfgBits).
+ */
+PARAM_GROUP_START(insp)
+/** @brief Forward speed along the wall [m/s], 0..0.6. 0 = stay at the takeoff point */
+PARAM_ADD(PARAM_FLOAT, cruise, &ahoverInspParams.cruise)
+/** @brief Distance along the wall at which the core holds position (DONE) [m] */
+PARAM_ADD(PARAM_FLOAT, endX, &ahoverInspParams.endX)
+/** @brief Time after takeoff at which the platform lands [s], 1..50 */
+PARAM_ADD(PARAM_FLOAT, missionS, &ahoverInspParams.missionS)
+/** @brief Time the end position is held before landing [s] */
+PARAM_ADD(PARAM_FLOAT, doneHoldS, &ahoverInspParams.doneHoldS)
+/** @brief Floor margin at which takeoff ends and A9 is checked [m], 0.3..1.5 */
+PARAM_ADD(PARAM_FLOAT, tkoffH, &ahoverInspParams.tkoffH)
+/** @brief Takeoff rate [m/s], 0.1..0.5 */
+PARAM_ADD(PARAM_FLOAT, upRate, &ahoverInspParams.upRate)
+/** @brief Landing rate [m/s], 0.1..0.5 */
+PARAM_ADD(PARAM_FLOAT, downRate, &ahoverInspParams.downRate)
+/** @brief Governor gain, both channels [1/s] */
+PARAM_ADD(PARAM_FLOAT, alpha, &ahoverInspParams.alpha)
+/** @brief Wall: clearance that must never be reached (d_min) [m] */
+PARAM_ADD(PARAM_FLOAT, wDMin, &ahoverInspParams.wDMin)
+/** @brief Wall: buffer [m]; the standoff is wDMin + wBuf */
+PARAM_ADD(PARAM_FLOAT, wBuf, &ahoverInspParams.wBuf)
+/** @brief Wall: fastest approach and retreat [m/s] */
+PARAM_ADD(PARAM_FLOAT, wRate, &ahoverInspParams.wRate)
+/** @brief Floor: clearance that must never be reached (d_min) [m] */
+PARAM_ADD(PARAM_FLOAT, fDMin, &ahoverInspParams.fDMin)
+/** @brief Floor: buffer [m]; the hold height is fDMin + fBuf */
+PARAM_ADD(PARAM_FLOAT, fBuf, &ahoverInspParams.fBuf)
+/** @brief Floor: fastest descent and climb under the governor [m/s] */
+PARAM_ADD(PARAM_FLOAT, fRate, &ahoverInspParams.fRate)
+/** @brief A6: land when the battery is below this [V] */
+PARAM_ADD(PARAM_FLOAT, vMin, &ahoverInspParams.vMin)
+/** @brief A6: land when motion.squal is below this */
+PARAM_ADD(PARAM_FLOAT, qMin, &ahoverInspParams.qMin)
+/** @brief A1: largest yaw from the takeoff heading at which the wall reading is trusted [deg] */
+PARAM_ADD(PARAM_FLOAT, psiMax, &ahoverInspParams.psiMaxDeg)
+PARAM_GROUP_STOP(insp)
+
+/**
+ * App status. The raw measurements are available in the firmware's own
+ * groups: range.*, motion.*, stateEstimate.*, pm.vbat.
  */
 LOG_GROUP_START(ahover)
-/** @brief App state: 0 INIT, 1 IDLE, 2 PREFLIGHT, 3 TAKEOFF, 4 HOVER, 5 LAND, 6 DONE, 7 FAULT */
+/** @brief App state: 0 INIT, 1 IDLE, 2 PREFLIGHT, 3 FLIGHT, 4 TOUCHDOWN, 5 DONE, 6 FAULT */
 LOG_ADD(LOG_UINT8, state, &ahoverTlm.state)
 /** @brief Last abort / landing / fault reason code (see ahover_types.h) */
 LOG_ADD(LOG_UINT8, reason, &ahoverTlm.reason)
@@ -138,9 +174,9 @@ LOG_ADD(LOG_UINT32, samples, &ahoverTlm.samples)
 LOG_ADD(LOG_UINT16, snapAge, &ahoverTlm.snapAgeMs)
 /** @brief Records currently held in the onboard log buffer */
 LOG_ADD(LOG_UINT16, recCount, &ahoverTlm.recCount)
-/** @brief Time since the takeoff command [ms] */
+/** @brief Time since the first setpoint of the flight [ms] */
 LOG_ADD(LOG_UINT32, airMs, &ahoverTlm.airMs)
-/** @brief Bit 4: an external setpoint source has priority over the HL commander; bit 6: supervisor armed; bit 7: horizontal clearance diagnostic-only (bench) */
+/** @brief Bit 4: an external setpoint source holds the commander; bit 6: supervisor armed; bit 7: horizontal clearance diagnostic-only (bench) */
 LOG_ADD(LOG_UINT8, flags, &ahoverTlm.flags)
 /** @brief Checks failing but not enforced (bench diagnostics), AHOVER_PF_* bits */
 LOG_ADD(LOG_UINT32, pfAdvisory, &ahoverTlm.pfAdvisory)
@@ -149,3 +185,63 @@ LOG_ADD(LOG_UINT8, horizRaw, &ahoverTlm.horizRaw)
 /** @brief Same, including the preflight hold (what the clearance check uses) */
 LOG_ADD(LOG_UINT8, horizHeld, &ahoverTlm.horizHeld)
 LOG_GROUP_STOP(ahover)
+
+/**
+ * The InspectionDrone core's view of the latest step: what the contracts were
+ * evaluated on and what they concluded. On the ground the margins come from a
+ * perception preview (flags bit 7), so the sensing can be checked on the bench.
+ */
+LOG_GROUP_START(insp)
+/** @brief Core mode: 0 TAKEOFF, 1 GOVERNED, 2 HOVER, 3 RETREAT, 4 LAND, 5 DONE, 6 REFUSED, 255 not flying */
+LOG_ADD(LOG_UINT8, mode, &ahoverInsp.mode)
+/** @brief Bit 0 wall margin valid, 1 floor margin valid, 2 A9 checked, 3 A9 ok, 4 A6 violated, 5 motors off, 6 landing requested by the platform, 7 preview (on the ground) */
+LOG_ADD(LOG_UINT8, flags, &ahoverInsp.flags)
+/** @brief Wall margin: left range, tilt- and yaw-corrected, median of 3 [m] */
+LOG_ADD(LOG_FLOAT, wallM, &ahoverInsp.wallM)
+/** @brief Floor margin: down range, tilt-corrected, median of 3 [m] */
+LOG_ADD(LOG_FLOAT, floorM, &ahoverInsp.floorM)
+/** @brief Wall governor command, positive = toward the wall [m/s] */
+LOG_ADD(LOG_FLOAT, wallCmd, &ahoverInsp.wallCmd)
+/** @brief Floor governor command, positive = down [m/s] */
+LOG_ADD(LOG_FLOAT, floorCmd, &ahoverInsp.floorCmd)
+/** @brief Body velocity setpoint sent, forward [m/s] */
+LOG_ADD(LOG_FLOAT, vx, &ahoverInsp.vx)
+/** @brief Body velocity setpoint sent, left = toward the wall [m/s] */
+LOG_ADD(LOG_FLOAT, vy, &ahoverInsp.vy)
+/** @brief Body velocity setpoint sent, up [m/s] */
+LOG_ADD(LOG_FLOAT, vz, &ahoverInsp.vz)
+/** @brief Distance flown along the wall since takeoff [m] */
+LOG_ADD(LOG_FLOAT, x, &ahoverInsp.x)
+/** @brief Wall monitors, 1 = violated (latched): bit 0 cap, 1 rate, 2 full, 3 prev, 4 next, 5 clearance */
+LOG_ADD(LOG_UINT8, monW, &ahoverInsp.monW)
+/** @brief Floor monitors, same bits */
+LOG_ADD(LOG_UINT8, monF, &ahoverInsp.monF)
+/** @brief Verdict of the last finished flight, on sensed data: 0 none, 1 PASS, 2 INCOMPLETE, 3 ASSUMPTION VIOLATED, 4 FAIL */
+LOG_ADD(LOG_UINT8, verdict, &ahoverInsp.verdict)
+/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall D_FREE beyond sensor range, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period */
+LOG_ADD(LOG_UINT8, cfgBits, &ahoverInsp.cfgBits)
+/** @brief Steps under contract with an invalid wall margin */
+LOG_ADD(LOG_UINT16, incW, &ahoverInsp.incW)
+/** @brief Steps under contract with an invalid floor margin */
+LOG_ADD(LOG_UINT16, incF, &ahoverInsp.incF)
+/** @brief G6 proxy: steps where the sideways velocity estimate was off the command by more than track_err */
+LOG_ADD(LOG_UINT16, trkW, &ahoverInsp.trkW)
+/** @brief G6 proxy: same for the vertical velocity */
+LOG_ADD(LOG_UINT16, trkF, &ahoverInsp.trkF)
+/** @brief Times RETREAT was entered this flight */
+LOG_ADD(LOG_UINT8, retreats, &ahoverInsp.retreats)
+/** @brief Times HOVER was entered this flight */
+LOG_ADD(LOG_UINT8, hovers, &ahoverInsp.hovers)
+/** @brief Duration of the last core step [us] */
+LOG_ADD(LOG_UINT16, stepUs, &ahoverInsp.stepUs)
+/** @brief Longest core step since boot [us] */
+LOG_ADD(LOG_UINT16, stepUsMax, &ahoverInsp.stepUsMax)
+/** @brief Age of the wall reading used at the step [ms], 255 = older */
+LOG_ADD(LOG_UINT8, wallAge, &ahoverInsp.wallAgeMs)
+/** @brief Age of the floor reading used at the step [ms], 255 = older */
+LOG_ADD(LOG_UINT8, floorAge, &ahoverInsp.floorAgeMs)
+/** @brief Smallest sensed wall margin under contract this flight [m] */
+LOG_ADD(LOG_FLOAT, minWall, &ahoverInsp.minWallM)
+/** @brief Smallest sensed floor margin under contract this flight [m] */
+LOG_ADD(LOG_FLOAT, minFloor, &ahoverInsp.minFloorM)
+LOG_GROUP_STOP(insp)

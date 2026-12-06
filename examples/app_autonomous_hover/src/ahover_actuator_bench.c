@@ -2,22 +2,24 @@
  * ahover_actuator_bench.c - Bench (dry-run) actuator. Linked by default.
  *
  * Guarantees of a bench image:
- *  - This file does not include crtp_commander_high_level.h and the app never
- *    calls any high-level commander function, so it cannot generate flight
- *    setpoints. (Check with: arm-none-eabi-nm on the app objects, see README.)
+ *  - This file does not include commander.h and never sends a setpoint, so the
+ *    app cannot make the motors turn. (Check with: arm-none-eabi-nm on the app
+ *    objects, see README.)
  *  - The only supervisor call that changes state is supervisorRequestArming(false):
  *    if anything arms the real supervisor (e.g. the Arm button in cfclient), it
- *    is disarmed again within one flight-loop period (50 ms). The motors are
+ *    is disarmed again within one flight-loop period (100 ms). The motors are
  *    only allowed to run while armed (supervisorAreMotorsAllowedToRun()).
  *
- * Everything else is simulated so the state machine, safety monitor, LEDs and
- * onboard log behave as in flight:
+ * Everything else is simulated so the core, the state machine, the envelope
+ * monitor, LEDs and the onboard log behave as in flight:
  *  - "arming" succeeds if the real supervisor could arm (supervisorCanArm());
- *  - takeoff/landing finish after height / rate seconds;
- *  - "flying" ends 2 s after the landing finishes, like the supervisor's
- *    thrust-based hysteresis.
- * Tumble / lock / crash flags still come from the real supervisor, so turning
- * the drone over during a dry run exercises the FAULT path.
+ *  - "flying" starts with the first velocity setpoint and ends 2 s after the
+ *    motors-off request, like the supervisor's thrust-based hysteresis.
+ * The sensors are real. Carried by hand, the drone goes through the core's
+ * modes exactly as it would in the air: lift it to the takeoff height for the
+ * A9 check, bring it toward the wall for the governor and RETREAT, cover a
+ * sensor for HOVER and LAND. Tumble / lock / crash flags still come from the
+ * real supervisor, so turning the drone over exercises the FAULT path.
  *
  * Exception not covered by this app: cfclient's propeller test (health
  * module) drives the motors directly when requested by the user.
@@ -42,26 +44,16 @@
 
 typedef enum {
   SIM_GROUND = 0,
-  SIM_TAKEOFF,
-  SIM_LANDING,
+  SIM_FLYING,
   SIM_SPINDOWN,
 } simPhase_t;
 
 static bool simArmed;
 static simPhase_t simPhase = SIM_GROUND;
 static uint32_t simPhaseStartMs;
-static uint32_t simDurationMs;
-static float simHeightM;
 
 static uint32_t nowMs(void) {
   return T2M(xTaskGetTickCount());
-}
-
-static uint32_t durationMs(float distanceM, float rateMps) {
-  if (!(rateMps > 0.0f) || !(distanceM > 0.0f)) {
-    return 0;
-  }
-  return (uint32_t)(1000.0f * distanceM / rateMps);
 }
 
 const char* ahoverActuatorName(void) {
@@ -75,18 +67,13 @@ void ahoverActuatorPeriodic(uint32_t now) {
     DEBUG_PRINT("[BENCH] arming request reverted: bench images never arm\n");
   }
 
-  if (simPhase == SIM_LANDING && (uint32_t)(now - simPhaseStartMs) >= simDurationMs) {
-    simPhase = SIM_SPINDOWN;
-    simPhaseStartMs = now;
-  } else if (simPhase == SIM_SPINDOWN && (uint32_t)(now - simPhaseStartMs) >= SIM_SPINDOWN_MS) {
+  if (simPhase == SIM_SPINDOWN && (uint32_t)(now - simPhaseStartMs) >= SIM_SPINDOWN_MS) {
     simPhase = SIM_GROUND;
     simPhaseStartMs = now;
   }
 }
 
 void ahoverActuatorGetStatus(ahoverSystemStatus_t* sys) {
-  const uint32_t now = nowMs();
-
   /* Real supervisor */
   sys->canArm  = supervisorCanArm();
   sys->tumbled = supervisorIsTumbled();
@@ -96,10 +83,7 @@ void ahoverActuatorGetStatus(ahoverSystemStatus_t* sys) {
   /* Simulated */
   sys->armed = simArmed;
   sys->canFly = simArmed;
-  sys->isFlying = (simPhase == SIM_TAKEOFF) || (simPhase == SIM_LANDING) || (simPhase == SIM_SPINDOWN);
-  sys->hlStopped = (simPhase == SIM_GROUND) || (simPhase == SIM_SPINDOWN);
-  sys->hlTrajFinished = (simPhase != SIM_LANDING && simPhase != SIM_TAKEOFF) ||
-                        ((uint32_t)(now - simPhaseStartMs) >= simDurationMs);
+  sys->isFlying = (simPhase == SIM_FLYING) || (simPhase == SIM_SPINDOWN);
 }
 
 bool ahoverActuatorArm(void) {
@@ -112,7 +96,7 @@ bool ahoverActuatorArm(void) {
 }
 
 bool ahoverActuatorDisarm(void) {
-  if (simPhase == SIM_TAKEOFF || simPhase == SIM_LANDING || simPhase == SIM_SPINDOWN) {
+  if (simPhase != SIM_GROUND) {
     return false;
   }
   if (simArmed) {
@@ -126,31 +110,28 @@ void ahoverActuatorHoldDisarmed(void) {
   /* The real supervisor is already held disarmed in ahoverActuatorPeriodic(). */
 }
 
-int ahoverActuatorTakeoff(float heightM, float velocityMps) {
-  if (!simArmed || simPhase != SIM_GROUND) {
-    return 1;
+void ahoverActuatorSetVelocity(float vx, float vy, float vz, float yawRateDps) {
+  (void)yawRateDps;
+  if (!simArmed) {
+    return;
   }
-  DEBUG_PRINT("[BENCH] would take off to %.2f m at %.2f m/s\n", (double)heightM, (double)velocityMps);
-  simHeightM = heightM;
-  simPhase = SIM_TAKEOFF;
-  simPhaseStartMs = nowMs();
-  simDurationMs = durationMs(heightM, velocityMps);
-  return 0;
+  /* Called every 100 ms: only report the start. The setpoints themselves are
+   * in the log (insp.vx/vy/vz) and in the onboard record. */
+  if (simPhase != SIM_FLYING) {
+    DEBUG_PRINT("[BENCH] would start flying: first setpoint vx %.2f vy %.2f vz %.2f m/s\n",
+                (double)vx, (double)vy, (double)vz);
+    simPhase = SIM_FLYING;
+    simPhaseStartMs = nowMs();
+  }
 }
 
-int ahoverActuatorLand(float velocityMps) {
-  if (simPhase != SIM_TAKEOFF) {
-    return 1;
+void ahoverActuatorMotorsOff(void) {
+  if (simPhase == SIM_FLYING) {
+    DEBUG_PRINT("[BENCH] would stop the motors now\n");
+    simPhase = SIM_SPINDOWN;
+    simPhaseStartMs = nowMs();
   }
-  DEBUG_PRINT("[BENCH] would land at %.2f m/s\n", (double)velocityMps);
-  simPhase = SIM_LANDING;
-  simPhaseStartMs = nowMs();
-  simDurationMs = durationMs(simHeightM, velocityMps);
-  return 0;
 }
 
-void ahoverActuatorStopMotorsBackstop(void) {
-  DEBUG_PRINT("[BENCH] would stop the trajectory planner (motors off)\n");
-  simPhase = SIM_SPINDOWN;
-  simPhaseStartMs = nowMs();
+void ahoverActuatorRelease(void) {
 }

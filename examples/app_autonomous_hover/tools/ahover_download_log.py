@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and decode the autonomous-hover app's onboard flight log.
+"""Download and decode the InspectionDrone app's onboard flight log.
 
 After landing, plug in USB (the drone keeps running on its battery, so the log
 in RAM survives), close cfclient, and run:
@@ -8,9 +8,19 @@ in RAM survives), close cfclient, and run:
     python3 ahover_download_log.py --raw flight1.raw   # also keep the raw image
     python3 ahover_download_log.py --from-file flight1.raw   # decode offline
 
+Without a cable: `python3 ahover_ble.py log` downloads the same image over
+Bluetooth (slower, about half a minute) and decodes it with this module.
+
+Then check the flight against the contracts:
+
+    python3 insp_check_flight.py flight1.csv
+
 The app exposes the log as a read-only MEM_TYPE_APP memory (type 0x18); this
 script reads it with cflib's memory API. The binary layout is defined in
-src/ahover_ringlog.h (32-byte header + ring of 44-byte records).
+src/ahover_ringlog.h: a 32-byte header, the parameter set the flight used, and
+a ring of 60-byte records, one per core step (the sensors, the state estimate,
+and the core's view of that step). The parameters are written next to the CSV
+as <name>.json, where insp_check_flight.py picks them up.
 
 Requires cflib for downloading (pip install cflib); decoding a raw file does
 not need cflib.
@@ -19,23 +29,32 @@ not need cflib.
 import argparse
 import csv
 import datetime
+import json
+import math
 import os
 import re
 import struct
 import sys
 import threading
 
-HEADER_FMT = '<IBBBBHHHHIIBBB5x'      # ahoverLogHeader_t, 32 bytes
-RECORD_FMT = '<IBB6HBBhh3h3h3hH'      # ahoverRecord_t, 44 bytes
+HEADER_FMT = '<IBBBBHHHHIIBBB5x'               # ahoverLogHeader_t, 32 bytes
+RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (version 2), 60 bytes
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 RECORD_SIZE = struct.calcsize(RECORD_FMT)
+LOG_VERSION = 2
 MAGIC = 0x31564841                     # "AHV1"
 NO_TARGET_MM = 32767
 INT16_MIN = -32768
 TYPE_APP = 0x18
 RANGE_NAMES = ['front', 'back', 'left', 'right', 'up', 'down']
+INSP_MODE_NONE = 0xFF                  # the core was not flying the drone
+# AHOVER_INSP_* (src/ahover_hal.h)
+INSP_FLAG_NAMES = ['wall_valid', 'floor_valid', 'a9_checked', 'a9_ok', 'a6_violated', 'motors_off', 'land_req',
+                   'preview']
+# AHOVER_MONBIT_* (src/ahover_hal.h): 1 = violated, latched
+MONITOR_NAMES = ['cap', 'rate', 'full', 'prev', 'next', 'clearance']
 
-assert HEADER_SIZE == 32 and RECORD_SIZE == 44
+assert HEADER_SIZE == 32 and RECORD_SIZE == 60
 
 
 def load_names():
@@ -59,7 +78,45 @@ def load_names():
     return states, reasons
 
 
+def load_param_names():
+    """Names of the logged parameters, in order (AHOVER_LOG_PARAM_LIST)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'ahover_ringlog.h')
+    try:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        return []
+    m = re.search(r'#define\s+AHOVER_LOG_PARAM_LIST\(X\)(.*?)\n\n', text, re.S)
+    return [n.lower() for n in re.findall(r'X\((\w+)\)', m.group(1))] if m else []
+
+
+def load_mode_names():
+    """Core mode names from the core's own header (single source of truth)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'inspection',
+                        'inspection_types_reallife.h')
+    try:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        return []
+    m = re.search(r'typedef enum \{(.*?)\}\s*insp_mode_t;', text, re.S)
+    return re.findall(r'INSP_MODE_(\w+)', m.group(1)) if m else []
+
+
 STATE_NAMES, REASON_NAMES = load_names()
+MODE_NAMES = load_mode_names()
+PARAM_NAMES = load_param_names()
+PREFIX_SIZE = HEADER_SIZE + 4 * len(PARAM_NAMES)      # offset of the first record
+
+
+def mode_name(code):
+    if code == INSP_MODE_NONE:
+        return ''
+    return MODE_NAMES[code] if code < len(MODE_NAMES) else str(code)
+
+
+def monitor_names(bits):
+    return '+'.join(n for i, n in enumerate(MONITOR_NAMES) if bits & (1 << i))
 
 
 def state_name(code):
@@ -78,9 +135,13 @@ def parse_header(blob):
     h = dict(zip(keys, fields))
     if h['magic'] != MAGIC:
         raise ValueError('bad magic 0x%08x: not an autonomous-hover log' % h['magic'])
-    if h['version'] != 1 or h['header_size'] != HEADER_SIZE or h['record_size'] != RECORD_SIZE:
-        raise ValueError('unsupported log format (version %d, header %d, record %d)'
-                         % (h['version'], h['header_size'], h['record_size']))
+    if not PARAM_NAMES:
+        raise ValueError('cannot read the parameter names from ../src/ahover_ringlog.h')
+    if h['version'] != LOG_VERSION or h['header_size'] != PREFIX_SIZE or h['record_size'] != RECORD_SIZE:
+        raise ValueError('unsupported log format (version %d, header %d, record %d): this tool reads '
+                         'version %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
+                         'with that revision of the tool.'
+                         % (h['version'], h['header_size'], h['record_size'], LOG_VERSION))
     return h
 
 
@@ -90,10 +151,12 @@ def decode_records(h, record_area):
     for k in range(h['count']):
         slot = (h['oldest_index'] + k) % h['capacity']
         f = struct.unpack_from(RECORD_FMT, record_area, slot * RECORD_SIZE)
-        time_ms, state, reason = f[0], f[1], f[2]
-        ranges_mm = f[3:9]
-        valid_bits, squal, flow_dx, flow_dy = f[9], f[10], f[11], f[12]
+        time_ms, state, reason, insp_mode, insp_flags = f[0:5]
+        ranges_mm = f[5:11]
+        valid_bits, squal = f[11], f[12]
         pos, vel, rpy, vbat_mv = f[13:16], f[16:19], f[19:22], f[22]
+        margin, gov, out = f[23:25], f[25:27], f[27:30]
+        mon, age = f[30:32], f[32:34]
 
         def scaled(v, s):
             return '' if v == INT16_MIN else round(v / s, 4)
@@ -108,12 +171,43 @@ def decode_records(h, record_area):
             row['%s_m' % name] = round(ranges_mm[i] / 1000.0, 3) if valid else ''
             row['%s_raw_mm' % name] = ranges_mm[i]
         row.update({
-            'flow_dx': flow_dx, 'flow_dy': flow_dy, 'flow_squal': squal,
+            'flow_squal': squal,
             'x_m': scaled(pos[0], 1000.0), 'y_m': scaled(pos[1], 1000.0), 'z_m': scaled(pos[2], 1000.0),
             'vx_mps': scaled(vel[0], 1000.0), 'vy_mps': scaled(vel[1], 1000.0), 'vz_mps': scaled(vel[2], 1000.0),
             'roll_deg': scaled(rpy[0], 100.0), 'pitch_deg': scaled(rpy[1], 100.0), 'yaw_deg': scaled(rpy[2], 100.0),
             'vbat_v': round(vbat_mv / 1000.0, 3),
         })
+
+        # The core's view of the step taken with the values above. In flight
+        # the columns are named as in the simulation's logs (mode, wall_margin,
+        # wall_cmd, vy_out, ...) so the two can be compared directly.
+        flying = insp_mode != INSP_MODE_NONE
+        preview = bool(insp_flags & 0x80)
+        have_core = flying or preview
+        row['mode'] = mode_name(insp_mode)
+        for i, name in enumerate(INSP_FLAG_NAMES):
+            row[name] = ((insp_flags >> i) & 1) if have_core else ''
+        row.update({
+            'wall_margin': scaled(margin[0], 1000.0) if have_core else '',
+            'floor_margin': scaled(margin[1], 1000.0) if have_core else '',
+            'wall_cmd': scaled(gov[0], 1000.0) if have_core else '',
+            'floor_cmd': scaled(gov[1], 1000.0) if have_core else '',
+            'vx_out': scaled(out[0], 1000.0) if flying else '',
+            'vy_out': scaled(out[1], 1000.0) if flying else '',
+            'vz_out': scaled(out[2], 1000.0) if flying else '',
+            'mon_wall': monitor_names(mon[0]) if flying else '',
+            'mon_floor': monitor_names(mon[1]) if flying else '',
+            'mon_wall_bits': mon[0] if flying else '',
+            'mon_floor_bits': mon[1] if flying else '',
+            'wall_age_ms': age[0] if have_core else '',
+            'floor_age_ms': age[1] if have_core else '',
+        })
+        # Body-frame sideways velocity estimate, as the core's G6 proxy sees it.
+        if '' not in (row['vx_mps'], row['vy_mps'], row['yaw_deg']):
+            yaw = math.radians(row['yaw_deg'])
+            row['vy_body_mps'] = round(-row['vx_mps'] * math.sin(yaw) + row['vy_mps'] * math.cos(yaw), 4)
+        else:
+            row['vy_body_mps'] = ''
         rows.append(row)
 
     if rows:
@@ -123,12 +217,45 @@ def decode_records(h, record_area):
     return rows
 
 
+def decode_single_record(raw):
+    """Decode one 60-byte record on its own (the live view over Bluetooth)."""
+    return decode_records({'count': 1, 'capacity': 1, 'oldest_index': 0}, raw)[0]
+
+
+def used_record_bytes(h):
+    """Bytes of the record area that hold records. A ring that has not wrapped
+    yet is filled from slot 0, so a download can stop after the last one."""
+    return min(h['count'], h['capacity']) * RECORD_SIZE
+
+
 def decode_image(image):
     h = parse_header(image)
-    need = HEADER_SIZE + h['capacity'] * RECORD_SIZE
+    need = PREFIX_SIZE + h['capacity'] * RECORD_SIZE
     if len(image) < need:
         raise ValueError('image truncated: %d bytes, expected %d' % (len(image), need))
-    return h, decode_records(h, image[HEADER_SIZE:need])
+    values = struct.unpack_from('<%df' % len(PARAM_NAMES), image, HEADER_SIZE)
+    h['params'] = {n: round(v, 6) for n, v in zip(PARAM_NAMES, values)}
+    return h, decode_records(h, image[PREFIX_SIZE:need])
+
+
+def session_info(h):
+    """What a checker needs to know about the session besides the records."""
+    return {
+        'flight_build': bool(h['flight_build']),
+        'final_state': state_name(h['final_state']),
+        'final_reason': reason_name(h['final_reason']),
+        'sample_hz': h['sample_hz'],
+        'records': h['count'],
+        'overwritten': max(0, h['total_written'] - h['capacity']),
+        'params': h['params'],
+    }
+
+
+def write_session_json(path, h):
+    with open(path, 'w') as f:
+        json.dump(session_info(h), f, indent=2)
+        f.write('\n')
+    print('wrote the session parameters to %s' % path)
 
 
 def print_summary(h, rows):
@@ -140,6 +267,11 @@ def print_summary(h, rows):
              max(0, h['total_written'] - h['capacity']), h['sample_hz']))
     if h['recording']:
         print('WARNING      : the drone was still recording; wait for the DONE/FAULT LED pattern for a stable log')
+    p = h['params']
+    print('parameters   : cruise %.2f m/s to %.1f m, takeoff %.2f m; wall d_min %.2f + buffer %.2f, '
+          'floor d_min %.2f + buffer %.2f; alpha %.1f /s'
+          % (p['cruise_speed'], p['end_x'], p['takeoff_height'], p['wall_d_min'], p['wall_buffer'],
+             p['floor_d_min'], p['floor_buffer'], p['alpha']))
     if rows:
         duration = rows[-1]['t_s']
         zs = [r['z_m'] for r in rows if r['z_m'] != '']
@@ -152,17 +284,31 @@ def print_summary(h, rows):
             if not states or states[-1] != r['state']:
                 states.append(r['state'])
         print('states       : %s' % ' -> '.join(states))
+        modes = []
+        for r in rows:
+            if r['mode'] and (not modes or modes[-1] != r['mode']):
+                modes.append(r['mode'])
+        if modes:
+            print('core modes   : %s' % ' -> '.join(modes))
+            print('contracts    : python3 insp_check_flight.py <the csv> checks this flight against them')
+
+
+CSV_COLUMNS = (['t_s', 'time_ms', 'state', 'reason', 'mode']
+               + ['wall_margin', 'wall_valid', 'floor_margin', 'floor_valid', 'wall_cmd', 'floor_cmd',
+                  'vx_out', 'vy_out', 'vz_out', 'mon_wall', 'mon_floor', 'wall_age_ms', 'floor_age_ms',
+                  'a9_checked', 'a9_ok', 'a6_violated', 'motors_off', 'land_req', 'preview']
+               + ['%s_m' % n for n in RANGE_NAMES]
+               + ['flow_squal', 'x_m', 'y_m', 'z_m', 'vx_mps', 'vy_mps', 'vz_mps', 'vy_body_mps',
+                  'roll_deg', 'pitch_deg', 'yaw_deg', 'vbat_v']
+               + ['%s_raw_mm' % n for n in RANGE_NAMES]
+               + ['mon_wall_bits', 'mon_floor_bits'])
 
 
 def write_csv(path, rows):
     if not rows:
         print('no records to write')
         return
-    columns = ['t_s', 'time_ms', 'state', 'reason']
-    columns += ['%s_m' % n for n in RANGE_NAMES]
-    columns += ['flow_dx', 'flow_dy', 'flow_squal', 'x_m', 'y_m', 'z_m', 'vx_mps', 'vy_mps', 'vz_mps',
-                'roll_deg', 'pitch_deg', 'yaw_deg', 'vbat_v']
-    columns += ['%s_raw_mm' % n for n in RANGE_NAMES]
+    columns = CSV_COLUMNS
     with open(path, 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
@@ -216,13 +362,13 @@ def download(uri):
         cf = scf.cf
         mems = cf.mem.get_mems(type_app)
         if not mems:
-            raise RuntimeError('no app memory found: is the autonomous-hover firmware flashed?')
+            raise RuntimeError('no app memory found: is the InspectionDrone firmware (cf2_insp_*.bin) flashed?')
         mem = mems[0]
         print('found app memory id %d, %d bytes' % (mem.id, mem.size))
 
         image = bytearray(read_memory(cf, mem, 0, HEADER_SIZE))
         h = parse_header(image)
-        total = HEADER_SIZE + h['capacity'] * RECORD_SIZE
+        total = PREFIX_SIZE + h['capacity'] * RECORD_SIZE
         chunk = 2048
         addr = HEADER_SIZE
         while addr < total:
@@ -254,8 +400,9 @@ def main():
 
     h, rows = decode_image(image)
     print_summary(h, rows)
-    out = args.csv or 'ahover_log_%s.csv' % datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+    out = args.csv or 'insp_log_%s.csv' % datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     write_csv(out, rows)
+    write_session_json(os.path.splitext(out)[0] + '.json', h)
     return 0
 
 

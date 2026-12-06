@@ -15,7 +15,7 @@
 #include "ahover_config.h"
 
 #define SUMMARY_KEY     "ahover/last"
-#define SUMMARY_VERSION 1
+#define SUMMARY_VERSION 2   /* 2: reason codes renumbered; verdict and margins added */
 
 typedef struct __attribute__((packed)) {
   uint8_t  version;
@@ -29,9 +29,13 @@ typedef struct __attribute__((packed)) {
   uint16_t minVbatMv;
   uint16_t maxDriftMm;    /* horizontal distance from takeoff    */
   uint16_t maxTiltCdeg;
+  uint8_t  verdict;       /* ahoverVerdict_t, on sensed data     */
+  uint8_t  finalMode;     /* insp_mode_t at the end, 0xFF = none */
+  int16_t  minWallMm;     /* smallest sensed margins under contract, */
+  int16_t  minFloorMm;    /* -1 = never under contract               */
 } ahoverSummary_t;
 
-_Static_assert(sizeof(ahoverSummary_t) == 20, "summary layout");
+_Static_assert(sizeof(ahoverSummary_t) == 26, "summary layout");
 
 /* Naturally aligned copy of the stored summary, published through the log
  * group below (the packed struct is only used for storage). */
@@ -47,6 +51,10 @@ static struct {
   uint16_t minVbatMv;
   uint16_t maxDriftMm;
   uint16_t maxTiltCdeg;
+  uint8_t  verdict;
+  uint8_t  finalMode;
+  int16_t  minWallMm;
+  int16_t  minFloorMm;
 } pub;
 
 static void publish(const ahoverSummary_t* s) {
@@ -60,6 +68,10 @@ static void publish(const ahoverSummary_t* s) {
   pub.minVbatMv   = s->minVbatMv;
   pub.maxDriftMm  = s->maxDriftMm;
   pub.maxTiltCdeg = s->maxTiltCdeg;
+  pub.verdict     = s->verdict;
+  pub.finalMode   = s->finalMode;
+  pub.minWallMm   = s->minWallMm;
+  pub.minFloorMm  = s->minFloorMm;
   pub.valid       = 1;
 }
 
@@ -68,6 +80,9 @@ static uint16_t flights;
 static float refX, refY;
 static float maxZ, minVbat, maxDrift, maxTilt;
 static bool inFlight;
+static uint8_t verdict;
+static uint8_t finalMode = 0xFF;
+static int16_t minWallMm = -1, minFloorMm = -1;
 
 void ahoverSummaryLoad(void) {
   ahoverSummary_t s;
@@ -86,6 +101,10 @@ void ahoverSummaryFlightStart(float x0, float y0) {
   maxDrift = 0.0f;
   maxTilt = 0.0f;
   inFlight = true;
+  verdict = 0;
+  finalMode = 0xFF;
+  minWallMm = -1;
+  minFloorMm = -1;
   if (flights < 0xFFFFu) {
     flights++;
   }
@@ -103,6 +122,21 @@ void ahoverSummaryUpdate(const ahoverSnapshot_t* s) {
   const float dy = s->y - refY;
   maxDrift = fmaxf(maxDrift, sqrtf(dx * dx + dy * dy));
   maxTilt = fmaxf(maxTilt, fmaxf(fabsf(s->roll), fabsf(s->pitch)));
+}
+
+static int16_t marginMm(float m) {
+  if (!(m >= 0.0f)) {
+    return -1;
+  }
+  const float mm = m * 1000.0f;
+  return (mm >= 32767.0f) ? 32767 : (int16_t)mm;
+}
+
+void ahoverSummarySetResult(uint8_t v, uint8_t mode, float minWallM, float minFloorM) {
+  verdict = v;
+  finalMode = mode;
+  minWallMm = marginMm(minWallM);
+  minFloorMm = marginMm(minFloorM);
 }
 
 static uint16_t toU16(float v, float scale) {
@@ -129,6 +163,14 @@ void ahoverSummaryStore(uint8_t finalState, uint8_t finalReason, uint16_t record
     s.minVbatMv = (minVbat < 98.0f) ? toU16(minVbat, 1000.0f) : 0;
     s.maxDriftMm = toU16(maxDrift, 1000.0f);
     s.maxTiltCdeg = toU16(maxTilt, 100.0f);
+    s.verdict = verdict;
+    s.finalMode = finalMode;
+    s.minWallMm = minWallMm;
+    s.minFloorMm = minFloorMm;
+  } else {
+    s.finalMode = 0xFF;
+    s.minWallMm = -1;
+    s.minFloorMm = -1;
   }
   inFlight = false;
 
@@ -166,4 +208,12 @@ LOG_ADD(LOG_UINT16, minVbat, &pub.minVbatMv)
 LOG_ADD(LOG_UINT16, maxDrift, &pub.maxDriftMm)
 /** @brief Maximum roll/pitch [0.01 deg] */
 LOG_ADD(LOG_UINT16, maxTilt, &pub.maxTiltCdeg)
+/** @brief Contract verdict on sensed data: 0 none, 1 PASS, 2 INCOMPLETE, 3 ASSUMPTION VIOLATED, 4 FAIL */
+LOG_ADD(LOG_UINT8, verdict, &pub.verdict)
+/** @brief Core mode at the end of the flight (see insp.mode), 255 = no flight */
+LOG_ADD(LOG_UINT8, mode, &pub.finalMode)
+/** @brief Smallest sensed wall margin under contract [mm], -1 = never under contract */
+LOG_ADD(LOG_INT16, minWall, &pub.minWallMm)
+/** @brief Smallest sensed floor margin under contract [mm], -1 = never under contract */
+LOG_ADD(LOG_INT16, minFloor, &pub.minFloorMm)
 LOG_GROUP_STOP(ahvLast)

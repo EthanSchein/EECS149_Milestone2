@@ -1,10 +1,11 @@
 /**
  * ahover_sensors.h - Periodic sensor acquisition, separate from flight logic.
  *
- * One FreeRTOS task samples all measurements at ahover.sampleHz (default
- * 10 Hz) with vTaskDelayUntil(), publishes the latest ahoverSnapshot_t, and
- * appends a compact record to the onboard log while a session is recording.
- * The flight task only *reads* snapshots; it never triggers acquisition.
+ * One FreeRTOS task samples all measurements every AHOVER_SAMPLE_PERIOD_MS
+ * (10 Hz, the core's step period) with vTaskDelayUntil(), publishes the
+ * latest ahoverSnapshot_t and wakes the flight task, which runs one cycle per
+ * sample. The flight task only *reads* snapshots; it never triggers
+ * acquisition. The same task runs the failsafe (ahover_watchdog.h).
  */
 #pragma once
 

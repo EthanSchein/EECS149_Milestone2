@@ -1,37 +1,47 @@
 /**
  * ahover_actuator_flight.c - Real actuation via the supervisor and the
- * high-level commander. Linked only into flight images (make AHOVER_FLIGHT=1).
+ * commander. Linked only into flight images (make AHOVER_FLIGHT=1).
  *
  * How the firmware pieces fit together (src/modules/src/stabilizer.c):
  *
  *  Every stabilizer step (1 kHz) the loop
  *   1. runs the state estimator (Kalman, fed by IMU + flow + ToF);
- *   2. blocks the high-level (HL) commander unless supervisorCanFly();
- *   3. asks the HL commander for a setpoint (if it is following a trajectory)
- *      and passes it to the commander with priority COMMANDER_PRIORITY_HIGHLEVEL;
- *   4. lets the supervisor update its state and, if needed, override the
- *      setpoint (e.g. null setpoint when locked/tumbled);
- *   5. runs the controller (PID by default) and drives the motors only if
+ *   2. takes the newest setpoint from the commander (the one with the highest
+ *      priority that was sent last);
+ *   3. lets the supervisor update its state and, if needed, override the
+ *      setpoint (e.g. null setpoint when locked/tumbled, level attitude when
+ *      the setpoint is older than 0.5 s);
+ *   4. runs the controller (PID by default) and drives the motors only if
  *      supervisorAreMotorsAllowedToRun().
  *
  *  So this app never touches motors or the controller directly. It:
  *   - arms through supervisorRequestArming(true) (only accepted in the
  *     supervisor state "pre-flight checks passed", see supervisorCanArm());
- *   - plans trajectories with crtpCommanderHighLevelTakeoffWithVelocity() /
- *     LandWithVelocity(). The HL commander then generates smooth position
- *     setpoints onboard every step, so no radio link or streaming is needed
- *     and the supervisor's commander watchdog stays satisfied;
- *   - relies on the planner's LANDING mode, which switches the motors off
- *     itself when the landing trajectory ends (planner.c: LANDING -> IDLE,
- *     crtp_commander_high_level.c: IDLE -> null setpoint).
+ *   - sends the core's velocity setpoint with commanderSetSetpoint() once per
+ *     core step (100 ms). The setpoint stays in force until the next one, the
+ *     firmware's velocity PID (100 Hz) and attitude PID (500 Hz) track it;
+ *   - stops the motors with a null setpoint, as the CRTP "stop" setpoint does.
+ *
+ *  Setpoint mapping (the same modes as the CRTP velocity setpoints):
+ *     mode.x/y/z = modeVelocity, velocity_body = true   body-frame velocity
+ *     mode.yaw   = modeVelocity, attitudeRate.yaw       yaw rate, deg/s
+ *  The controller integrates the yaw rate into a yaw angle setpoint, so the
+ *  core's "yaw rate = -k * yaw" pulls the heading back to the takeoff heading.
+ *
+ *  Priority: the app uses the highest commander priority. Setpoints streamed
+ *  by a CRTP client (USB or Bluetooth) and high-level commands rank lower and
+ *  are ignored while the app is flying; the supervisor's emergency stop is not
+ *  a setpoint and always works.
  *
  *  All supervisor protections (tumble/crash detection, emergency stop,
  *  commander watchdog, preflight and landing timeouts) stay active.
  */
 #include "ahover_actuator.h"
 
+#include <string.h>
+
 #include "autoconf.h"
-#include "crtp_commander_high_level.h"
+#include "commander.h"
 #include "supervisor.h"
 
 #define DEBUG_MODULE "AHOVER"
@@ -54,6 +64,8 @@
 #error "This app expects CONFIG_MOTORS_DEFAULT_IDLE_THRUST=0 (see app-config)"
 #endif
 
+#define SETPOINT_PRIORITY COMMANDER_PRIORITY_EXTRX
+
 const char* ahoverActuatorName(void) {
   return "FLIGHT image (can arm and fly)";
 }
@@ -70,8 +82,6 @@ void ahoverActuatorGetStatus(ahoverSystemStatus_t* sys) {
   sys->tumbled  = supervisorIsTumbled();
   sys->locked   = supervisorIsLocked();
   sys->crashed  = supervisorIsCrashed();
-  sys->hlStopped      = crtpCommanderHighLevelIsStopped();
-  sys->hlTrajFinished = crtpCommanderHighLevelIsTrajectoryFinished();
 }
 
 bool ahoverActuatorArm(void) {
@@ -97,20 +107,28 @@ void ahoverActuatorHoldDisarmed(void) {
   }
 }
 
-int ahoverActuatorTakeoff(float heightM, float velocityMps) {
-  /* relative = false: heightM is an absolute z. Uses the current yaw, so the
-   * heading at takeoff is held; x/y of the trajectory are the current
-   * position, so the drone hovers above its takeoff point. */
-  return crtpCommanderHighLevelTakeoffWithVelocity(heightM, velocityMps, false);
+void ahoverActuatorSetVelocity(float vx, float vy, float vz, float yawRateDps) {
+  setpoint_t sp;
+  memset(&sp, 0, sizeof(sp));
+  sp.mode.x = modeVelocity;
+  sp.mode.y = modeVelocity;
+  sp.mode.z = modeVelocity;
+  sp.velocity.x = vx;
+  sp.velocity.y = vy;
+  sp.velocity.z = vz;
+  sp.velocity_body = true;
+  sp.mode.yaw = modeVelocity;
+  sp.attitudeRate.yaw = yawRateDps;
+  commanderSetSetpoint(&sp, SETPOINT_PRIORITY);
 }
 
-int ahoverActuatorLand(float velocityMps) {
-  /* Absolute target z = 0. Note: the planner also accepts a landing request
-   * from the ground (it would spin up), so the state machine only calls this
-   * from TAKEOFF or HOVER. */
-  return crtpCommanderHighLevelLandWithVelocity(0.0f, velocityMps, false);
+void ahoverActuatorMotorsOff(void) {
+  /* All modes disabled and zero thrust: the controller cuts the power. */
+  setpoint_t sp;
+  memset(&sp, 0, sizeof(sp));
+  commanderSetSetpoint(&sp, SETPOINT_PRIORITY);
 }
 
-void ahoverActuatorStopMotorsBackstop(void) {
-  crtpCommanderHighLevelStop();
+void ahoverActuatorRelease(void) {
+  commanderRelaxPriority();
 }

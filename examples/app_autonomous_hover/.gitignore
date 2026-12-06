@@ -1,6 +1,8 @@
 build/
 cf2_ahover_*.bin
+cf2_insp_*.bin
 test/build/
 tools/__pycache__/
 *.csv
 *.raw
+flights/

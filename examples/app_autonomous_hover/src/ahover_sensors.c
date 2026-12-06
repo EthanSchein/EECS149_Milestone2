@@ -9,6 +9,13 @@
  *                                   when the sensor reports no valid target)
  *   range.zrange                    uint16 mm   Flow deck v2 downward VL53L1
  *                                   (zranger2.c, every 25 ms; fused by Kalman)
+ *   rangeGetUpdateTick()            tick        when the driver published each
+ *                                   of the six values (range.h). This is the
+ *                                   one addition this app makes to the core
+ *                                   firmware: the contracts' freshness rule
+ *                                   needs to tell a new sample from a held one,
+ *                                   and the value alone cannot (in flight logs
+ *                                   6-17 % of consecutive readings are equal).
  *   motion.deltaX/deltaY            int16 px    Flow deck PMW3901 (flowdeck_v1v2.c,
  *   motion.squal / motion.motion    uint8       every 10 ms; fused by Kalman)
  *   stateEstimate.x/y/z/vx/vy/vz    float m,m/s Kalman estimator output
@@ -22,6 +29,10 @@
  *
  * The C function rangeGet() in range.h is NOT used: its comment says it
  * returns meters, but range.c returns the stored millimetre value.
+ *
+ * One sample is taken every AHOVER_SAMPLE_PERIOD_MS and the flight task is
+ * woken straight away, so the core steps on data that is microseconds old on
+ * the app side: the only age left is the drivers' own.
  *
  * logGetFloat()/logGetInt() ASSERT on an invalid ID, so every ID is validated
  * once at start-up; if any is missing the task publishes nothing and the
@@ -38,6 +49,7 @@
 
 #include "log.h"
 #include "pm.h"
+#include "range.h"
 #include "static_mem.h"
 #include "system.h"
 
@@ -45,11 +57,17 @@
 #include "debug.h"
 
 #include "ahover_config.h"
-#include "ahover_datalog.h"
 #include "ahover_flight.h"
 #include "ahover_main.h"
 #include "ahover_safety.h"
 #include "ahover_watchdog.h"
+
+/* rangeMm[] and rangeUpdateMs[] are indexed with the app's enum, the driver's
+ * table with the firmware's: they must agree. */
+_Static_assert((int)rangeFront == AHOVER_RANGE_FRONT && (int)rangeBack == AHOVER_RANGE_BACK &&
+               (int)rangeLeft == AHOVER_RANGE_LEFT && (int)rangeRight == AHOVER_RANGE_RIGHT &&
+               (int)rangeUp == AHOVER_RANGE_UP && (int)rangeDown == AHOVER_RANGE_DOWN,
+               "range direction order differs between the app and range.h");
 
 typedef struct {
   logVarId_t range[AHOVER_RANGE_COUNT];
@@ -117,8 +135,18 @@ static void acquire(ahoverSnapshot_t* s, uint32_t seq) {
   s->seq = seq;
 
   for (int i = 0; i < AHOVER_RANGE_COUNT; i++) {
-    const uint16_t mm = (uint16_t)logGetUint(ids.range[i]);
+    /* The driver writes the value, then its tick. Reading tick, value, tick
+     * detects an update in between; the second read then belongs to the
+     * second tick. */
+    uint32_t tick = rangeGetUpdateTick((rangeDirection_t)i);
+    uint16_t mm = (uint16_t)logGetUint(ids.range[i]);
+    const uint32_t tickAfter = rangeGetUpdateTick((rangeDirection_t)i);
+    if (tickAfter != tick) {
+      mm = (uint16_t)logGetUint(ids.range[i]);
+      tick = tickAfter;
+    }
     s->rangeMm[i] = mm;
+    s->rangeUpdateMs[i] = T2M(tick);
     if (ahoverRangeRawIsValid(mm)) {
       s->rangeValid |= (uint8_t)(1u << i);
     }
@@ -153,56 +181,6 @@ static void acquire(ahoverSnapshot_t* s, uint32_t seq) {
   s->batteryLow = pmIsBatteryLow();
 }
 
-static int16_t toI16(float v, float scale) {
-  if (!isfinite(v)) {
-    return INT16_MIN;
-  }
-  const float scaled = v * scale;
-  if (scaled >= 32767.0f) {
-    return INT16_MAX;
-  }
-  if (scaled <= -32767.0f) {
-    return -32767;
-  }
-  return (int16_t)(scaled + ((scaled >= 0.0f) ? 0.5f : -0.5f));
-}
-
-static void toRecord(const ahoverSnapshot_t* s, ahoverRecord_t* r) {
-  memset(r, 0, sizeof(*r));
-  r->timeMs = s->timeMs;
-  r->state = ahoverFlightGetState();
-  r->reason = ahoverWatchdogTripped() ? (uint8_t)AHOVER_REASON_WATCHDOG_LAND : ahoverFlightGetReason();
-  for (int i = 0; i < AHOVER_RANGE_COUNT; i++) {
-    r->rangeMm[i] = s->rangeMm[i];
-  }
-  r->rangeValid = s->rangeValid;
-  r->flowSqual = s->flowSqual;
-  r->flowDx = s->flowDx;
-  r->flowDy = s->flowDy;
-  r->posMm[0] = toI16(s->x, 1000.0f);
-  r->posMm[1] = toI16(s->y, 1000.0f);
-  r->posMm[2] = toI16(s->z, 1000.0f);
-  r->velMmps[0] = toI16(s->vx, 1000.0f);
-  r->velMmps[1] = toI16(s->vy, 1000.0f);
-  r->velMmps[2] = toI16(s->vz, 1000.0f);
-  r->rpyCdeg[0] = toI16(s->roll, 100.0f);
-  r->rpyCdeg[1] = toI16(s->pitch, 100.0f);
-  r->rpyCdeg[2] = toI16(s->yaw, 100.0f);
-  const float mv = isfinite(s->vbat) ? s->vbat * 1000.0f : 0.0f;
-  r->vbatMv = (mv > 0.0f && mv < 65535.0f) ? (uint16_t)mv : 0;
-}
-
-static uint32_t periodMs(void) {
-  uint8_t hz = ahoverParams.sampleHz;
-  if (hz < AHOVER_SAMPLE_HZ_MIN) {
-    hz = AHOVER_SAMPLE_HZ_MIN;
-  }
-  if (hz > AHOVER_SAMPLE_HZ_MAX) {
-    hz = AHOVER_SAMPLE_HZ_MAX;
-  }
-  return 1000u / hz;
-}
-
 static void ahoverSensorTask(void* param) {
   (void)param;
   systemWaitStart();
@@ -220,8 +198,9 @@ static void ahoverSensorTask(void* param) {
   TickType_t lastWake = xTaskGetTickCount();
   while (1) {
     /* vTaskDelayUntil gives a fixed sampling period independent of how long
-     * one acquisition takes (it is ~tens of microseconds). */
-    vTaskDelayUntil(&lastWake, M2T(periodMs()));
+     * one acquisition takes (it is ~tens of microseconds). This period is the
+     * core's step period T. */
+    vTaskDelayUntil(&lastWake, M2T(AHOVER_SAMPLE_PERIOD_MS));
 
     ahoverSnapshot_t s;
     acquire(&s, ++seq);
@@ -231,18 +210,14 @@ static void ahoverSensorTask(void* param) {
     ahoverRangeStatsUpdate(&rangeStats, &s, ahoverClampClearHoriz(ahoverParams.clearHoriz));
     xSemaphoreGive(snapLock);
 
-    /* Independent of the flight task: lands if that task stops running. */
-    ahoverWatchdogCheck(s.timeMs);
+    /* One sample, one cycle of the flight task (state machine + core step). */
+    ahoverFlightNotifySample();
 
-    if (ahoverDatalogIsRecording()) {
-      ahoverRecord_t rec;
-      toRecord(&s, &rec);
-      ahoverDatalogAppend(&rec);
-    }
+    /* Independent of the flight task: lands if that task stops running. */
+    ahoverWatchdogCheck(&s);
 
     ahoverTlm.samples = seq;
     ahoverTlm.rangeValid = s.rangeValid;
-    ahoverTlm.recCount = ahoverDatalogCount();
   }
 }
 

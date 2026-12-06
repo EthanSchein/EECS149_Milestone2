@@ -5,7 +5,11 @@
  * (see ahover_datalog.c and tools/ahover_download_log.py):
  *
  *   offset 0                : ahoverLogHeader_t (32 bytes)
- *   offset 32 + i*44        : ring slot i (raw ring order)
+ *   offset 32               : ahoverLogParams_t (112 bytes): the parameter set
+ *                             the session flew with
+ *   offset 144 + i*60       : ring slot i (raw ring order)
+ *
+ * header.headerSize is the offset of slot 0 (144).
  *
  * The oldest record is in slot header.oldestIndex; header.count records are
  * valid, wrapping around at header.capacity. All fields are little-endian.
@@ -18,28 +22,87 @@
 #include <stdint.h>
 
 #define AHOVER_LOG_MAGIC   0x31564841u   /* "AHV1" as little-endian bytes */
-#define AHOVER_LOG_VERSION 1
+/* Version 2: one record per core step, with the core's view of that step
+ * (mode, margins, governor commands, the setpoint sent, monitor verdicts), so
+ * a flight can be checked offline the way a simulation run is. */
+#define AHOVER_LOG_VERSION 2
 
 typedef struct __attribute__((packed)) {
+  /* Platform */
   uint32_t timeMs;        /* ms since boot                                   */
   uint8_t  state;         /* ahoverState_t                                   */
   uint8_t  reason;        /* last ahoverReason_t                             */
+  /* Core, as of the step taken with the sensor values below */
+  uint8_t  inspMode;      /* insp_mode_t; 0xFF = core not flying             */
+  uint8_t  inspFlags;     /* AHOVER_INSP_* (ahover_hal.h)                    */
+  /* Sensors and estimate */
   uint16_t rangeMm[6];    /* front, back, left, right, up, down; raw mm,
                              32767 = no target                               */
   uint8_t  rangeValid;    /* bit i: rangeMm[i] valid                         */
   uint8_t  flowSqual;
-  int16_t  flowDx;        /* raw pixels                                      */
-  int16_t  flowDy;
   int16_t  posMm[3];      /* x, y, z  [mm]    INT16_MIN = not finite         */
-  int16_t  velMmps[3];    /* vx, vy, vz [mm/s]                               */
+  int16_t  velMmps[3];    /* vx, vy, vz [mm/s], world frame                  */
   int16_t  rpyCdeg[3];    /* roll, pitch, yaw [0.01 deg]                     */
   uint16_t vbatMv;
+  /* Core */
+  int16_t  marginMm[2];   /* wall, floor: tilt-corrected, median-filtered    */
+  int16_t  govCmdMmps[2]; /* wall, floor: governor command (+ = closing)     */
+  int16_t  outMmps[3];    /* body velocity setpoint sent: vx, vy, vz         */
+  uint8_t  monBits[2];    /* wall, floor: AHOVER_MONBIT_* (1 = violated)     */
+  uint8_t  ageMs[2];      /* wall, floor: age of the reading used, ms
+                             (255 = older)                                   */
 } ahoverRecord_t;
+
+/* The parameters latched for the session, so that a log can be checked
+ * against the contracts without guessing which values were in force. One
+ * float each, in this order; the tools read the names from here. */
+#define AHOVER_LOG_PARAM_LIST(X) \
+  X(T)                  /* s, core step period                       */ \
+  X(CRUISE_SPEED)       /* m/s                                       */ \
+  X(END_X)              /* m                                         */ \
+  X(TAKEOFF_HEIGHT)     /* m                                         */ \
+  X(TAKEOFF_RATE)       /* m/s                                       */ \
+  X(LAND_RATE)          /* m/s                                       */ \
+  X(MISSION_S)          /* s, platform                               */ \
+  X(DONE_HOLD_S)        /* s, platform                               */ \
+  X(ALPHA)              /* 1/s                                       */ \
+  X(WALL_D_MIN)         /* m                                         */ \
+  X(WALL_BUFFER)        /* m                                         */ \
+  X(WALL_MAX_RATE)      /* m/s                                       */ \
+  X(WALL_MAX_RETREAT)   /* m/s                                       */ \
+  X(WALL_EPS)           /* m                                         */ \
+  X(WALL_R_MAX_USED)    /* m                                         */ \
+  X(FLOOR_D_MIN)        /* m                                         */ \
+  X(FLOOR_BUFFER)       /* m                                         */ \
+  X(FLOOR_MAX_RATE)     /* m/s                                       */ \
+  X(FLOOR_MAX_RETREAT)  /* m/s                                       */ \
+  X(FLOOR_EPS)          /* m                                         */ \
+  X(FLOOR_R_MAX_USED)   /* m                                         */ \
+  X(V_MIN)              /* V                                         */ \
+  X(Q_MIN)              /* motion.squal                              */ \
+  X(PSI_MAX)            /* rad                                       */ \
+  X(THETA_MAX)          /* rad                                       */ \
+  X(RETREAT_EXIT)       /* m                                         */ \
+  X(TRACK_ERR)          /* m/s                                       */ \
+  X(HOVER_TIMEOUT)      /* s                                         */
+
+typedef enum {
+#define AHOVER_X(name) AHOVER_LOG_PARAM_##name,
+  AHOVER_LOG_PARAM_LIST(AHOVER_X)
+#undef AHOVER_X
+  AHOVER_LOG_PARAM_COUNT
+} ahoverLogParamIdx_t;
+
+/* Floats only: no padding, so no packing needed (and none wanted: the values
+ * are written through ordinary float pointers). */
+typedef struct {
+  float v[AHOVER_LOG_PARAM_COUNT];
+} ahoverLogParams_t;
 
 typedef struct __attribute__((packed)) {
   uint32_t magic;
   uint8_t  version;
-  uint8_t  headerSize;
+  uint8_t  headerSize;    /* offset of the first record: header + parameters */
   uint8_t  recordSize;
   uint8_t  flightBuild;   /* 1 = flight image, 0 = bench image               */
   uint16_t capacity;
@@ -54,8 +117,9 @@ typedef struct __attribute__((packed)) {
   uint8_t  reserved[5];
 } ahoverLogHeader_t;
 
-_Static_assert(sizeof(ahoverRecord_t) == 44, "record layout is part of the download format");
+_Static_assert(sizeof(ahoverRecord_t) == 60, "record layout is part of the download format");
 _Static_assert(sizeof(ahoverLogHeader_t) == 32, "header layout is part of the download format");
+_Static_assert(sizeof(ahoverLogParams_t) == 112, "parameter block layout is part of the download format");
 
 /* Slots 0..n0-1 live in seg0, slots n0..n0+n1-1 in seg1. The two segments
  * allow the ring to span CCM and main RAM; clients only see slot numbers. */
@@ -77,6 +141,7 @@ typedef struct {
   uint8_t  finalReason;
   uint16_t sampleHz;
   uint32_t sessionStartMs;
+  ahoverLogParams_t params;
 } ahoverLogMeta_t;
 
 void     ahoverRingInit(ahoverRing_t* r, ahoverRecord_t* seg0, uint16_t n0,
@@ -86,6 +151,10 @@ void     ahoverRingPush(ahoverRing_t* r, const ahoverRecord_t* rec);
 uint16_t ahoverRingOldestIndex(const ahoverRing_t* r);
 uint32_t ahoverRingImageSize(const ahoverRing_t* r);
 void     ahoverRingMakeHeader(const ahoverRing_t* r, const ahoverLogMeta_t* meta, ahoverLogHeader_t* h);
+
+/** True if a read of @p len bytes at @p addr includes any byte of the record
+ *  slots (as opposed to the header and the parameter block only). */
+bool     ahoverRingTouchesRecords(const ahoverRing_t* r, uint32_t addr, uint32_t len);
 
 /** Copy @p len bytes of the image starting at @p addr. False if out of range. */
 bool     ahoverRingReadImage(const ahoverRing_t* r, const ahoverLogMeta_t* meta,

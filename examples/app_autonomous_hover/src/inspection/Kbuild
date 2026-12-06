@@ -1,0 +1,11 @@
+# InspectionDrone core: copied unchanged from the simulation repository
+# (crazyflie-inspection-sim, controllers_shared/c_based/inspection_reallife).
+# Do not edit these files here: change them in the simulation, re-run its
+# tests and runs, then copy them again (see ../../README.md, "The core").
+# `make -C test core-check` verifies the copies against CORE.sha256.
+obj-y += ranger_reallife.o
+obj-y += margin_estimator_reallife.o
+obj-y += channel_governor_reallife.o
+obj-y += actuation_reallife.o
+obj-y += monitors_reallife.o
+obj-y += inspection_drone_reallife.o

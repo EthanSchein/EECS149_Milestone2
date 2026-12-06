@@ -1,5 +1,5 @@
 /**
- * ahover_safety.c - Pure safety logic. See ahover_safety.h.
+ * ahover_safety.c - Pure platform safety logic. See ahover_safety.h.
  *
  * Comparisons are written as `!(value <= limit)` so that a NaN value counts as
  * a violation instead of silently passing.
@@ -53,27 +53,24 @@ void ahoverLimitsDefault(ahoverLimits_t* lim) {
   lim->clearHorizM            = AHOVER_CLEAR_HORIZ_M;
   lim->staleMs                = AHOVER_STALE_MS;
 
-  lim->vbatLandMin            = AHOVER_VBAT_LAND_V;
   lim->vbatPersistMs          = AHOVER_VBAT_PERSIST_MS;
   lim->tiltMaxDeg             = AHOVER_TILT_MAX_DEG;
   lim->tiltPersistMs          = AHOVER_TILT_PERSIST_MS;
   lim->clearUpFlightM         = AHOVER_CLEAR_UP_FLIGHT_M;
   lim->clearUpPersistMs       = AHOVER_CLEAR_UP_PERSIST_MS;
+  lim->frontLookaheadS        = AHOVER_FRONT_LOOKAHEAD_S;
   lim->clearHorizPersistMs    = AHOVER_CLEAR_HORIZ_PERSIST_MS;
-  lim->altBandM               = AHOVER_ALT_BAND_M;
-  lim->altPersistMs           = AHOVER_ALT_PERSIST_MS;
   lim->ceilingMarginM         = AHOVER_CEILING_MARGIN_M;
   lim->ceilingPersistMs       = AHOVER_CEILING_PERSIST_MS;
   lim->rangeMismatchM         = AHOVER_RANGE_MISMATCH_M;
   lim->rangeMismatchPersistMs = AHOVER_RANGE_MISMATCH_PERSIST_MS;
   lim->geofenceM              = AHOVER_GEOFENCE_M;
+  lim->geofenceBackM          = AHOVER_GEOFENCE_BACK_M;
+  lim->geofenceAheadM         = AHOVER_GEOFENCE_AHEAD_M;
   lim->geofencePersistMs      = AHOVER_GEOFENCE_PERSIST_MS;
   lim->maxSpeedXYMps          = AHOVER_MAX_SPEED_XY_MPS;
   lim->maxSpeedZMps           = AHOVER_MAX_SPEED_Z_MPS;
   lim->speedPersistMs         = AHOVER_SPEED_PERSIST_MS;
-  lim->downInvalidPersistMs   = AHOVER_DOWN_INVALID_PERSIST_MS;
-  lim->flowSqualMin           = AHOVER_FLOW_SQUAL_MIN;
-  lim->flowPersistMs          = AHOVER_FLOW_PERSIST_MS;
   lim->monitorMinHeightM      = AHOVER_MONITOR_MIN_HEIGHT_M;
   lim->varZMax                = AHOVER_VARZ_MAX;
   lim->varZPersistMs          = AHOVER_VARZ_PERSIST_MS;
@@ -84,7 +81,7 @@ void ahoverLimitsDefault(ahoverLimits_t* lim) {
   lim->horizontalAdvisory     = false;   /* enforced unless a BENCH image opts out */
 }
 
-static float clampOr(float v, float lo, float hi, float fallback) {
+float ahoverClampOr(float v, float lo, float hi, float fallback) {
   if (!isfinite(v)) {
     v = fallback;
   }
@@ -97,27 +94,17 @@ static float clampOr(float v, float lo, float hi, float fallback) {
   return v;
 }
 
-void ahoverLimitsApplyParams(ahoverLimits_t* lim, float vbatTakeoff, float vbatLand,
-                             float clearHorizM, float geofenceM, uint8_t flowSqualMin,
-                             float varZMax) {
-  lim->vbatTakeoffMin = clampOr(vbatTakeoff, 3.50f, 4.20f, AHOVER_VBAT_TAKEOFF_MIN_V);
-  lim->vbatLandMin    = clampOr(vbatLand, 3.00f, 3.70f, AHOVER_VBAT_LAND_V);
+void ahoverLimitsApplyParams(ahoverLimits_t* lim, float vbatTakeoff, float clearHorizM,
+                             float geofenceM, float varZMax) {
+  lim->vbatTakeoffMin = ahoverClampOr(vbatTakeoff, 3.50f, 4.20f, AHOVER_VBAT_TAKEOFF_MIN_V);
   lim->clearHorizM    = ahoverClampClearHoriz(clearHorizM);
-  lim->geofenceM      = clampOr(geofenceM, 0.20f, 3.00f, AHOVER_GEOFENCE_M);
-  lim->flowSqualMin   = flowSqualMin;
+  lim->geofenceM      = ahoverClampOr(geofenceM, 0.20f, 3.00f, AHOVER_GEOFENCE_M);
   /* Upper bound well below the post-reset value of 1.0 so a reset is always caught. */
-  lim->varZMax        = clampOr(varZMax, 0.0001f, 0.25f, AHOVER_VARZ_MAX);
+  lim->varZMax        = ahoverClampOr(varZMax, 0.0001f, 0.25f, AHOVER_VARZ_MAX);
 }
 
 float ahoverClampClearHoriz(float clearHorizM) {
-  return clampOr(clearHorizM, 0.10f, 2.00f, AHOVER_CLEAR_HORIZ_M);
-}
-
-void ahoverPlanMake(ahoverPlan_t* plan, float heightM, float hoverS, float ascentMps, float descentMps) {
-  plan->heightM    = clampOr(heightM, AHOVER_HEIGHT_MIN_M, AHOVER_HEIGHT_MAX_M, AHOVER_DEFAULT_HEIGHT_M);
-  plan->hoverS     = clampOr(hoverS, AHOVER_HOVER_MIN_S, AHOVER_HOVER_MAX_S, AHOVER_DEFAULT_HOVER_S);
-  plan->ascentMps  = clampOr(ascentMps, AHOVER_RATE_MIN_MPS, AHOVER_RATE_MAX_MPS, AHOVER_DEFAULT_ASCENT_MPS);
-  plan->descentMps = clampOr(descentMps, AHOVER_RATE_MIN_MPS, AHOVER_RATE_MAX_MPS, AHOVER_DEFAULT_DESCENT_MPS);
+  return ahoverClampOr(clearHorizM, 0.10f, 2.00f, AHOVER_CLEAR_HORIZ_M);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -152,6 +139,23 @@ uint8_t ahoverHorizontalBlockedMask(const ahoverSnapshot_t* s, float minM) {
 
 static bool horizontalClear(const ahoverSnapshot_t* s, float minM) {
   return ahoverHorizontalBlockedMask(s, minM) == 0;
+}
+
+uint8_t ahoverFlightBlockedMask(const ahoverSnapshot_t* s, const ahoverPlan_t* plan, const ahoverLimits_t* lim) {
+  /* A NaN cruise speed must not shrink the front clearance. */
+  const float cruise = (plan->cruiseMps > 0.0f) ? plan->cruiseMps : 0.0f;
+  const float frontM = lim->clearHorizM + cruise * lim->frontLookaheadS;
+  uint8_t mask = 0;
+  if (!ahoverRangeIsClear(s, AHOVER_RANGE_FRONT, frontM)) {
+    mask |= (uint8_t)(1u << AHOVER_RANGE_FRONT);
+  }
+  if (!ahoverRangeIsClear(s, AHOVER_RANGE_BACK, lim->clearHorizM)) {
+    mask |= (uint8_t)(1u << AHOVER_RANGE_BACK);
+  }
+  if (!ahoverRangeIsClear(s, AHOVER_RANGE_RIGHT, lim->clearHorizM)) {
+    mask |= (uint8_t)(1u << AHOVER_RANGE_RIGHT);
+  }
+  return mask;
 }
 
 void ahoverClearanceReset(ahoverClearance_t* c) {
@@ -249,10 +253,15 @@ uint32_t ahoverPreflightEvaluate(const ahoverSnapshot_t* s, const ahoverSystemSt
     failed |= AHOVER_PF_AT_ORIGIN;
   }
 
-  /* An external setpoint source has priority over the high-level commander,
-   * so a takeoff would not be under the app's control. */
+  /* A client is streaming setpoints: do not start a flight on top of it. */
   if (sys->externalSetpoint) {
     failed |= AHOVER_PF_COMMANDER;
+  }
+
+  /* The inspection parameters contradict each other (e.g. a takeoff height
+   * from which the initial-clearance assumption A9 can never hold). */
+  if (!sys->configOk) {
+    failed |= AHOVER_PF_CONFIG;
   }
 
   /* Height must be well observed (ToF fused) before flying. */
@@ -277,6 +286,7 @@ ahoverReason_t ahoverPreflightReason(uint32_t failed) {
     { AHOVER_PF_ESTIMATE_FINITE,  AHOVER_REASON_ESTIMATE_INVALID },
     { AHOVER_PF_SUPERVISOR,       AHOVER_REASON_SUPERVISOR_NOT_READY },
     { AHOVER_PF_COMMANDER,        AHOVER_REASON_EXTERNAL_SETPOINT },
+    { AHOVER_PF_CONFIG,           AHOVER_REASON_CONFIG_INVALID },
     { AHOVER_PF_USB,              AHOVER_REASON_USB_CONNECTED },
     { AHOVER_PF_BATTERY,          AHOVER_REASON_BATTERY_LOW },
     { AHOVER_PF_LEVEL,            AHOVER_REASON_NOT_LEVEL },
@@ -296,7 +306,7 @@ ahoverReason_t ahoverPreflightReason(uint32_t failed) {
 }
 
 /* ------------------------------------------------------------------------ */
-/* In-flight monitor                                                         */
+/* Flight envelope monitor                                                   */
 /* ------------------------------------------------------------------------ */
 
 void ahoverMonitorReset(ahoverMonitor_t* m) {
@@ -316,7 +326,7 @@ static bool persist(ahoverMonitor_t* m, ahoverMonitorId_t id, bool violated, uin
   return (uint32_t)(nowMs - m->sinceMs[id]) >= persistMs;
 }
 
-ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFlightPhase_t phase,
+ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs,
                                    const ahoverSnapshot_t* s, const ahoverPlan_t* plan,
                                    const ahoverLimits_t* lim, float refX, float refY) {
   /* All conditions are evaluated on every call so that each persistence timer
@@ -382,8 +392,9 @@ ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFli
   trip[AHOVER_MON_UP] = persist(m, AHOVER_MON_UP,
       !ahoverRangeIsClear(s, AHOVER_RANGE_UP, lim->clearUpFlightM), nowMs, lim->clearUpPersistMs);
 
-  trip[AHOVER_MON_BATTERY] = persist(m, AHOVER_MON_BATTERY,
-      !(s->vbat >= lim->vbatLandMin) || s->batteryLow, nowMs, lim->vbatPersistMs);
+  /* The voltage threshold belongs to the contracts (A6, insp.vMin). This is
+   * the power manager's own low-battery state, as an independent backstop. */
+  trip[AHOVER_MON_BATTERY] = persist(m, AHOVER_MON_BATTERY, s->batteryLow, nowMs, lim->vbatPersistMs);
 
   trip[AHOVER_MON_TILT] = persist(m, AHOVER_MON_TILT,
       !(fabsf(s->roll) <= lim->tiltMaxDeg && fabsf(s->pitch) <= lim->tiltMaxDeg), nowMs, lim->tiltPersistMs);
@@ -395,17 +406,17 @@ ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFli
   trip[AHOVER_MON_SPEED] = persist(m, AHOVER_MON_SPEED,
       !(speedXY <= lim->maxSpeedXYMps && fabsf(s->vz) <= lim->maxSpeedZMps), nowMs, lim->speedPersistMs);
 
+  /* Corridor box in the takeoff frame. The estimator is reset just before
+   * takeoff, so its x axis is the heading the drone was placed with: along
+   * the wall, if it was placed parallel to it. */
   const float dx = s->x - refX;
   const float dy = s->y - refY;
-  trip[AHOVER_MON_GEOFENCE] = persist(m, AHOVER_MON_GEOFENCE,
-      !(sqrtf(dx * dx + dy * dy) <= lim->geofenceM), nowMs, lim->geofencePersistMs);
+  const bool inCorridor = (dx >= -lim->geofenceBackM) && (dx <= plan->endXM + lim->geofenceAheadM) &&
+                          (fabsf(dy) <= lim->geofenceM);
+  trip[AHOVER_MON_GEOFENCE] = persist(m, AHOVER_MON_GEOFENCE, !inCorridor, nowMs, lim->geofencePersistMs);
 
   trip[AHOVER_MON_HORIZONTAL] = persist(m, AHOVER_MON_HORIZONTAL,
-      aboveMin && !horizontalClear(s, lim->clearHorizM), nowMs, lim->clearHorizPersistMs);
-
-  trip[AHOVER_MON_ALT_BAND] = persist(m, AHOVER_MON_ALT_BAND,
-      (phase == AHOVER_PHASE_HOVER) && !(fabsf(s->z - plan->heightM) <= lim->altBandM),
-      nowMs, lim->altPersistMs);
+      aboveMin && (ahoverFlightBlockedMask(s, plan, lim) != 0), nowMs, lim->clearHorizPersistMs);
 
   /* The Kalman filter fuses the downward ToF; a persistent disagreement between
    * the estimate and the tilt-compensated range means one of them is wrong. */
@@ -417,17 +428,11 @@ ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFli
   }
   trip[AHOVER_MON_MISMATCH] = persist(m, AHOVER_MON_MISMATCH, mismatch, nowMs, lim->rangeMismatchPersistMs);
 
-  trip[AHOVER_MON_DOWN] = persist(m, AHOVER_MON_DOWN,
-      !rangeValid(s, AHOVER_RANGE_DOWN), nowMs, lim->downInvalidPersistMs);
-
   trip[AHOVER_MON_RANGER_FROZEN] = persist(m, AHOVER_MON_RANGER_FROZEN,
       aboveMin && m->hasPrev && (uint32_t)(s->timeMs - m->rangerChangeMs) > lim->frozenMs, nowMs, 0);
 
   trip[AHOVER_MON_DOWN_FROZEN] = persist(m, AHOVER_MON_DOWN_FROZEN,
       aboveMin && m->hasPrev && (uint32_t)(s->timeMs - m->downChangeMs) > lim->frozenMs, nowMs, 0);
-
-  trip[AHOVER_MON_FLOW] = persist(m, AHOVER_MON_FLOW,
-      (lim->flowSqualMin > 0) && aboveMin && (s->flowSqual < lim->flowSqualMin), nowMs, lim->flowPersistMs);
 
   static const ahoverReason_t reasons[AHOVER_MON_COUNT] = {
     [AHOVER_MON_STALE]      = AHOVER_REASON_SENSOR_STALE,
@@ -441,12 +446,9 @@ ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFli
     [AHOVER_MON_SPEED]      = AHOVER_REASON_SPEED_EXCESSIVE,
     [AHOVER_MON_GEOFENCE]   = AHOVER_REASON_GEOFENCE,
     [AHOVER_MON_HORIZONTAL] = AHOVER_REASON_OBSTACLE_HORIZONTAL,
-    [AHOVER_MON_ALT_BAND]   = AHOVER_REASON_ALTITUDE_DEVIATION,
     [AHOVER_MON_MISMATCH]   = AHOVER_REASON_RANGE_MISMATCH,
-    [AHOVER_MON_DOWN]       = AHOVER_REASON_DOWN_RANGE_INVALID,
     [AHOVER_MON_RANGER_FROZEN] = AHOVER_REASON_SENSOR_FROZEN,
     [AHOVER_MON_DOWN_FROZEN]   = AHOVER_REASON_SENSOR_FROZEN,
-    [AHOVER_MON_FLOW]       = AHOVER_REASON_FLOW_QUALITY_LOW,
   };
 
   /* Bench diagnostics only: record but do not act on side obstacles. */
@@ -461,6 +463,28 @@ ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFli
     }
   }
   return AHOVER_REASON_NONE;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Failsafe lander                                                           */
+/* ------------------------------------------------------------------------ */
+
+void ahoverFailsafeStart(ahoverFailsafe_t* f, uint32_t nowMs, uint32_t maxDescentMs) {
+  memset(f, 0, sizeof(*f));
+  f->startMs = nowMs;
+  f->maxMs = maxDescentMs;
+}
+
+bool ahoverFailsafeStep(ahoverFailsafe_t* f, const ahoverSnapshot_t* s, uint32_t nowMs) {
+  if (f->motorsOff) {
+    return true;
+  }
+  const bool down = rangeValid(s, AHOVER_RANGE_DOWN) && (s->rangeMm[AHOVER_RANGE_DOWN] <= AHOVER_FAILSAFE_CUTOFF_MM);
+  f->downCount = down ? (uint8_t)(f->downCount + 1u) : 0u;
+  if (f->downCount >= AHOVER_FAILSAFE_DOWN_SAMPLES || (uint32_t)(nowMs - f->startMs) > f->maxMs) {
+    f->motorsOff = true;
+  }
+  return f->motorsOff;
 }
 
 /* ------------------------------------------------------------------------ */

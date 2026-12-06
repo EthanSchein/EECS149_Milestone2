@@ -1,4 +1,6 @@
-# Autonomous hover app (EECS 149, milestone 1) - out-of-tree Crazyflie app.
+# InspectionDrone app (EECS 149, milestone 2) - out-of-tree Crazyflie app.
+# The simulation's wall-following controller and its assume-guarantee
+# contracts (src/inspection/) on the real drone.
 #
 # The firmware uses Kbuild. This Makefile only selects the build mode and then
 # hands over to the firmware's out-of-tree helper (tools/make/oot.mk), which
@@ -7,15 +9,21 @@
 #   make                      -> BENCH image  (motors can never be commanded)
 #   make AHOVER_FLIGHT=1      -> FLIGHT image (can arm and fly)
 #
-# Optional compile-time defaults (runtime params in group "ahover" can still
-# change them before a flight):
-#   AHOVER_HEIGHT=1.0  AHOVER_HOVER_S=10  AHOVER_UP_MPS=0.25
-#   AHOVER_DOWN_MPS=0.2  AHOVER_SAMPLE_HZ=10
-# Onboard log size in 44-byte records (see src/ahover_config.h):
-#   AHOVER_LOG_CCM=180  AHOVER_LOG_RAM=120
+# Optional compile-time mission defaults (runtime params in group "insp" can
+# still change them before a flight):
+#   INSP_CRUISE=0.3  INSP_END_X=3.0  INSP_MISSION_S=15
+# Onboard log size in 60-byte records (see src/ahover_config.h):
+#   AHOVER_LOG_CCM=150  AHOVER_LOG_RAM=200
 #
-# After a successful build the image is copied to cf2_ahover_bench.bin or
-# cf2_ahover_flight.bin so the file name always says which mode it is.
+# Flash the image just built over USB DFU (README section 17 says how to enter
+# DFU mode). The address is fixed here: 0x08004000, after the bootloader.
+#   make dfu                  -> cf2_insp_bench.bin
+#   make dfu AHOVER_FLIGHT=1  -> cf2_insp_flight.bin
+#
+# After a successful build the image is copied to cf2_insp_bench.bin or
+# cf2_insp_flight.bin so the file name always says which mode it is. (The
+# milestone-1 hover images, cf2_ahover_*.bin, are a different firmware and are
+# left alone.)
 
 CRAZYFLIE_BASE := ../..
 
@@ -30,7 +38,7 @@ AHOVER_MODE := bench
 endif
 
 # Variables are read by src/Kbuild inside the firmware's sub-make.
-export AHOVER_FLIGHT AHOVER_HEIGHT AHOVER_HOVER_S AHOVER_UP_MPS AHOVER_DOWN_MPS AHOVER_SAMPLE_HZ AHOVER_LOG_CCM AHOVER_LOG_RAM
+export AHOVER_FLIGHT INSP_CRUISE INSP_END_X INSP_MISSION_S AHOVER_LOG_CCM AHOVER_LOG_RAM
 
 $(info [ahover] Building $(AHOVER_MODE) image)
 
@@ -40,5 +48,14 @@ include $(CRAZYFLIE_BASE)/tools/make/oot.mk
 
 .PHONY: ahover
 ahover: all
-	@cp build/cf2.bin cf2_ahover_$(AHOVER_MODE).bin
-	@echo "[ahover] $(AHOVER_MODE) image: $(CURDIR)/cf2_ahover_$(AHOVER_MODE).bin"
+	@cp build/cf2.bin cf2_insp_$(AHOVER_MODE).bin
+	@echo "[ahover] $(AHOVER_MODE) image: $(CURDIR)/cf2_insp_$(AHOVER_MODE).bin"
+
+# 0x08000000-0x08003FFF is Bitcraze's bootloader: never written.
+DFU_ADDRESS := 0x08004000
+
+.PHONY: dfu
+dfu:
+	@test -f cf2_insp_$(AHOVER_MODE).bin || { echo "[ahover] cf2_insp_$(AHOVER_MODE).bin not built yet"; exit 1; }
+	@echo "[ahover] flashing the $(AHOVER_MODE) image to $(DFU_ADDRESS)"
+	dfu-util -d 0483:df11 -a 0 -s $(DFU_ADDRESS):leave -D cf2_insp_$(AHOVER_MODE).bin

@@ -23,6 +23,7 @@
 #include "static_mem.h"
 
 #include "ahover_config.h"
+#include "ahover_flight.h"
 #include "ahover_types.h"
 
 /* Two segments, see AHOVER_LOG_*_RECORDS in ahover_config.h. */
@@ -36,9 +37,12 @@ static ahoverRecord_t logStorageRam[AHOVER_LOG_RAM_RECORDS];
 
 static ahoverRing_t ring;
 static ahoverLogMeta_t meta;
+static ahoverRecord_t latest;   /* newest record, recording or not */
 
-/* Protects ring and meta: written by the sensor task, read by the memory
- * subsystem's task when a client downloads the log. */
+/* Protects ring, meta and latest: written by the flight task (one record per
+ * core step), read by the memory subsystem's task when a client downloads the
+ * log and by the link task for the live view. Both readers run at a lower
+ * priority than the flight task and hold the lock for one memcpy. */
 static SemaphoreHandle_t lock;
 static StaticSemaphore_t lockBuffer;
 
@@ -49,6 +53,12 @@ static uint32_t logMemGetSize(const uint8_t internalId) {
 
 static bool logMemRead(const uint8_t internalId, const uint32_t memAddr, const uint8_t readLen, uint8_t* buffer) {
   (void)internalId;
+  /* In the air the records are off limits (the client gets a read error). */
+  const uint8_t state = ahoverFlightGetState();
+  const bool flying = (state == AHOVER_STATE_FLIGHT) || (state == AHOVER_STATE_TOUCHDOWN);
+  if (flying && ahoverRingTouchesRecords(&ring, memAddr, readLen)) {
+    return false;
+  }
   xSemaphoreTake(lock, portMAX_DELAY);
   const bool ok = ahoverRingReadImage(&ring, &meta, memAddr, readLen, buffer);
   xSemaphoreGive(lock);
@@ -71,9 +81,10 @@ void ahoverDatalogInit(void) {
   memoryRegisterHandler(&memDef);
 }
 
-void ahoverDatalogStartSession(uint16_t sampleHz, uint32_t nowMs) {
+void ahoverDatalogStartSession(uint16_t sampleHz, uint32_t nowMs, const ahoverLogParams_t* params) {
   xSemaphoreTake(lock, portMAX_DELAY);
   ahoverRingClear(&ring);
+  meta.params = *params;
   meta.sampleHz = sampleHz;
   meta.sessionStartMs = nowMs;
   meta.finalState = AHOVER_STATE_PREFLIGHT;
@@ -94,11 +105,18 @@ bool ahoverDatalogIsRecording(void) {
   return meta.recording != 0;
 }
 
-void ahoverDatalogAppend(const ahoverRecord_t* rec) {
+void ahoverDatalogPublish(const ahoverRecord_t* rec) {
   xSemaphoreTake(lock, portMAX_DELAY);
+  latest = *rec;
   if (meta.recording) {
     ahoverRingPush(&ring, rec);
   }
+  xSemaphoreGive(lock);
+}
+
+void ahoverDatalogGetLatest(ahoverRecord_t* rec) {
+  xSemaphoreTake(lock, portMAX_DELAY);
+  *rec = latest;
   xSemaphoreGive(lock);
 }
 

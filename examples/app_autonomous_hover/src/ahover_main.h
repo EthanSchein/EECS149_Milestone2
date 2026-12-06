@@ -1,32 +1,31 @@
 /**
  * ahover_main.h - Runtime parameters and telemetry shared by the app modules.
  *
- * Both structs are defined in ahover_main.c and exposed through the firmware's
- * param/log system as group "ahover", so they can be inspected and changed in
- * cfclient (Parameters / Log configuration tabs) while USB is connected.
+ * All four structs are defined in ahover_main.c and exposed through the
+ * firmware's param/log system, so they can be inspected and changed in
+ * cfclient (Parameters / Log configuration tabs) while USB is connected:
+ *
+ *   group "ahover"  platform: start permission, envelope limits, app status
+ *   group "insp"    InspectionDrone core: contract and mission parameters,
+ *                   and the core's view of every step (mode, margins,
+ *                   commands, monitor verdicts)
  */
 #pragma once
 
 #include <stdint.h>
+
+#include "ahover_hal.h"
 
 typedef struct {
   /* Start control */
   uint8_t enable;        /* 1 = accept the start gesture. Cleared at takeoff. */
   uint8_t land;          /* 1 = land now / cancel preflight. Self-clearing.   */
 
-  /* Flight profile (latched and clamped when PREFLIGHT starts) */
-  float   height;        /* m   */
-  float   hoverTime;     /* s   */
-  float   upRate;        /* m/s */
-  float   downRate;      /* m/s */
-  uint8_t sampleHz;      /* sensor acquisition rate, Hz */
-
-  /* Selected safety limits */
+  /* Selected platform limits */
   float   vbatTakeoff;   /* V, minimum resting voltage to start */
-  float   vbatLand;      /* V, land when below (under load)     */
-  float   clearHoriz;    /* m, front/back/left/right clearance  */
-  float   geofence;      /* m, max drift from takeoff point     */
-  uint8_t flowSqualMin;  /* 0 disables the flow quality check   */
+  float   clearHoriz;    /* m, side clearance (all sides before takeoff;
+                            front/back/right in flight)          */
+  float   geofence;      /* m, max sideways drift from the takeoff point */
   float   varZMax;       /* m^2, max Kalman height variance     */
 
   uint8_t flightBuild;   /* read-only: 1 = flight image         */
@@ -47,7 +46,7 @@ typedef struct {
   uint32_t samples;      /* sensor samples taken                */
   uint16_t snapAgeMs;    /* age of the snapshot the flight task used */
   uint16_t recCount;     /* records in the onboard buffer       */
-  uint32_t airMs;        /* time since takeoff command          */
+  uint32_t airMs;        /* time since the first setpoint       */
   uint8_t  flags;        /* AHOVER_STATUS_EXTERNAL_SP / _ARMED / _HORIZ_ADVISORY */
   uint32_t pfAdvisory;   /* checks failing but not enforced (bench diagnostics) */
   uint8_t  horizRaw;     /* horizontal directions blocked in the latest sample */
@@ -55,5 +54,38 @@ typedef struct {
   uint8_t  clearCm;      /* horizontal clearance in use, cm                     */
 } ahoverTelemetry_t;
 
+/* The core's view of the latest step. In flight these are the values the
+ * contracts were evaluated on; on the ground they come from the perception
+ * preview (flags bit AHOVER_INSP_PREVIEW, mode 0xFF). */
+typedef struct {
+  uint8_t  mode;         /* insp_mode_t: 0 TAKEOFF 1 GOVERNED 2 HOVER 3 RETREAT
+                            4 LAND 5 DONE 6 REFUSED; 0xFF = not flying */
+  uint8_t  flags;        /* AHOVER_INSP_*                       */
+  float    wallM;        /* margins, m                          */
+  float    floorM;
+  float    wallCmd;      /* governor commands, m/s (+ = closing) */
+  float    floorCmd;
+  float    vx, vy, vz;   /* body velocity setpoint sent, m/s    */
+  float    x;            /* distance flown along the wall, m    */
+  uint8_t  monW;         /* AHOVER_MONBIT_*, wall (1 = violated) */
+  uint8_t  monF;         /* ... floor                           */
+  uint8_t  verdict;      /* ahoverVerdict_t of the last finished flight */
+  uint8_t  cfgBits;      /* AHOVER_CFG_*: parameter problems    */
+  uint16_t incW;         /* inconclusive (invalid-margin) steps under contract */
+  uint16_t incF;
+  uint16_t trkW;         /* G6 tracking-proxy misses            */
+  uint16_t trkF;
+  uint8_t  retreats;     /* times RETREAT / HOVER were entered  */
+  uint8_t  hovers;
+  uint16_t stepUs;       /* duration of the last core step, microseconds */
+  uint16_t stepUsMax;    /* longest since boot                  */
+  uint8_t  wallAgeMs;    /* age of the reading used at the step (255 = older) */
+  uint8_t  floorAgeMs;
+  float    minWallM;     /* smallest sensed margin under contract this flight */
+  float    minFloorM;
+} ahoverInspTlm_t;
+
 extern ahoverParams_t ahoverParams;
 extern ahoverTelemetry_t ahoverTlm;
+extern ahoverInspParams_t ahoverInspParams;
+extern ahoverInspTlm_t ahoverInsp;

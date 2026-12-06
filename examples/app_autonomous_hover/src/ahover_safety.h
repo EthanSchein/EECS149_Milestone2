@@ -1,14 +1,19 @@
 /**
- * ahover_safety.h - Pure safety logic: preflight checks, in-flight monitor and
- * estimator convergence tracking.
+ * ahover_safety.h - Pure platform safety logic: preflight checks, the flight
+ * envelope monitor, the failsafe lander and estimator convergence tracking.
  *
  * Every function here is a pure function of its arguments (plus the small
- * state structs passed in), with no firmware or FreeRTOS calls. That keeps the
- * checks unit-testable on the host and gives the planned assume-guarantee /
- * runtime-supervisor work a single place where each condition is defined.
+ * state structs passed in), with no firmware or FreeRTOS calls, so it is
+ * unit-tested on the host.
  *
- * Note that these checks are *in addition to* the firmware's own supervisor
- * (tumble, crash, emergency stop, commander watchdog), which is left untouched.
+ * Three layers watch a flight, each with its own job:
+ *   1. the InspectionDrone core (src/inspection/): the assume-guarantee
+ *      contracts and their own responses (governors, RETREAT, HOVER, LAND);
+ *   2. this file: the envelope the contracts say nothing about (estimator
+ *      health, ceiling, corridor, obstacles ahead, operator), whose response
+ *      is always "ask the core to land";
+ *   3. the firmware's supervisor (tumble, crash, emergency stop, commander
+ *      watchdog), which is left untouched.
  */
 #pragma once
 
@@ -40,18 +45,17 @@ typedef struct {
   uint32_t staleMs;
 
   /* In flight */
-  float vbatLandMin;          uint32_t vbatPersistMs;
+                              uint32_t vbatPersistMs;
   float tiltMaxDeg;           uint32_t tiltPersistMs;
   float clearUpFlightM;       uint32_t clearUpPersistMs;
-                              uint32_t clearHorizPersistMs;
-  float altBandM;             uint32_t altPersistMs;
+  float frontLookaheadS;      uint32_t clearHorizPersistMs;
   float ceilingMarginM;       uint32_t ceilingPersistMs;
   float rangeMismatchM;       uint32_t rangeMismatchPersistMs;
   float geofenceM;            uint32_t geofencePersistMs;
+  float geofenceBackM;
+  float geofenceAheadM;
   float maxSpeedXYMps;
   float maxSpeedZMps;         uint32_t speedPersistMs;
-                              uint32_t downInvalidPersistMs;
-  uint8_t flowSqualMin;       uint32_t flowPersistMs;
   float monitorMinHeightM;
 
   /* Estimator health and sensor liveness */
@@ -74,13 +78,11 @@ void ahoverLimitsDefault(ahoverLimits_t* lim);
 
 /** Copy the user-adjustable limits (runtime params) into @p lim, clamped to
  *  sane ranges. Non-finite values fall back to the defaults. */
-void ahoverLimitsApplyParams(ahoverLimits_t* lim, float vbatTakeoff, float vbatLand,
-                             float clearHorizM, float geofenceM, uint8_t flowSqualMin,
-                             float varZMax);
+void ahoverLimitsApplyParams(ahoverLimits_t* lim, float vbatTakeoff, float clearHorizM,
+                             float geofenceM, float varZMax);
 
-/** Build a flight plan from (possibly user-modified) values, clamped to the
- *  hard bounds in ahover_config.h. Non-finite values fall back to defaults. */
-void ahoverPlanMake(ahoverPlan_t* plan, float heightM, float hoverS, float ascentMps, float descentMps);
+/** Clamp a value to [lo, hi]; a non-finite value becomes @p fallback first. */
+float ahoverClampOr(float v, float lo, float hi, float fallback);
 
 /* ------------------------------------------------------------------------ */
 /* Range helpers                                                             */
@@ -99,6 +101,13 @@ uint8_t ahoverHorizontalBlockedMask(const ahoverSnapshot_t* s, float minM);
 
 /** Clamp of the ahover.clearHoriz param (shared with the diagnostics). */
 float ahoverClampClearHoriz(float clearHorizM);
+
+/** In-flight obstacle check: bit set of the directions that are too close.
+ *  Front uses the clearance plus the distance covered in the look-ahead time
+ *  at the cruise speed; back and right use the plain clearance. The left
+ *  sensor is never included: it faces the wall, and the wall channel of the
+ *  contracts owns that distance. */
+uint8_t ahoverFlightBlockedMask(const ahoverSnapshot_t* s, const ahoverPlan_t* plan, const ahoverLimits_t* lim);
 
 /* ------------------------------------------------------------------------ */
 /* Horizontal clearance hold (preflight)                                     */
@@ -147,6 +156,7 @@ uint8_t ahoverClearanceUpdate(ahoverClearance_t* c, const ahoverSnapshot_t* s, c
 #define AHOVER_PF_AT_ORIGIN         (1u << 14)
 #define AHOVER_PF_COMMANDER         (1u << 15)
 #define AHOVER_PF_ESTIMATOR_VAR     (1u << 16)
+#define AHOVER_PF_CONFIG            (1u << 17)
 
 /* Checks that must pass before the start gesture is accepted. The up sensor is
  * excluded (the operator's hand covers it) and the estimate is not yet reset. */
@@ -154,7 +164,7 @@ uint8_t ahoverClearanceUpdate(ahoverClearance_t* c, const ahoverSnapshot_t* s, c
                               AHOVER_PF_ESTIMATOR | AHOVER_PF_CONTROLLER | AHOVER_PF_SENSOR_FRESH |       \
                               AHOVER_PF_ESTIMATE_FINITE | AHOVER_PF_USB | AHOVER_PF_BATTERY |             \
                               AHOVER_PF_LEVEL | AHOVER_PF_ON_GROUND | AHOVER_PF_CLEAR_HORIZONTAL |       \
-                              AHOVER_PF_SUPERVISOR | AHOVER_PF_COMMANDER)
+                              AHOVER_PF_SUPERVISOR | AHOVER_PF_COMMANDER | AHOVER_PF_CONFIG)
 
 /* Everything, evaluated after the estimator reset has converged, just before
  * arming. */
@@ -174,13 +184,8 @@ uint32_t ahoverPreflightEvaluate(const ahoverSnapshot_t* s, const ahoverSystemSt
 ahoverReason_t ahoverPreflightReason(uint32_t failed);
 
 /* ------------------------------------------------------------------------ */
-/* In-flight monitor                                                         */
+/* Flight envelope monitor                                                   */
 /* ------------------------------------------------------------------------ */
-
-typedef enum {
-  AHOVER_PHASE_TAKEOFF = 0,  /* altitude band not yet enforced */
-  AHOVER_PHASE_HOVER,
-} ahoverFlightPhase_t;
 
 typedef enum {
   AHOVER_MON_STALE = 0,
@@ -194,12 +199,9 @@ typedef enum {
   AHOVER_MON_SPEED,
   AHOVER_MON_GEOFENCE,
   AHOVER_MON_HORIZONTAL,
-  AHOVER_MON_ALT_BAND,
   AHOVER_MON_MISMATCH,
-  AHOVER_MON_DOWN,
   AHOVER_MON_RANGER_FROZEN,
   AHOVER_MON_DOWN_FROZEN,
-  AHOVER_MON_FLOW,
   AHOVER_MON_COUNT
 } ahoverMonitorId_t;
 
@@ -227,14 +229,37 @@ typedef struct {
 
 void ahoverMonitorReset(ahoverMonitor_t* m);
 
-/** Evaluate all in-flight conditions. Returns AHOVER_REASON_NONE, or the reason
- *  of the highest-priority condition that tripped. Every tripped condition is
- *  "recoverable": the caller responds with a controlled landing. If
+/** Evaluate all envelope conditions. Returns AHOVER_REASON_NONE, or the reason
+ *  of the highest-priority condition that tripped; the caller responds by
+ *  asking the core to land. @p refX / @p refY is the takeoff point. If
  *  lim->horizontalAdvisory is set (bench only), the horizontal-obstacle
  *  condition is recorded in m->horizontalAdvisoryTripped instead of returned. */
-ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs, ahoverFlightPhase_t phase,
+ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs,
                                    const ahoverSnapshot_t* s, const ahoverPlan_t* plan,
                                    const ahoverLimits_t* lim, float refX, float refY);
+
+/* ------------------------------------------------------------------------ */
+/* Failsafe lander                                                           */
+/* ------------------------------------------------------------------------ */
+
+/** What the sensor task does when the flight task stops running in the air:
+ *  a fixed slow descent, then motors off once the downward range has read
+ *  "on the ground" for a few samples or a time limit has passed. It uses none
+ *  of the flight task's or the core's state. */
+typedef struct {
+  uint32_t startMs;
+  uint32_t maxMs;
+  uint8_t  downCount;
+  bool     motorsOff;        /* latched */
+} ahoverFailsafe_t;
+
+/** @p maxDescentMs: longest time the descent may take (ceiling / descent rate
+ *  plus a margin); the motors stop after it whatever the ranger says. */
+void ahoverFailsafeStart(ahoverFailsafe_t* f, uint32_t nowMs, uint32_t maxDescentMs);
+
+/** One step per sensor sample. Returns true when the motors must be off
+ *  (stays true), false to keep descending. */
+bool ahoverFailsafeStep(ahoverFailsafe_t* f, const ahoverSnapshot_t* s, uint32_t nowMs);
 
 /* ------------------------------------------------------------------------ */
 /* Kalman convergence                                                        */

@@ -1,12 +1,15 @@
 /**
- * ahover_types.h - Data types shared by the autonomous hover modules.
+ * ahover_types.h - Data types shared by the app's platform modules.
  *
  * Kept free of firmware headers so the pure logic (safety checks, start
- * gesture, ring log) can be compiled and unit-tested on the host.
+ * gesture, ring log, hardware adapter) can be compiled and unit-tested on the
+ * host.
  *
- * Future milestones (assume-guarantee contracts, runtime safety supervisor)
- * should consume the same two observation structs: ahoverSnapshot_t (sensor
- * and estimator data) and ahoverSystemStatus_t (firmware/supervisor status).
+ * The InspectionDrone core (src/inspection/, assume-guarantee contracts and
+ * mode logic) flies the drone. Everything named ahover_* is the platform
+ * around it: it feeds the core from ahoverSnapshot_t (sensor and estimator
+ * data), guards it with ahoverSystemStatus_t (firmware/supervisor status) and
+ * sends what the core asks for.
  */
 #pragma once
 
@@ -17,13 +20,15 @@
 /* States of the app's flight state machine                                  */
 /* ------------------------------------------------------------------------ */
 
+/* FLIGHT: the core is in control; its own mode (TAKEOFF, GOVERNED, RETREAT,
+ * HOVER, DONE, LAND, REFUSED) is reported separately (log insp.mode).
+ * TOUCHDOWN: the motors were stopped; waiting for the supervisor to agree. */
 #define AHOVER_STATE_LIST(X) \
   X(INIT,      "INIT")       \
   X(IDLE,      "IDLE")       \
   X(PREFLIGHT, "PREFLIGHT")  \
-  X(TAKEOFF,   "TAKEOFF")    \
-  X(HOVER,     "HOVER")      \
-  X(LAND,      "LAND")       \
+  X(FLIGHT,    "FLIGHT")     \
+  X(TOUCHDOWN, "TOUCHDOWN")  \
   X(DONE,      "DONE")       \
   X(FAULT,     "FAULT")
 
@@ -38,9 +43,12 @@ typedef enum {
 /* Reasons for aborts, landings and faults (logged as ahover.reason)         */
 /* ------------------------------------------------------------------------ */
 
-#define AHOVER_REASON_LIST(X)                                                      \
+/* Codes are stored in logs and in EEPROM: append new ones, and bump
+ * AHOVER_LOG_VERSION / the summary version when the order changes. */
+#define AHOVER_REASON_LIST(X)                                                     \
   X(NONE,                     "none")                                               \
-  X(HOVER_COMPLETE,           "hover complete (normal landing)")                   \
+  X(MISSION_COMPLETE,         "inspection complete (normal landing)")               \
+  X(MISSION_TIME,             "mission time limit reached (normal landing)")        \
   X(OPERATOR_CANCEL,          "cancelled by operator")                              \
   X(OPERATOR_LAND,            "landing requested by operator")                      \
   X(INIT_API_MISSING,         "required log/param variable missing")                \
@@ -54,9 +62,8 @@ typedef enum {
   X(BATTERY_LOW,              "battery voltage too low")                            \
   X(NOT_LEVEL,                "drone not level")                                    \
   X(NOT_ON_GROUND,            "not resting on the ground")                          \
-  X(OBSTACLE_HORIZONTAL,      "obstacle too close (front/back/left/right)")         \
+  X(OBSTACLE_HORIZONTAL,      "obstacle too close (front/back/right, or any side before takeoff)") \
   X(OBSTACLE_UP,              "obstacle or hand above the drone")                   \
-  X(DOWN_RANGE_INVALID,       "downward range invalid")                             \
   X(SENSOR_STALE,             "sensor data stale")                                  \
   X(ESTIMATE_INVALID,         "state estimate not finite")                          \
   X(ESTIMATOR_NOT_CONVERGED,  "Kalman estimator did not converge")                  \
@@ -65,25 +72,28 @@ typedef enum {
   X(SUPERVISOR_ARM_REJECTED,  "supervisor rejected arming")                         \
   X(SUPERVISOR_ARM_TIMEOUT,   "supervisor did not become ready to fly")             \
   X(SUPERVISOR_FAULT,         "supervisor stopped the flight")                      \
-  X(COMMANDER_REJECTED,       "high-level commander rejected command")              \
+  X(CONFIG_INVALID,           "inspection parameters inconsistent (see insp.cfgBits)") \
   X(TILT_EXCESSIVE,           "attitude limit exceeded")                            \
-  X(ALTITUDE_DEVIATION,       "altitude outside hover band")                        \
   X(ALTITUDE_CEILING,         "altitude ceiling exceeded")                          \
   X(RANGE_MISMATCH,           "estimate disagrees with downward range")             \
-  X(GEOFENCE,                 "drifted outside geofence")                           \
+  X(GEOFENCE,                 "left the flight corridor (geofence)")                \
   X(SPEED_EXCESSIVE,          "velocity limit exceeded")                            \
-  X(FLOW_QUALITY_LOW,         "optical flow quality too low")                       \
-  X(TAKEOFF_TIMEOUT,          "target height not reached in time")                  \
+  X(TAKEOFF_TIMEOUT,          "takeoff height not reached in time")                 \
   X(LAND_TIMEOUT,             "landing overran, motors stopped by backstop")        \
   X(TOUCHDOWN_TIMEOUT,        "touchdown not confirmed by supervisor")              \
   X(MAX_AIRBORNE,             "maximum airborne time reached")                      \
   X(PREFLIGHT_TIMEOUT,        "preflight timed out")                                \
-  X(EXTERNAL_SETPOINT,        "external setpoint stream took control")              \
-  X(PLANNER_STOPPED,          "high-level planner stopped unexpectedly")            \
+  X(EXTERNAL_SETPOINT,        "external setpoint stream active")                    \
   X(ESTIMATE_JUMP,            "state estimate jumped (estimator reset?)")           \
   X(ESTIMATOR_VARIANCE,       "estimator height uncertainty too high")              \
   X(SENSOR_FROZEN,            "range sensor stopped updating")                      \
-  X(WATCHDOG_LAND,            "flight task stalled, watchdog landing")
+  X(WATCHDOG_LAND,            "flight task stalled, failsafe landing")              \
+  X(CONTROL_OUTPUT_INVALID,   "controller output not finite")                       \
+  X(CONTRACT_A9,              "A9 initial clearance not met: start refused")        \
+  X(CONTRACT_A6,              "A6 battery or flow quality below the contract limit") \
+  X(CONTRACT_SENSING,         "A1/A2 range readings lost for too long")             \
+  X(CONTRACT_GOVERNOR,        "G5 governor guarantee violated")                     \
+  X(CONTRACT_CLEARANCE,       "G9 sensed clearance reached d_min")
 
 typedef enum {
 #define AHOVER_X(name, str) AHOVER_REASON_##name,
@@ -119,6 +129,10 @@ typedef struct {
 
   uint16_t rangeMm[AHOVER_RANGE_COUNT]; /* raw values from log group "range" */
   uint8_t  rangeValid;      /* bit i set: rangeMm[i] is a usable range  */
+  /* Time the driver published rangeMm[i] (rangeGetUpdateTick(), ms since
+   * boot; 0 = never). This, not a change of value, tells a new sample from a
+   * held one: the contracts' freshness rule depends on it. */
+  uint32_t rangeUpdateMs[AHOVER_RANGE_COUNT];
 
   int16_t  flowDx;          /* motion.deltaX, raw pixels                */
   int16_t  flowDy;          /* motion.deltaY                            */
@@ -150,9 +164,9 @@ typedef struct {
   bool estimatorKalman;
   bool controllerPid;
 
-  /* Supervisor and high-level commander. Real in flight images; in bench
-   * images arming and flight progress are simulated while tumbled/locked/
-   * crashed and canArm still come from the real supervisor. */
+  /* Supervisor. Real in flight images; in bench images arming and flight
+   * progress are simulated while tumbled/locked/crashed and canArm still come
+   * from the real supervisor. */
   bool canArm;
   bool armed;
   bool canFly;
@@ -160,22 +174,29 @@ typedef struct {
   bool tumbled;
   bool locked;
   bool crashed;
-  bool hlStopped;           /* planner idle: landed or stopped, motors off */
-  bool hlTrajFinished;      /* current trajectory reached its end          */
 
-  /* A client (USB or Bluetooth) streamed setpoints, so the commander's active
-   * priority is above the high-level commander: the planner was stopped and
-   * the app no longer controls the drone (commander.c). Always real. */
+  /* On the ground: a client (USB or Bluetooth) streamed setpoints and still
+   * holds the commander priority (commander.c). In flight the app's own
+   * setpoints outrank every CRTP client, so this is only a start gate. */
   bool externalSetpoint;
+
+  /* The inspection parameter set passed its consistency checks
+   * (ahoverHalBuildParams). */
+  bool configOk;
 } ahoverSystemStatus_t;
 
 /* ------------------------------------------------------------------------ */
-/* Flight plan, latched from params when PREFLIGHT starts                    */
+/* Flight envelope, latched from the inspection params when PREFLIGHT starts */
 /* ------------------------------------------------------------------------ */
 
+/* What the platform needs to know about the mission to bound it. The control
+ * law itself lives in the core's insp_params_t. */
 typedef struct {
-  float heightM;
-  float hoverS;
-  float ascentMps;
-  float descentMps;
+  float heightM;      /* takeoff height: the highest planned altitude        */
+  float missionS;     /* longest time from the end of takeoff to landing     */
+  float ascentMps;    /* takeoff rate                                        */
+  float descentMps;   /* landing rate                                        */
+  float cruiseMps;    /* forward speed along the wall                        */
+  float endXM;        /* distance to fly along the wall                      */
+  float doneHoldS;    /* time to hold the end position before landing        */
 } ahoverPlan_t;

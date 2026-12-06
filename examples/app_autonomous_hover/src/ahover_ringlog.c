@@ -7,6 +7,8 @@
 
 #define RECORD_SIZE ((uint32_t)sizeof(ahoverRecord_t))
 #define HEADER_SIZE ((uint32_t)sizeof(ahoverLogHeader_t))
+#define PARAMS_SIZE ((uint32_t)sizeof(ahoverLogParams_t))
+#define PREFIX_SIZE (HEADER_SIZE + PARAMS_SIZE)   /* offset of the first record */
 
 static ahoverRecord_t* slot(const ahoverRing_t* r, uint16_t i) {
   return (i < r->n0) ? &r->seg0[i] : &r->seg1[i - r->n0];
@@ -54,14 +56,23 @@ uint16_t ahoverRingOldestIndex(const ahoverRing_t* r) {
 }
 
 uint32_t ahoverRingImageSize(const ahoverRing_t* r) {
-  return HEADER_SIZE + (uint32_t)r->capacity * RECORD_SIZE;
+  return PREFIX_SIZE + (uint32_t)r->capacity * RECORD_SIZE;
+}
+
+bool ahoverRingTouchesRecords(const ahoverRing_t* r, uint32_t addr, uint32_t len) {
+  const uint32_t size = ahoverRingImageSize(r);
+  if (len == 0 || addr >= size) {
+    return false;
+  }
+  /* The records run from the end of the prefix to the end of the image. */
+  return (len > PREFIX_SIZE) || (addr > PREFIX_SIZE - len);
 }
 
 void ahoverRingMakeHeader(const ahoverRing_t* r, const ahoverLogMeta_t* meta, ahoverLogHeader_t* h) {
   memset(h, 0, sizeof(*h));
   h->magic          = AHOVER_LOG_MAGIC;
   h->version        = AHOVER_LOG_VERSION;
-  h->headerSize     = (uint8_t)HEADER_SIZE;
+  h->headerSize     = (uint8_t)PREFIX_SIZE;
   h->recordSize     = (uint8_t)RECORD_SIZE;
   h->flightBuild    = meta->flightBuild;
   h->capacity       = r->capacity;
@@ -93,9 +104,20 @@ bool ahoverRingReadImage(const ahoverRing_t* r, const ahoverLogMeta_t* meta,
     len -= n;
   }
 
+  /* Part inside the parameter block (copied straight from the caller's meta:
+   * this runs on the memory subsystem's small stack). */
+  if (addr < PREFIX_SIZE && len > 0) {
+    const uint32_t offset = addr - HEADER_SIZE;
+    const uint32_t n = (len < PARAMS_SIZE - offset) ? len : PARAMS_SIZE - offset;
+    memcpy(out, ((const uint8_t*)&meta->params) + offset, n);
+    out += n;
+    addr += n;
+    len -= n;
+  }
+
   /* Remainder: walk the slots, which may span both segments. */
   while (len > 0) {
-    const uint32_t offset = addr - HEADER_SIZE;
+    const uint32_t offset = addr - PREFIX_SIZE;
     const uint16_t i = (uint16_t)(offset / RECORD_SIZE);
     const uint32_t within = offset % RECORD_SIZE;
     const uint32_t n = (len < RECORD_SIZE - within) ? len : RECORD_SIZE - within;
