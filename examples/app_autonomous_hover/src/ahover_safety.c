@@ -218,7 +218,7 @@ uint32_t ahoverPreflightEvaluate(const ahoverSnapshot_t* s, const ahoverSystemSt
   if (!s->estimateFinite)     { failed |= AHOVER_PF_ESTIMATE_FINITE; }
   if (s->usbPower)            { failed |= AHOVER_PF_USB; }
 
-  if (!(s->vbat >= lim->vbatTakeoffMin) || s->batteryLow) {
+  if (AHOVER_BATTERY_CHECKS && (!(s->vbat >= lim->vbatTakeoffMin) || s->batteryLow)) {
     failed |= AHOVER_PF_BATTERY;
   }
 
@@ -394,7 +394,7 @@ ahoverReason_t ahoverMonitorUpdate(ahoverMonitor_t* m, uint32_t nowMs,
 
   /* The voltage threshold belongs to the contracts (A6, insp.vMin). This is
    * the power manager's own low-battery state, as an independent backstop. */
-  trip[AHOVER_MON_BATTERY] = persist(m, AHOVER_MON_BATTERY, s->batteryLow, nowMs, lim->vbatPersistMs);
+  trip[AHOVER_MON_BATTERY] = persist(m, AHOVER_MON_BATTERY, AHOVER_BATTERY_CHECKS && s->batteryLow, nowMs, lim->vbatPersistMs);
 
   trip[AHOVER_MON_TILT] = persist(m, AHOVER_MON_TILT,
       !(fabsf(s->roll) <= lim->tiltMaxDeg && fabsf(s->pitch) <= lim->tiltMaxDeg), nowMs, lim->tiltPersistMs);
@@ -495,40 +495,110 @@ void ahoverConvergenceReset(ahoverConvergence_t* c) {
   memset(c, 0, sizeof(*c));
 }
 
-void ahoverConvergenceAdd(ahoverConvergence_t* c, uint32_t nowMs, float varPX, float varPY, float varPZ) {
-  if (c->hasLast && (uint32_t)(nowMs - c->lastMs) < AHOVER_CONVERGE_SPACING_MS) {
+void ahoverConvergenceAdd(ahoverConvergence_t* c, uint32_t sampleMs, float varPX, float varPY, float varPZ) {
+  if (c->hasLast && (uint32_t)(sampleMs - c->lastMs) < AHOVER_CONVERGE_SPACING_MS - AHOVER_CONVERGE_JITTER_MS) {
     return;
   }
   c->hasLast = true;
-  c->lastMs = nowMs;
+  c->lastMs = sampleMs;
 
   c->var[0][c->head] = varPX;
   c->var[1][c->head] = varPY;
   c->var[2][c->head] = varPZ;
+  c->timeMs[c->head] = sampleMs;
   c->head = (uint8_t)((c->head + 1) % AHOVER_CONVERGE_SAMPLES);
   if (c->count < AHOVER_CONVERGE_SAMPLES) {
     c->count++;
   }
 }
 
+int ahoverConvergenceIndex(const ahoverConvergence_t* c, int i) {
+  return (c->head + AHOVER_CONVERGE_SAMPLES - c->count + i) % AHOVER_CONVERGE_SAMPLES;
+}
+
+uint32_t ahoverConvergenceSpanMs(const ahoverConvergence_t* c) {
+  return (c->count == 0) ? 0u : (uint32_t)(c->lastMs - c->timeMs[ahoverConvergenceIndex(c, 0)]);
+}
+
+float ahoverConvergenceSpread(const ahoverConvergence_t* c, int axis) {
+  if (c->count == 0) {
+    return NAN;
+  }
+  float lo = INFINITY;
+  float hi = -INFINITY;
+  for (int i = 0; i < c->count; i++) {
+    const float v = c->var[axis][ahoverConvergenceIndex(c, i)];
+    if (!isfinite(v)) {
+      return NAN;
+    }
+    lo = (v < lo) ? v : lo;
+    hi = (v > hi) ? v : hi;
+  }
+  return hi - lo;
+}
+
+static bool windowFull(const ahoverConvergence_t* c) {
+  return c->count == AHOVER_CONVERGE_SAMPLES && ahoverConvergenceSpanMs(c) >= AHOVER_CONVERGE_WINDOW_MS;
+}
+
 bool ahoverConvergenceDone(const ahoverConvergence_t* c, float spread) {
-  if (c->count < AHOVER_CONVERGE_SAMPLES) {
+  if (!windowFull(c)) {
     return false;
   }
   for (int axis = 0; axis < 3; axis++) {
-    float lo = c->var[axis][0];
-    float hi = c->var[axis][0];
-    for (int i = 0; i < AHOVER_CONVERGE_SAMPLES; i++) {
-      const float v = c->var[axis][i];
-      if (!isfinite(v)) {
-        return false;
-      }
-      lo = (v < lo) ? v : lo;
-      hi = (v > hi) ? v : hi;
-    }
-    if (!((hi - lo) < spread)) {
+    if (!(ahoverConvergenceSpread(c, axis) < spread)) {   /* also false for NaN */
       return false;
     }
   }
   return true;
+}
+
+ahoverConvCause_t ahoverConvergenceDiagnose(const ahoverConvergence_t* c, float spread, const ahoverFusion_t* f) {
+  if (ahoverConvergenceDone(c, spread)) {
+    return AHOVER_CONV_OK;
+  }
+  if (f->extraResets > 0u) {
+    return AHOVER_CONV_EXTRA_RESET;
+  }
+  if (!windowFull(c)) {
+    return AHOVER_CONV_FEW_SAMPLES;
+  }
+  const float px = ahoverConvergenceSpread(c, 0);
+  const float py = ahoverConvergenceSpread(c, 1);
+  const float pz = ahoverConvergenceSpread(c, 2);
+  if (!isfinite(px) || !isfinite(py) || !isfinite(pz)) {
+    return AHOVER_CONV_NOT_FINITE;
+  }
+  /* Vertical velocity is only observed through the ToF, horizontal velocity
+   * only through the optical flow. */
+  const float seconds = (float)f->elapsedMs * 0.001f;
+  if (pz >= spread && (float)f->tof < (float)AHOVER_CONVERGE_TOF_MIN_HZ * seconds) {
+    return AHOVER_CONV_NO_TOF;
+  }
+  if ((px >= spread || py >= spread) && (float)f->flow < (float)AHOVER_CONVERGE_FLOW_MIN_HZ * seconds) {
+    return AHOVER_CONV_NO_FLOW;
+  }
+  return AHOVER_CONV_UNSETTLED;
+}
+
+bool ahoverAtRest(const ahoverSnapshot_t* s, const ahoverLimits_t* lim) {
+  /* Written so that a NaN fails every comparison. */
+  const bool still = fabsf(s->gyroX) <= AHOVER_REST_GYRO_MAX_DPS && fabsf(s->gyroY) <= AHOVER_REST_GYRO_MAX_DPS &&
+                     fabsf(s->gyroZ) <= AHOVER_REST_GYRO_MAX_DPS;
+  const bool level = fabsf(s->roll) <= lim->levelMaxDeg && fabsf(s->pitch) <= lim->levelMaxDeg;
+  return s->seq != 0 && still && level && rangeValid(s, AHOVER_RANGE_DOWN) &&
+         s->rangeMm[AHOVER_RANGE_DOWN] <= AHOVER_REST_DOWN_MAX_MM;
+}
+
+const char* ahoverConvergenceCauseName(ahoverConvCause_t cause) {
+  switch (cause) {
+    case AHOVER_CONV_OK:          return "converged";
+    case AHOVER_CONV_EXTRA_RESET: return "the filter was reset again while converging";
+    case AHOVER_CONV_FEW_SAMPLES: return "too few samples in the window";
+    case AHOVER_CONV_NOT_FINITE:  return "a variance is not finite";
+    case AHOVER_CONV_NO_TOF:      return "PZ: too few height (ToF) measurements fused";
+    case AHOVER_CONV_NO_FLOW:     return "PX/PY: too few optical flow measurements fused";
+    case AHOVER_CONV_UNSETTLED:   return "fed normally, but a variance still changes";
+    default:                      return "?";
+  }
 }

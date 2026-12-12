@@ -6,3 +6,5 @@ tools/__pycache__/
 *.csv
 *.raw
 flights/
+insp_console_*.txt
+insp_log_*

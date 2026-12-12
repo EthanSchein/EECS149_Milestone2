@@ -50,6 +50,7 @@ ahoverParams_t ahoverParams = {
   .flightBuild  = AHOVER_FLIGHT_BUILD,
   .testStall    = 0,
   .horizDiag    = AHOVER_FLIGHT_BUILD ? 0 : 1,   /* bench default: diagnostic-only */
+  .restAid      = 1,
 };
 
 ahoverTelemetry_t ahoverTlm;
@@ -95,6 +96,8 @@ PARAM_ADD(PARAM_FLOAT, clearHoriz, &ahoverParams.clearHoriz)
 PARAM_ADD(PARAM_FLOAT, geofence, &ahoverParams.geofence)
 /** @brief Land if kalman.varZ stays above this [m^2]; a filter reset gives 1.0 */
 PARAM_ADD(PARAM_FLOAT, varZMax, &ahoverParams.varZMax)
+/** @brief 1 (default) = between the preflight reset and arming, a drone at rest on the floor is reported to the Kalman filter as not moving; 0 = optical flow only */
+PARAM_ADD(PARAM_UINT8, restAid, &ahoverParams.restAid)
 /** @brief 1 if this image can fly, 0 for a bench image (read only) */
 PARAM_ADD(PARAM_UINT8 | PARAM_RONLY, flightBuild, &ahoverParams.flightBuild)
 #if !AHOVER_FLIGHT_BUILD
@@ -183,6 +186,22 @@ LOG_ADD(LOG_UINT32, pfAdvisory, &ahoverTlm.pfAdvisory)
 LOG_ADD(LOG_UINT8, horizRaw, &ahoverTlm.horizRaw)
 /** @brief Same, including the preflight hold (what the clearance check uses) */
 LOG_ADD(LOG_UINT8, horizHeld, &ahoverTlm.horizHeld)
+/** @brief Estimator convergence (latest or last attempt): spread of kalman.varPX over the window, must be < 0.001 */
+LOG_ADD(LOG_FLOAT, cvPX, &ahoverTlm.cvSpread[0])
+/** @brief Same, kalman.varPY */
+LOG_ADD(LOG_FLOAT, cvPY, &ahoverTlm.cvSpread[1])
+/** @brief Same, kalman.varPZ */
+LOG_ADD(LOG_FLOAT, cvPZ, &ahoverTlm.cvSpread[2])
+/** @brief Samples in the convergence window (20 needed) */
+LOG_ADD(LOG_UINT8, cvCount, &ahoverTlm.cvCount)
+/** @brief Estimator resets nobody asked for during the attempt */
+LOG_ADD(LOG_UINT8, cvExtra, &ahoverTlm.cvExtra)
+/** @brief Time since the estimator was reset for the attempt [ms] */
+LOG_ADD(LOG_UINT16, cvMs, &ahoverTlm.cvMs)
+/** @brief Optical flow measurements the filter fused in that time */
+LOG_ADD(LOG_UINT16, cvFlow, &ahoverTlm.cvFlow)
+/** @brief Height (ToF) measurements the filter fused in that time */
+LOG_ADD(LOG_UINT16, cvTof, &ahoverTlm.cvTof)
 LOG_GROUP_STOP(ahover)
 
 /**

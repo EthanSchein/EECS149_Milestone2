@@ -32,6 +32,7 @@ typedef struct {
   float mode_since;      /* s, time the current mode started */
   bool a9_checked, a9_ok; /* initial clearance at the start of GOVERNED */
   bool a6_violated;       /* battery / flow quality */
+  int flow_low_steps;     /* consecutive judged steps with flow quality below q_min */
   int retreat_count, hover_count;
   float done_x;           /* m, position held in DONE */
   int down_steps, still_steps; /* landing: consecutive steps that look like touchdown */

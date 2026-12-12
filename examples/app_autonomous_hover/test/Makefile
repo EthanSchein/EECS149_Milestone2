@@ -3,7 +3,7 @@
 #   make -C test core-check  verify the vendored core against its checksums
 #   make -C test clean
 #
-# Four test programs, then the Python tools' self-tests on their output:
+# Five test programs, then the Python tools' self-tests on their output:
 #   test_inspection  the simulation's own unit tests of the InspectionDrone
 #                    core (plus the A9 threshold change, README section 2),
 #                    against the copy in ../src/inspection
@@ -13,7 +13,11 @@
 #                    driven through the adapter by a small kinematic model
 #   test_flight      the flight task's state machine and the command link,
 #                    the real files on stubbed firmware: the Bluetooth start,
-#                    its refusals, missions in a row, emergency stop
+#                    its refusals, missions in a row, emergency stop, the
+#                    estimator reset and its convergence
+#   test_kalman      the convergence criterion on the firmware's real Kalman
+#                    filter (needs the CMSIS submodule, else skipped:
+#                    git submodule update --init vendor/CMSIS)
 
 CC ?= cc
 CFLAGS = -std=gnu11 -Wall -Wextra -Wdouble-promotion -Werror -O1 -g -I../src
@@ -30,13 +34,16 @@ PURE_SRCS = ../src/ahover_safety.c ../src/ahover_trigger.c ../src/ahover_ringlog
 HEADERS = $(wildcard ../src/*.h) $(wildcard $(CORE_DIR)/*.h)
 
 PYTHON ?= python3
+FW = ../../..
 
-.PHONY: run core-check tools clean
-run: core-check build/test_inspection build/test_ahover build/test_hal build/test_flight
+.PHONY: run core-check vars-check kalman tools clean
+run: core-check vars-check build/test_inspection build/test_ahover build/test_hal build/test_flight build/test_flight_options
 	./build/test_inspection
 	./build/test_ahover
 	./build/test_hal
 	./build/test_flight
+	./build/test_flight_options
+	@$(MAKE) --no-print-directory kalman
 	@$(MAKE) --no-print-directory tools
 
 # The Mac-side tools against what the C code just wrote: protocol packets, a
@@ -54,6 +61,11 @@ tools:
 core-check:
 	@cd $(CORE_DIR) && shasum -a 256 -c --quiet CORE.sha256 && echo "core: identical to the vendored sources (CORE.sha256)"
 	@cd inspection && shasum -a 256 -c --quiet TEST.sha256
+
+# Every log variable and parameter the app looks up by name must be declared by
+# the firmware (the stubs accept any name). The firmware build checks the image.
+vars-check:
+	$(PYTHON) ../tools/check_vars.py --source $(FW)
 
 build/test_inspection: inspection/test_inspection_reallife.c $(CORE_SRCS) $(HEADERS) | build
 	$(CC) $(CORE_CFLAGS) -I$(CORE_DIR) -o $@ inspection/test_inspection_reallife.c $(CORE_SRCS) -lm
@@ -75,6 +87,31 @@ FLIGHT_CFLAGS = -std=gnu11 -Wall -Wdouble-promotion -Werror -O1 -g -Istubs -I../
 FLIGHT_GLUE = ../src/ahover_flight.c ../src/ahover_link.c ../src/ahover_datalog.c ../src/ahover_watchdog.c
 build/test_flight: test_flight.c $(FLIGHT_GLUE) $(PURE_SRCS) $(CORE_SRCS) $(HEADERS) $(wildcard stubs/*.h) | build
 	$(CC) $(FLIGHT_CFLAGS) -o $@ test_flight.c ../src/ahover_datalog.c ../src/ahover_watchdog.c $(PURE_SRCS) $(CORE_SRCS) -lm
+
+# The image built with INSP_NO_BATTERY=1 INSP_FLOW_FROM=0.25 INSP_FLOW_LOW_STEPS=5.
+build/test_flight_options: build/test_flight
+	$(CC) $(FLIGHT_CFLAGS) -DAHOVER_BATTERY_CHECKS=0 -DAHOVER_CFG_FLOW_FROM_M=0.25 -DAHOVER_FLOW_LOW_STEPS=5 -o $@ test_flight.c ../src/ahover_datalog.c ../src/ahover_watchdog.c $(PURE_SRCS) $(CORE_SRCS) -lm
+
+# The filter's own sources, with the firmware's headers. -w: they are not ours.
+DSP = $(FW)/vendor/CMSIS/CMSIS/DSP
+KF_SRCS = $(addprefix $(FW)/src/modules/src/kalman_core/,kalman_core.c mm_flow.c mm_tof.c) \
+          $(addprefix $(DSP)/Source/,CommonTables/arm_common_tables.c FastMathFunctions/arm_cos_f32.c \
+          FastMathFunctions/arm_sin_f32.c MatrixFunctions/arm_mat_mult_f32.c MatrixFunctions/arm_mat_trans_f32.c \
+          MatrixFunctions/arm_mat_scale_f32.c)
+KF_CFLAGS = -std=gnu11 -O2 -w -DUNIT_TEST_MODE -DCONFIG_PLATFORM_CF2 -Istubs/kalman -I$(FW)/vendor/CMSIS/CMSIS/Core/Include \
+            -I$(DSP)/Include $(addprefix -I$(FW)/src/,hal/interface utils/interface utils/interface/lighthouse \
+            modules/interface modules/interface/kalman_core config drivers/interface platform/interface)
+
+ifeq ($(wildcard $(DSP)/Include/arm_math.h),)
+kalman:
+	@echo "test_kalman SKIPPED: no CMSIS (git submodule update --init vendor/CMSIS)"
+else
+kalman: build/test_kalman
+	./build/test_kalman
+endif
+
+build/test_kalman: test_kalman.c ../src/ahover_safety.c $(KF_SRCS) $(HEADERS) | build
+	$(CC) $(KF_CFLAGS) -o $@ test_kalman.c ../src/ahover_safety.c $(KF_SRCS) -lm
 
 build:
 	mkdir -p build

@@ -174,6 +174,13 @@ static STATS_CNT_RATE_DEFINE(finalizeCounter, ONE_SECOND);
 // static STATS_CNT_RATE_DEFINE(measurementAppendedCounter, ONE_SECOND);
 // static STATS_CNT_RATE_DEFINE(measurementNotAppendedCounter, ONE_SECOND);
 
+// Event counters since boot. They only ever increase, so that a consumer can tell exactly how many resets, and how
+// many fused measurements, lie between two points in time. Diagnostics only: the filter does not use them.
+static uint32_t resetCount = 0;            // the filter was (re-)initialized, for any reason
+static uint32_t outOfBoundsResetCount = 0; // ... of which requested by the kalman supervisor (state out of bounds)
+static uint32_t flowFusedCount = 0;
+static uint32_t tofFusedCount = 0;
+
 static rateSupervisor_t rateSupervisorContext;
 
 #define WARNING_HOLD_BACK_TIME_MS 2000
@@ -267,6 +274,7 @@ static void kalmanTask(void* parameters) {
 
     if (! kalmanSupervisorIsStateWithinBounds(&coreData)) {
       resetEstimation = true;
+      outOfBoundsResetCount++;
 
       if (nowMs > warningBlockTimeMs) {
         warningBlockTimeMs = nowMs + WARNING_HOLD_BACK_TIME_MS;
@@ -334,12 +342,14 @@ static void updateQueuedMeasurements(const uint32_t nowMs, const bool quadIsFlyi
         break;
       case MeasurementTypeTOF:
         kalmanCoreUpdateWithTof(&coreData, &m.data.tof);
+        tofFusedCount++;
         break;
       case MeasurementTypeAbsoluteHeight:
         kalmanCoreUpdateWithAbsoluteHeight(&coreData, &m.data.height);
         break;
       case MeasurementTypeFlow:
         kalmanCoreUpdateWithFlow(&coreData, &m.data.flow, &gyroLatest);
+        flowFusedCount++;
         break;
       case MeasurementTypeYawError:
         kalmanCoreUpdateWithYawError(&coreData, &m.data.yawError);
@@ -386,6 +396,7 @@ void estimatorKalmanInit(void)
 
   uint32_t nowMs = T2M(xTaskGetTickCount());
   kalmanCoreInit(&coreData, &coreParams, nowMs);
+  resetCount++;
 }
 
 bool estimatorKalmanTest(void)
@@ -519,6 +530,22 @@ LOG_GROUP_START(kalman)
   * @brief Statistics rate full estimation step
   */
   STATS_CNT_RATE_LOG_ADD(rtFinal, &finalizeCounter)
+  /**
+  * @brief Number of times the filter was (re-)initialized since boot, for any reason
+  */
+  LOG_ADD(LOG_UINT32, nReset, &resetCount)
+  /**
+  * @brief Number of resets since boot caused by the state leaving its bounds (included in nReset)
+  */
+  LOG_ADD(LOG_UINT32, nResetOob, &outOfBoundsResetCount)
+  /**
+  * @brief Number of optical flow measurements fused since boot
+  */
+  LOG_ADD(LOG_UINT32, nFlow, &flowFusedCount)
+  /**
+  * @brief Number of time-of-flight (height) measurements fused since boot
+  */
+  LOG_ADD(LOG_UINT32, nTof, &tofFusedCount)
 LOG_GROUP_STOP(kalman)
 
 LOG_GROUP_START(outlierf)

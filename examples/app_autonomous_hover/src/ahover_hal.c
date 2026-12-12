@@ -42,7 +42,7 @@ void ahoverHalParamsDefault(ahoverInspParams_t* u) {
   u->downRate  = p.land_rate;
   u->alpha     = p.wall.alpha;
   u->wDMin     = p.wall.d_min;
-  u->wBuf      = p.wall.buffer;
+  u->wBuf      = AHOVER_DEFAULT_WALL_BUF_M(p.wall.d_min, p.wall.buffer);
   u->wRate     = p.wall.max_rate;
   u->fDMin     = p.floor.d_min;
   u->fBuf      = p.floor.buffer;
@@ -79,8 +79,10 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   buildChannel(&p->wall, alpha, u->wDMin, u->wBuf, u->wRate);
   buildChannel(&p->floor, alpha, u->fDMin, u->fBuf, u->fRate);
 
-  p->v_min   = ahoverClampOr(u->vMin, 3.0f, 3.7f, d.vMin);
+  p->v_min   = AHOVER_BATTERY_CHECKS ? ahoverClampOr(u->vMin, 3.0f, 3.7f, d.vMin) : 0.0f;   /* 0: never below */
   p->q_min   = ahoverClampOr(u->qMin, 0.0f, 150.0f, d.qMin);
+  p->q_from  = AHOVER_FLOW_JUDGED_FROM_M;
+  p->q_steps = AHOVER_FLOW_LOW_STEPS;
   p->psi_max = ahoverClampOr(u->psiMaxDeg, 5.0f, 45.0f, d.psiMaxDeg) * DEG_TO_RAD;
 
   /* RETREAT ends when BOTH margins are back above one exit margin. In RETREAT

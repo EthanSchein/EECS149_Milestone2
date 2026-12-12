@@ -20,8 +20,14 @@
  *   motion.squal / motion.motion    uint8       every 10 ms; fused by Kalman)
  *   stateEstimate.x/y/z/vx/vy/vz    float m,m/s Kalman estimator output
  *   stateEstimate.roll/pitch/yaw    float deg   (written by the stabilizer loop)
+ *   gyro.x/y/z                      float deg/s raw rates (is the drone at rest?)
  *   kalman.varPX/varPY/varPZ        float       Kalman velocity variances
  *   kalman.varZ                     float m^2   Kalman height variance
+ *   kalman.nReset/nResetOob         uint32      filter resets since boot, all / out of bounds
+ *   kalman.nFlow/nTof               uint32      measurements fused since boot. The driver only
+ *                                   passes a flow frame on if motion.motion == 0xB0, so a
+ *                                   flow deck that works can still leave the filter without
+ *                                   flow; these counters show it, motion.* alone does not.
  *   pm.vbat                         float V     battery voltage from the nRF51
  *
  * range.*, stateEstimate.* and pm.vbat are "CORE" log variables, which
@@ -73,7 +79,9 @@ typedef struct {
   logVarId_t range[AHOVER_RANGE_COUNT];
   logVarId_t flowDx, flowDy, flowSqual, flowMotion;
   logVarId_t x, y, z, vx, vy, vz, roll, pitch, yaw;
+  logVarId_t gyroX, gyroY, gyroZ;
   logVarId_t varPX, varPY, varPZ, varZ;
+  logVarId_t kfResets, kfResetsOob, kfFlow, kfTof;
   logVarId_t vbat;
 } sensorIds_t;
 
@@ -121,10 +129,17 @@ static bool resolveIds(void) {
   ok &= resolve(&ids.roll,  "stateEstimate", "roll");
   ok &= resolve(&ids.pitch, "stateEstimate", "pitch");
   ok &= resolve(&ids.yaw,   "stateEstimate", "yaw");
+  ok &= resolve(&ids.gyroX, "gyro", "x");
+  ok &= resolve(&ids.gyroY, "gyro", "y");
+  ok &= resolve(&ids.gyroZ, "gyro", "z");
   ok &= resolve(&ids.varPX, "kalman", "varPX");
   ok &= resolve(&ids.varPY, "kalman", "varPY");
   ok &= resolve(&ids.varPZ, "kalman", "varPZ");
   ok &= resolve(&ids.varZ,  "kalman", "varZ");
+  ok &= resolve(&ids.kfResets,    "kalman", "nReset");
+  ok &= resolve(&ids.kfResetsOob, "kalman", "nResetOob");
+  ok &= resolve(&ids.kfFlow,      "kalman", "nFlow");
+  ok &= resolve(&ids.kfTof,       "kalman", "nTof");
   ok &= resolve(&ids.vbat,  "pm", "vbat");
   return ok;
 }
@@ -166,10 +181,17 @@ static void acquire(ahoverSnapshot_t* s, uint32_t seq) {
   s->roll  = logGetFloat(ids.roll);
   s->pitch = logGetFloat(ids.pitch);
   s->yaw   = logGetFloat(ids.yaw);
+  s->gyroX = logGetFloat(ids.gyroX);
+  s->gyroY = logGetFloat(ids.gyroY);
+  s->gyroZ = logGetFloat(ids.gyroZ);
   s->varPX = logGetFloat(ids.varPX);
   s->varPY = logGetFloat(ids.varPY);
   s->varPZ = logGetFloat(ids.varPZ);
   s->varZ  = logGetFloat(ids.varZ);
+  s->kfResets    = logGetUint(ids.kfResets);
+  s->kfResetsOob = logGetUint(ids.kfResetsOob);
+  s->kfFlow      = logGetUint(ids.kfFlow);
+  s->kfTof       = logGetUint(ids.kfTof);
   s->estimateFinite = isfinite(s->x) && isfinite(s->y) && isfinite(s->z) &&
                       isfinite(s->vx) && isfinite(s->vy) && isfinite(s->vz) &&
                       isfinite(s->roll) && isfinite(s->pitch) && isfinite(s->yaw);

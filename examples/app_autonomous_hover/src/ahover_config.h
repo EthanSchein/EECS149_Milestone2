@@ -55,6 +55,14 @@
 #define AHOVER_DEFAULT_MISSION_S 10.0f
 #endif
 
+/* Wall standoff held by the governor (insp.wDMin + insp.wBuf). Not set: the
+ * core's own default, 0.5 m. Only the buffer grows; d_min stays as it is. */
+#ifdef AHOVER_CFG_WALL_M
+#define AHOVER_DEFAULT_WALL_BUF_M(dMin, buffer) ((float)(AHOVER_CFG_WALL_M) - (dMin))
+#else
+#define AHOVER_DEFAULT_WALL_BUF_M(dMin, buffer) (buffer)
+#endif
+
 /* Time the core's DONE mode (position hold at the end of the wall) is kept
  * before the platform asks for the landing. */
 #define AHOVER_DEFAULT_DONE_HOLD_S 2.0f
@@ -94,6 +102,7 @@
 #define AHOVER_INIT_CONVERGE_MS        10000  /* boot convergence, non-fatal   */
 #define AHOVER_COUNTDOWN_MS            5000   /* operator steps back           */
 #define AHOVER_EST_RESET_SETTLE_MS     300
+#define AHOVER_EST_RESET_TIMEOUT_MS    1000   /* kalman.nReset must have moved  */
 #define AHOVER_CONVERGE_TIMEOUT_MS     10000
 #define AHOVER_ARM_TIMEOUT_MS          2000
 #define AHOVER_PREFLIGHT_TIMEOUT_MS    25000  /* whole PREFLIGHT state         */
@@ -130,8 +139,36 @@
 /* ------------------------------------------------------------------------ */
 
 #define AHOVER_CONVERGE_SAMPLES        20     /* window of Kalman variances    */
-#define AHOVER_CONVERGE_SPACING_MS     100    /* -> >= 2 s window              */
+#define AHOVER_CONVERGE_SPACING_MS     100    /* one per sensor sample         */
+/* Sample times jitter by a tick or two around the 100 ms period. Without a
+ * tolerance a sample 99 ms after the last one was dropped, and the window
+ * took up to twice as long to fill. */
+#define AHOVER_CONVERGE_JITTER_MS      10
+/* The window must also really span this long, whatever the jitter, so that the
+ * tolerance cannot shorten the observation. */
+#define AHOVER_CONVERGE_WINDOW_MS      ((AHOVER_CONVERGE_SAMPLES - 1) * AHOVER_CONVERGE_SPACING_MS)
 #define AHOVER_CONVERGE_SPREAD         0.001f /* max - min of varPX/PY/PZ      */
+
+/* Diagnostics only, these decide nothing: below these rates a failed
+ * convergence is attributed to the filter not being fed. Healthy: flow up to
+ * 100/s, ToF about 40/s. test/test_kalman.c runs the real filter at such rates. */
+#define AHOVER_CONVERGE_FLOW_MIN_HZ    10
+#define AHOVER_CONVERGE_TOF_MIN_HZ     5
+/* On the floor the flow sensor is out of focus (2-3 cm; it is made for 8 cm
+ * and more) and may see nothing, so the filter's horizontal velocity is not
+ * observed although the drone plainly does not move. Between the preflight
+ * reset and arming the app therefore gives the filter a zero-flow measurement
+ * per sample, if param ahover.restAid is set and the drone IS at rest: motors
+ * off, level, this close to the floor, and the raw gyro (not the estimate)
+ * below this rate on every axis. The convergence criterion is unchanged. What
+ * it no longer shows is that the flow sensor can see: that is A6's job once
+ * airborne (lands below insp.qMin), and the console says so. */
+#define AHOVER_REST_DOWN_MAX_MM        80
+#define AHOVER_REST_GYRO_MAX_DPS       3.0f
+/* The measurement as flowdeck_v1v2.c would send it for "0 pixels" */
+#define AHOVER_REST_FLOW_DT_S          0.01f
+#define AHOVER_REST_FLOW_STD_PX        2.0f
+#define AHOVER_CONVERGE_REPORT_MS      2000   /* console report while waiting  */
 
 /* ------------------------------------------------------------------------ */
 /* Platform envelope (defaults; some are runtime params, see ahover_main.c)  */
@@ -145,6 +182,34 @@
 /* ------------------------------------------------------------------------ */
 
 /* Preflight */
+/* Height from which takeoff judges the flow quality (A6, insp.qMin); after
+ * takeoff it always is. make INSP_FLOW_FROM=0.25 for floors the sensor cannot
+ * see from 0.1 m, where it only starts to come into focus. Until then the
+ * drone climbs without knowing its sideways speed, so no higher than 0.3 m. */
+#ifdef AHOVER_CFG_FLOW_FROM_M
+#define AHOVER_FLOW_JUDGED_FROM_M      ((float)(AHOVER_CFG_FLOW_FROM_M))
+#else
+#define AHOVER_FLOW_JUDGED_FROM_M      0.1f
+#endif
+_Static_assert(AHOVER_FLOW_JUDGED_FROM_M >= 0.1f && AHOVER_FLOW_JUDGED_FROM_M <= 0.3f,
+               "INSP_FLOW_FROM must be 0.1 to 0.3 m");
+/* Consecutive 100 ms steps of low flow quality that land the drone. The
+ * quality flickers with the motors running: log of 2026-12-12 14:59, above
+ * 0.1 m: typically 50, but 4 of 26 samples at 18 to 24 (limit 30), never two in
+ * a row. make INSP_FLOW_LOW_STEPS=5 rides out such dips; a sensor that really
+ * cannot see still lands it, after 0.5 s. */
+#ifndef AHOVER_FLOW_LOW_STEPS
+#define AHOVER_FLOW_LOW_STEPS          1
+#endif
+_Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_FLOW_LOW_STEPS must be 1 to 5");
+/* make INSP_NO_BATTERY=1: the app ignores the battery altogether: no minimum
+ * to start, no A6 voltage limit, no low-battery landing. The voltage is still
+ * shown and logged. The flow quality half of A6 stays. For testing only: on a
+ * weak battery the drone sinks or drops instead of landing. The firmware's own
+ * cut-off (pm_stm32f4.c, under 3.0 V for 5 s) is not the app's and stays. */
+#ifndef AHOVER_BATTERY_CHECKS
+#define AHOVER_BATTERY_CHECKS          1
+#endif
 #define AHOVER_VBAT_TAKEOFF_MIN_V      3.80f  /* resting voltage                */
 #define AHOVER_LEVEL_MAX_DEG           5.0f
 #define AHOVER_GROUND_MAX_M            0.15f  /* down range when on the floor   */

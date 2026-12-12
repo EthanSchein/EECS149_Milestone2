@@ -511,6 +511,7 @@ class ConsoleBuffer:
         self.lines = collections.deque(maxlen=keep)
         self.total = 0
         self.on_line = None
+        self.log = None                                 # open text file: every line also goes there
 
     def feed(self, data):
         self.partial += bytes(data).decode('ascii', errors='replace').replace('\x00', '')
@@ -524,6 +525,9 @@ class ConsoleBuffer:
     def _emit(self, line):
         self.total += 1
         self.lines.append(line)
+        if self.log:
+            self.log.write('%s %s\n' % (time.strftime('%H:%M:%S'), line))
+            self.log.flush()
         if self.on_line:
             self.on_line(line)
 
@@ -1506,6 +1510,10 @@ async def cmd_monitor(args):
             await asyncio.sleep(0.3)
 
     async def body(link):
+        # The display has room for the newest console line only, and a line shown here is gone from the drone's
+        # queue: `console` cannot print it afterwards. So keep all of them.
+        if args.console_log:
+            link.console.log = open(args.console_log, 'a')
         shared['link'] = link
         for key in shared['early']:
             act(key)
@@ -1541,6 +1549,8 @@ async def cmd_monitor(args):
                 drawn = True
                 await asyncio.sleep(max(0.02, 0.25 - (time.monotonic() - started)))
             print('\r\nquit')
+            if args.console_log:
+                print('console text saved to %s' % args.console_log)
         finally:
             if watchdog:
                 watchdog.cancel()
@@ -1946,6 +1956,8 @@ def main():
     p = sub.add_parser('monitor')
     p.add_argument('--deadman', action='store_true',
                    help='also send the supervisor emergency-stop watchdog: motors stop if the link is lost')
+    p.add_argument('--console-log', metavar='FILE', default='insp_console_%s.txt' % time.strftime('%Y%m%d_%H%M%S'),
+                   help='append every console line to this file (default insp_console_<time>.txt; "" = do not)')
     sub.add_parser('packets')
     p = sub.add_parser('selftest')
     p.add_argument('--sample-dir', default=os.path.join(HERE, '..', 'test', 'build'))

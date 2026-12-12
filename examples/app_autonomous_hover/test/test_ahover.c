@@ -807,6 +807,81 @@ static void testConvergence(void) {
   }
   CHECK(!ahoverConvergenceDone(&c, AHOVER_CONVERGE_SPREAD));
 
+  /* Sample times jittering by a tick around 100 ms: every sample counts (one
+   * 99 ms after the last used to be dropped), and the window is never shorter
+   * than nominal. */
+  ahoverConvergenceReset(&c);
+  now = 50000;
+  int fed = 0;
+  while (!ahoverConvergenceDone(&c, AHOVER_CONVERGE_SPREAD) && fed < 100) {
+    const uint32_t before = c.lastMs;
+    ahoverConvergenceAdd(&c, now + (uint32_t)((fed * 7) % 2), 0.01f, 0.01f, 0.01f);
+    CHECK(c.lastMs != before);
+    now += 100;
+    fed++;
+  }
+  CHECK(fed >= AHOVER_CONVERGE_SAMPLES && fed <= AHOVER_CONVERGE_SAMPLES + 1);
+  CHECK(ahoverConvergenceSpanMs(&c) >= AHOVER_CONVERGE_WINDOW_MS);
+
+  /* The tolerance does not let faster samples shorten the window: full, and
+   * steady, but too short a time. */
+  ahoverConvergenceReset(&c);
+  for (int i = 0; i < 3 * AHOVER_CONVERGE_SAMPLES; i++) {
+    now += AHOVER_CONVERGE_SPACING_MS - AHOVER_CONVERGE_JITTER_MS;
+    ahoverConvergenceAdd(&c, now, 0.01f, 0.01f, 0.01f);
+  }
+  CHECK_EQ(c.count, AHOVER_CONVERGE_SAMPLES);
+  CHECK(!ahoverConvergenceDone(&c, AHOVER_CONVERGE_SPREAD));
+
+  /* The ring: oldest first, across the millisecond clock's wrap. */
+  ahoverConvergenceReset(&c);
+  CHECK(isnan(ahoverConvergenceSpread(&c, 0)) && ahoverConvergenceSpanMs(&c) == 0);
+  now = 0xFFFFFFFFu - 1500u;
+  for (int i = 0; i < AHOVER_CONVERGE_SAMPLES + 7; i++) {
+    ahoverConvergenceAdd(&c, now, (float)i, 0.01f, 0.01f);
+    now += 100;
+  }
+  CHECK(c.var[0][ahoverConvergenceIndex(&c, 0)] == 7.0f);
+  CHECK(c.var[0][ahoverConvergenceIndex(&c, AHOVER_CONVERGE_SAMPLES - 1)] == (float)(AHOVER_CONVERGE_SAMPLES + 6));
+  CHECK(ahoverConvergenceSpread(&c, 0) == (float)(AHOVER_CONVERGE_SAMPLES - 1));
+  CHECK_EQ(ahoverConvergenceSpanMs(&c), AHOVER_CONVERGE_WINDOW_MS);
+
+  /* The spread must be below the threshold on each axis, not at it. */
+  for (int axis = 0; axis < 3; axis++) {
+    ahoverConvergenceReset(&c);
+    for (int i = 0; i < AHOVER_CONVERGE_SAMPLES; i++) {
+      const float v = (i == 5) ? AHOVER_CONVERGE_SPREAD : 0.0f;
+      now += 100;
+      ahoverConvergenceAdd(&c, now, axis == 0 ? v : 0.0f, axis == 1 ? v : 0.0f, axis == 2 ? v : 0.0f);
+    }
+    CHECK(!ahoverConvergenceDone(&c, AHOVER_CONVERGE_SPREAD));
+  }
+
+  /* The cause named on the console. */
+  ahoverFusion_t fed10s = { .elapsedMs = 10000, .flow = 900, .tof = 390, .extraResets = 0 };
+  ahoverConvergenceReset(&c);
+  CHECK_EQ(ahoverConvergenceDiagnose(&c, AHOVER_CONVERGE_SPREAD, &fed10s), AHOVER_CONV_FEW_SAMPLES);
+  for (int i = 0; i < AHOVER_CONVERGE_SAMPLES; i++) {
+    now += 100;
+    ahoverConvergenceAdd(&c, now, 0.01f * (float)i, 0.0001f, 0.0001f);
+  }
+  CHECK_EQ(ahoverConvergenceDiagnose(&c, AHOVER_CONVERGE_SPREAD, &fed10s), AHOVER_CONV_UNSETTLED);
+  ahoverFusion_t starved = fed10s;
+  starved.flow = 3;
+  CHECK_EQ(ahoverConvergenceDiagnose(&c, AHOVER_CONVERGE_SPREAD, &starved), AHOVER_CONV_NO_FLOW);
+  starved.extraResets = 1;
+  CHECK_EQ(ahoverConvergenceDiagnose(&c, AHOVER_CONVERGE_SPREAD, &starved), AHOVER_CONV_EXTRA_RESET);
+  ahoverConvergenceReset(&c);
+  for (int i = 0; i < AHOVER_CONVERGE_SAMPLES; i++) {
+    now += 100;
+    ahoverConvergenceAdd(&c, now, 0.0001f, 0.0001f, 0.01f * (float)i);
+  }
+  starved = fed10s;
+  starved.tof = 0;
+  CHECK_EQ(ahoverConvergenceDiagnose(&c, AHOVER_CONVERGE_SPREAD, &starved), AHOVER_CONV_NO_TOF);
+  ahoverConvergenceAdd(&c, now + 100, NAN, 0.0001f, 0.0001f);
+  CHECK_EQ(ahoverConvergenceDiagnose(&c, AHOVER_CONVERGE_SPREAD, &fed10s), AHOVER_CONV_NOT_FINITE);
+
   /* NaN never counts as converged. */
   ahoverConvergenceReset(&c);
   for (int i = 0; i < AHOVER_CONVERGE_SAMPLES; i++) {

@@ -50,6 +50,8 @@ insp_params_t insp_default_params(void) {
   p.hover_timeout = 2.0f;
   p.v_min = 3.2f;
   p.q_min = 30.0f;
+  p.q_from = 0.1f; /* as for the battery */
+  p.q_steps = 1;
   p.track_err = 0.15f;
   return p;
 }
@@ -88,6 +90,7 @@ void insp_init(insp_drone_t *d, const insp_params_t *p, float now) {
   d->mode_since = now;
   d->a9_checked = d->a9_ok = false;
   d->a6_violated = false;
+  d->flow_low_steps = 0;
   d->retreat_count = d->hover_count = 0;
   d->done_x = 0.0f;
   d->down_steps = d->still_steps = 0;
@@ -143,8 +146,10 @@ void insp_step(insp_drone_t *d, const insp_hal_in_t *in, insp_hal_out_t *out) {
 
   /* ---- Mode logic ---- */
   const bool airborne = d->mode != INSP_MODE_TAKEOFF || (d->floor.valid && d->floor.margin > 0.1f);
-  if (airborne && d->mode != INSP_MODE_LAND && d->mode != INSP_MODE_REFUSED &&
-      (in->vbat < p->v_min || in->flow_squal < p->q_min)) {
+  const bool flow_judged = d->mode != INSP_MODE_TAKEOFF || (d->floor.valid && d->floor.margin > p->q_from);
+  d->flow_low_steps = (flow_judged && in->flow_squal < p->q_min) ? d->flow_low_steps + 1 : 0;
+  if (d->mode != INSP_MODE_LAND && d->mode != INSP_MODE_REFUSED &&
+      ((airborne && in->vbat < p->v_min) || (d->flow_low_steps > 0 && d->flow_low_steps >= p->q_steps))) {
     d->a6_violated = true; /* A6: battery or flow quality */
     set_mode(d, INSP_MODE_LAND, now);
   }

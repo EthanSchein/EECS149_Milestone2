@@ -148,6 +148,20 @@ static bool advisoryFlightReported;
 static ahoverConvergence_t conv;
 static uint32_t convLastSeq;
 
+/* The filter reset of this attempt, followed through kalman.nReset: it must
+ * have happened, once, and no other one may follow before takeoff. */
+static struct {
+  uint32_t requestMs;
+  uint32_t startMs;                     /* seen to have happened; convergence time counts from here */
+  bool     seen;
+  uint32_t resets;                      /* kalman.nReset accounted for */
+  uint32_t oob0, flow0, tof0;           /* counters at the reset       */
+  uint32_t extra;                       /* resets nobody asked for     */
+  uint32_t rest;                        /* at-rest measurements sent   */
+  uint32_t restSeq;                     /* ... the latest for this sample */
+  uint32_t lastReportMs;
+} est;
+
 static bool initCalibratedSeen;
 static uint32_t initConvergeStartMs;
 
@@ -466,6 +480,129 @@ static void reportAdvisory(uint32_t advisory, const ahoverSnapshot_t* s, uint32_
   }
 }
 
+/* ---- Estimator reset and convergence: bookkeeping and console report ---- */
+
+/* Start counting at this snapshot (the filter was just reset, or booted). */
+static void estBegin(uint32_t now, const ahoverSnapshot_t* s) {
+  est.startMs = now;
+  est.seen = true;
+  est.resets = s->kfResets;
+  est.oob0 = s->kfResetsOob;
+  est.flow0 = s->kfFlow;
+  est.tof0 = s->kfTof;
+  est.lastReportMs = now;
+}
+
+static void estRequestReset(uint32_t now, const ahoverSnapshot_t* s) {
+  memset(&est, 0, sizeof(est));
+  est.requestMs = now;
+  est.resets = s->kfResets;
+  paramSetInt(idKalmanReset, 1);
+  DEBUG_PRINT("Kalman reset requested (reset count %lu), waiting for convergence\n", (unsigned long)s->kfResets);
+}
+
+/* The filter was reset although this mission did not ask for it. */
+static bool estResetAgain(uint32_t now, const ahoverSnapshot_t* s) {
+  if (s->kfResets == est.resets) {
+    return false;
+  }
+  const uint32_t n = s->kfResets - est.resets;
+  est.extra += n;
+  est.resets = s->kfResets;
+  DEBUG_PRINT("UNEXPECTED Kalman reset %lu ms after the requested one: %lu more, %lu of them state out of bounds\n",
+              (unsigned long)since(now, est.startMs), (unsigned long)n, (unsigned long)(s->kfResetsOob - est.oob0));
+  return true;
+}
+
+static void estFusion(uint32_t now, const ahoverSnapshot_t* s, ahoverFusion_t* f) {
+  f->elapsedMs = since(now, est.startMs);
+  f->flow = s->kfFlow - est.flow0;
+  f->tof = s->kfTof - est.tof0;
+  f->extraResets = est.extra;
+}
+
+/* Preflight, after the reset and until the motors are armed: a drone at rest
+ * on the floor does not move, whether or not the flow sensor can see that
+ * (ahover_config.h, AHOVER_REST_*). One "0 pixels" measurement per sample, on
+ * top of whatever the flow deck itself delivers. */
+static void estAtRest(const ahoverSnapshot_t* s, const ahoverSystemStatus_t* sys) {
+  if (!ahoverParams.restAid || pfPhase == PF_COUNTDOWN || !est.seen || s->seq == est.restSeq || sys->armed || sys->isFlying ||
+      !ahoverAtRest(s, &limits)) {
+    return;
+  }
+  est.restSeq = s->seq;
+  est.rest++;
+  const flowMeasurement_t still = {
+    .dpixelx = 0.0f, .dpixely = 0.0f,
+    .stdDevX = AHOVER_REST_FLOW_STD_PX, .stdDevY = AHOVER_REST_FLOW_STD_PX,
+    .dt = AHOVER_REST_FLOW_DT_S,
+  };
+  estimatorEnqueueFlow(&still);
+}
+
+static uint16_t capped16(uint32_t v) {
+  return (v > 0xFFFFu) ? 0xFFFFu : (uint16_t)v;
+}
+
+/* One sample into the tracker, and the figures into the log variables. */
+static void convSample(uint32_t now, const ahoverSnapshot_t* s) {
+  if (s->seq == convLastSeq) {
+    return;
+  }
+  convLastSeq = s->seq;
+  /* The sample's own time, not this task's: the flight task runs a little
+   * later, by a varying amount. */
+  ahoverConvergenceAdd(&conv, s->timeMs, s->varPX, s->varPY, s->varPZ);
+
+  ahoverFusion_t f;
+  estFusion(now, s, &f);
+  for (int axis = 0; axis < 3; axis++) {
+    ahoverTlm.cvSpread[axis] = ahoverConvergenceSpread(&conv, axis);
+  }
+  ahoverTlm.cvCount = conv.count;
+  ahoverTlm.cvExtra = (uint8_t)((f.extraResets > 0xFFu) ? 0xFFu : f.extraResets);
+  ahoverTlm.cvMs = capped16(f.elapsedMs);
+  ahoverTlm.cvFlow = capped16(f.flow);
+  ahoverTlm.cvTof = capped16(f.tof);
+}
+
+static void printConvergence(uint32_t now, const ahoverSnapshot_t* s) {
+  ahoverFusion_t f;
+  estFusion(now, s, &f);
+  DEBUG_PRINT("conv %lu ms: var PX %.6f PY %.6f PZ %.6f, Z %.6f\n", (unsigned long)f.elapsedMs,
+              (double)s->varPX, (double)s->varPY, (double)s->varPZ, (double)s->varZ);
+  DEBUG_PRINT("  spread PX %.6f PY %.6f PZ %.6f (each < %.6f), %u/%u samples over %lu/%u ms\n",
+              (double)ahoverConvergenceSpread(&conv, 0), (double)ahoverConvergenceSpread(&conv, 1),
+              (double)ahoverConvergenceSpread(&conv, 2), (double)AHOVER_CONVERGE_SPREAD, (unsigned)conv.count,
+              (unsigned)AHOVER_CONVERGE_SAMPLES, (unsigned long)ahoverConvergenceSpanMs(&conv),
+              (unsigned)AHOVER_CONVERGE_WINDOW_MS);
+  DEBUG_PRINT("  fused: flow %lu (%lu of them at-rest updates), ToF %lu; motion 0x%02x squal %u down %u mm; extra resets %lu\n",
+              (unsigned long)f.flow, (unsigned long)est.rest, (unsigned long)f.tof, (unsigned)s->flowMotion, (unsigned)s->flowSqual,
+              (unsigned)s->rangeMm[AHOVER_RANGE_DOWN], (unsigned long)f.extraResets);
+}
+
+/* Every AHOVER_CONVERGE_REPORT_MS while waiting: slow enough for Bluetooth. */
+static void reportConvergence(uint32_t now, const ahoverSnapshot_t* s) {
+  if (since(now, est.lastReportMs) >= AHOVER_CONVERGE_REPORT_MS) {
+    est.lastReportMs = now;
+    printConvergence(now, s);
+  }
+}
+
+/* It did not converge: the cause, the figures and the whole window. */
+static void printNotConverged(uint32_t now, const ahoverSnapshot_t* s) {
+  ahoverFusion_t f;
+  estFusion(now, s, &f);
+  DEBUG_PRINT("NOT CONVERGED: %s\n",
+              ahoverConvergenceCauseName(ahoverConvergenceDiagnose(&conv, AHOVER_CONVERGE_SPREAD, &f)));
+  printConvergence(now, s);
+  for (int i = 0; i < conv.count; i++) {
+    const int k = ahoverConvergenceIndex(&conv, i);
+    DEBUG_PRINT("  -%lu ms: %.6f %.6f %.6f\n", (unsigned long)(conv.lastMs - conv.timeMs[k]),
+                (double)conv.var[0][k], (double)conv.var[1][k], (double)conv.var[2][k]);
+  }
+}
+
 /* Back to the state before the first mission for everything that belongs to
  * one mission, so the next cannot inherit a timer, a latched contract
  * monitor, a landing reason or a takeoff point from it. The finished
@@ -488,6 +625,7 @@ static void resetMission(void) {
   flightStartMs = touchdownMs = touchdownTimeoutMs = 0;
   cancelCoverTiming = false;
   ahoverConvergenceReset(&conv);
+  memset(&est, 0, sizeof(est));
   enterPfPhase(PF_COUNTDOWN, 0);
   countdownLastPrinted = 0;
   ahoverTlm.airMs = 0;
@@ -543,13 +681,15 @@ static void stepInit(uint32_t now, const ahoverSnapshot_t* snap, const ahoverSys
     initConvergeStartMs = now;
     ahoverConvergenceReset(&conv);
     convLastSeq = 0;
+    memset(&est, 0, sizeof(est));
+    estBegin(now, snap);
     DEBUG_PRINT("IMU calibrated, decks OK (flow v2, multi-ranger), Kalman + PID active\n");
   }
 
-  if (snap->seq != convLastSeq) {
-    convLastSeq = snap->seq;
-    ahoverConvergenceAdd(&conv, now, snap->varPX, snap->varPY, snap->varPZ);
+  if (estResetAgain(now, snap)) {
+    ahoverConvergenceReset(&conv);
   }
+  convSample(now, snap);
 
   const bool converged = ahoverConvergenceDone(&conv, AHOVER_CONVERGE_SPREAD);
   if (converged || since(now, initConvergeStartMs) > AHOVER_INIT_CONVERGE_MS) {
@@ -557,6 +697,7 @@ static void stepInit(uint32_t now, const ahoverSnapshot_t* snap, const ahoverSys
       DEBUG_PRINT("Kalman estimator converged\n");
     } else {
       DEBUG_PRINT("Kalman not converged yet (drone moving?); it is reset and re-checked before takeoff\n");
+      printNotConverged(now, snap);
     }
     DEBUG_PRINT("waiting for a start command (s in tools/ahover_ble.py monitor)\n");
     enterIdle(now);
@@ -683,6 +824,7 @@ static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahov
   }
 
   const uint32_t inPhase = since(now, pfPhaseEnterMs);
+  estAtRest(snap, sys);
 
   switch (pfPhase) {
     case PF_COUNTDOWN: {
@@ -694,15 +836,29 @@ static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahov
       if (inPhase >= AHOVER_COUNTDOWN_MS) {
         /* The drone was handled since boot; restart the estimate at the
          * current spot so x/y = 0 is the takeoff point. */
-        paramSetInt(idKalmanReset, 1);
-        DEBUG_PRINT("Kalman reset requested, waiting for convergence\n");
+        estRequestReset(now, snap);
         enterPfPhase(PF_EST_RESET, now);
       }
       break;
     }
 
     case PF_EST_RESET:
-      if (inPhase >= AHOVER_EST_RESET_SETTLE_MS) {
+      if (!est.seen) {
+        if (snap->kfResets != est.resets) {
+          DEBUG_PRINT("Kalman reset done (reset count %lu)\n", (unsigned long)snap->kfResets);
+          const uint32_t wanted = est.resets + 1u;
+          estBegin(now, snap);
+          est.resets = wanted;           /* any beyond the one requested are reported */
+          (void)estResetAgain(now, snap);
+        } else if (inPhase >= AHOVER_EST_RESET_TIMEOUT_MS) {
+          DEBUG_PRINT("NOT CONVERGED: the filter did not carry out the reset\n");
+          abortPreflight(AHOVER_REASON_ESTIMATOR_NOT_CONVERGED, now);
+          break;
+        }
+      } else {
+        (void)estResetAgain(now, snap);
+      }
+      if (est.seen && inPhase >= AHOVER_EST_RESET_SETTLE_MS) {
         ahoverConvergenceReset(&conv);
         convLastSeq = snap->seq;
         enterPfPhase(PF_CONVERGE, now);
@@ -710,12 +866,15 @@ static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahov
       break;
 
     case PF_CONVERGE: {
-      if (snap->seq != convLastSeq) {
-        convLastSeq = snap->seq;
-        ahoverConvergenceAdd(&conv, now, snap->varPX, snap->varPY, snap->varPZ);
+      /* Variances from before a reset say nothing about the filter after it. */
+      if (estResetAgain(now, snap)) {
+        ahoverConvergenceReset(&conv);
       }
+      convSample(now, snap);
       if (!ahoverConvergenceDone(&conv, AHOVER_CONVERGE_SPREAD)) {
+        reportConvergence(now, snap);
         if (inPhase > AHOVER_CONVERGE_TIMEOUT_MS) {
+          printNotConverged(now, snap);
           abortPreflight(AHOVER_REASON_ESTIMATOR_NOT_CONVERGED, now);
         }
         break;
@@ -734,6 +893,11 @@ static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahov
 
       refX = snap->x;
       refY = snap->y;
+      printConvergence(now, snap);
+      if ((float)snap->flowSqual < inspParams.q_min) {
+        DEBUG_PRINT("WARNING: the flow sensor cannot see the floor from here (squal %u). If it is still below %u at %.2f m, the drone lands\n",
+                    (unsigned)snap->flowSqual, (unsigned)inspParams.q_min, (double)inspParams.q_from);
+      }
       DEBUG_PRINT("converged, all checks passed (vbat %.2f V). Arming\n", (double)snap->vbat);
       if (!ahoverActuatorArm()) {
         abortPreflight(AHOVER_REASON_SUPERVISOR_ARM_REJECTED, now);
@@ -744,7 +908,9 @@ static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahov
     }
 
     case PF_ARM:
-      if (sys->canFly) {
+      if (estResetAgain(now, snap)) {    /* no longer the filter that converged */
+        abortPreflight(AHOVER_REASON_ESTIMATOR_NOT_CONVERGED, now);
+      } else if (sys->canFly) {
         startFlight(now);
       } else if (inPhase > AHOVER_ARM_TIMEOUT_MS) {
         abortPreflight(AHOVER_REASON_SUPERVISOR_ARM_TIMEOUT, now);
@@ -931,6 +1097,12 @@ static void reportFlight(uint32_t now) {
     landingReported = true;
     DEBUG_PRINT("%s landing: %s\n", flight.coreLanded ? "CONTRACT" : (flight.landingSafety ? "SAFETY" : "normal"),
                 ahoverReasonName(flight.reason));
+    if (d->a6_violated) {                                    /* which of the two it was */
+      DEBUG_PRINT("  A6: flow quality %d (at least %d; low %d times in a row, lands at %d), battery %.2f V (at least %.2f)\n",
+                  (int)flight.in.flow_squal, (int)flight.params.q_min, d->flow_low_steps, flight.params.q_steps,
+                  (double)flight.in.vbat,
+                  (double)flight.params.v_min);
+    }
   }
   if (since(now, lastStatusPrintMs) >= 1000) {
     lastStatusPrintMs = now;
@@ -1047,9 +1219,15 @@ static void flightTaskSetup(void) {
   ahoverTlm.startToken = starter.token;
 
   DEBUG_PRINT("InspectionDrone app: %s\n", ahoverActuatorName());
-  DEBUG_PRINT("default mission: takeoff %.2f m, cruise %.2f m/s, end %.1f m, at most %.0f s; log %u records\n",
-              (double)plan.heightM, (double)plan.cruiseMps, (double)plan.endXM, (double)plan.missionS,
-              (unsigned)AHOVER_LOG_CAPACITY);
+  DEBUG_PRINT("default mission: takeoff %.2f m, wall %.2f m, cruise %.2f m/s, end %.1f m, at most %.0f s; log %u records\n",
+              (double)plan.heightM, (double)(ahoverInspParams.wDMin + ahoverInspParams.wBuf), (double)plan.cruiseMps,
+              (double)plan.endXM, (double)plan.missionS, (unsigned)AHOVER_LOG_CAPACITY);
+
+  DEBUG_PRINT("flow quality checked from %.2f m, lands after %d low readings in a row\n",
+              (double)AHOVER_FLOW_JUDGED_FROM_M, AHOVER_FLOW_LOW_STEPS);
+  if (!AHOVER_BATTERY_CHECKS) {
+    DEBUG_PRINT("WARNING: battery checks are OFF in this image (INSP_NO_BATTERY=1)\n");
+  }
 
   stateEnterMs = nowMs();
   ahoverLedShow(AHOVER_LED_OFF);

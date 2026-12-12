@@ -67,6 +67,8 @@ typedef struct {
   float hover_timeout;    /* s, HOVER longer than this -> LAND */
   float v_min;            /* V, battery (A6) */
   float q_min;            /* flow quality motion.squal (A6) */
+  float q_from;           /* m, floor margin above which takeoff judges the flow quality (A6) */
+  int q_steps;            /* consecutive steps below q_min that violate A6 (1 = a single one) */
   float track_err;        /* m/s, onboard tracking proxy tolerance (G6) */
 } insp_params_t;
 

@@ -350,6 +350,7 @@ collect the tape, camera and anemometer measurements that stand in for them;
 | `START: no answer from the drone` | Bluetooth replies lost, or a backlog of console text | watch the status line; press `s` again only if it still shows IDLE |
 | `parameters INCONSISTENT` | the `insp.*` values contradict each other | the message says which; the firmware will not start |
 | REFUSED, reason A9 | started closer to the wall than 0.5 m (the standoff), or did not reach the takeoff height | place it farther out |
+| `Kalman estimator did not converge` | the console line `NOT CONVERGED: ...` (in `insp_console_<time>.txt`) names the cause | `too few optical flow measurements fused` with `motion 0x30`: the flow sensor sees no motion on this floor; try a matte, textured, well lit surface, clean the lens. `... ToF ...`: the downward ranger. `reset again`: look for `State out of bounds`. Do not raise the threshold |
 | landing, reason G1c/G2c (accuracy) | the wall or floor readings jumped faster than the drone can move: a glossy, soft or uneven surface, an edge or object in the beam | Stage 1.1 / 1.5 on that surface; the plot's accuracy lane shows when |
 | landing, reason GL (latency) | the flight task took more than 50 ms from the snapshot to its decision, or a new reading was more than 150 ms old | `insp.latMax`, `console`; look for anything loading the CPU |
 | HOVER right after takeoff | the wall reading is invalid: wall not parallel (yaw > 20°), beyond 1.9 m, soft or glossy | check Stage 1.1–1.3 on that wall |

@@ -144,9 +144,16 @@ typedef struct {
   float x, y, z;            /* stateEstimate, m                         */
   float vx, vy, vz;         /* m/s                                      */
   float roll, pitch, yaw;   /* deg (pitch uses the legacy CF2 sign)     */
+  float gyroX, gyroY, gyroZ;/* gyro.x/y/z, deg/s (measured, not estimated) */
   float varPX, varPY, varPZ;/* Kalman velocity variances                */
   float varZ;               /* Kalman height variance, m^2 (1.0 after a
                                filter reset, small once the ToF is fused) */
+  /* Kalman event counters since boot (estimator_kalman.c). Differences tell
+   * whether a reset happened, and whether the filter is being fed. */
+  uint32_t kfResets;        /* kalman.nReset: initialisations, any cause */
+  uint32_t kfResetsOob;     /* kalman.nResetOob: ... state out of bounds */
+  uint32_t kfFlow;          /* kalman.nFlow: flow measurements fused    */
+  uint32_t kfTof;           /* kalman.nTof: height measurements fused   */
   bool  estimateFinite;
 
   float vbat;               /* pm.vbat, V                               */

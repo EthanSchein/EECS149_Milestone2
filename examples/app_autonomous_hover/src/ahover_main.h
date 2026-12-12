@@ -34,6 +34,8 @@ typedef struct {
   uint8_t horizDiag;     /* bench images only: 1 = horizontal clearance is
                             diagnostic-only (reported, not enforced).
                             Ignored by flight images.             */
+  uint8_t restAid;       /* 1 = before arming, tell the filter that a drone
+                            at rest on the floor does not move  */
 } ahoverParams_t;
 
 typedef struct {
@@ -53,6 +55,13 @@ typedef struct {
   uint8_t  horizRaw;     /* horizontal directions blocked in the latest sample */
   uint8_t  horizHeld;    /* ... with the preflight hold (what the check uses)   */
   uint8_t  clearCm;      /* horizontal clearance in use, cm                     */
+  /* Estimator convergence, latest or last attempt */
+  float    cvSpread[3];  /* spread of varPX/PY/PZ over the window, m^2/s^2      */
+  uint8_t  cvCount;      /* samples in the window               */
+  uint8_t  cvExtra;      /* resets nobody asked for             */
+  uint16_t cvMs;         /* time since the filter was reset     */
+  uint16_t cvFlow;       /* flow measurements fused since then  */
+  uint16_t cvTof;        /* ToF measurements fused since then   */
 } ahoverTelemetry_t;
 
 /* The core's view of the latest step. In flight these are the values the

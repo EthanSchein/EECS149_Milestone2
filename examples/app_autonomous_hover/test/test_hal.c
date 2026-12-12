@@ -754,6 +754,78 @@ static void testFlightStageParams(void) {
   }
 }
 
+/* The corridor mission (make INSP_CRUISE=0.2 INSP_END_X=2.0 INSP_MISSION_S=25
+ * INSP_WALL=1.5): 2 m along the wall, 1.5 m from it, from several starts. */
+static void testFlightCorridor(void) {
+  printf("flight: 2 m along the corridor, 1.5 m from the wall\n");
+  const float start[] = { 1.50f, 1.30f, 1.70f, 1.50f, 1.50f };
+  const float gust[] = { 0.0f, 0.0f, 0.0f, 0.15f, -0.15f };     /* m/s sideways for 3 s */
+  for (int i = 0; i < 5; i++) {
+    world_t w;
+    worldInit(&w, start[i]);
+    w.gustVy = gust[i];
+    w.gustFromMs = w.nowMs + 6000;
+    w.gustToMs = w.nowMs + 9000;
+    ahoverInspParams_t u;
+    ahoverHalParamsDefault(&u);
+    u.cruise = 0.2f;
+    u.endX = 2.0f;
+    u.missionS = 25.0f;
+    u.wBuf = 1.5f - u.wDMin;
+    ahoverHalFlight_t f;
+    flown_t r;
+    fly(&w, &f, &u, &r, 60.0f, NULL);
+    const float wall = w.wallY - w.y;
+    printf("  start %.2f gust %+.2f: x %.2f m, wall at the end %.2f m (smallest %.2f), min height %.2f, %.1f s\n",
+           (double)start[i], (double)gust[i], (double)r.endX, (double)wall, (double)r.minWall, (double)r.minFloor,
+           (double)r.durationS);
+    CHECK(r.landed);
+    CHECK_EQ(f.reason, AHOVER_REASON_MISSION_COMPLETE);
+    CHECK(r.endX > 2.0f && r.endX < 2.2f);
+    CHECK(NEAR(wall, 1.5f, 0.06f));
+    CHECK(r.minWall > 1.25f && r.minFloor > 0.45f);
+    CHECK_EQ(f.drone.retreat_count + f.drone.hover_count, 0);
+    CHECK_EQ(allMonitorBits(&f), 0);
+    CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
+  }
+}
+
+/* The same mission (2 m, or 1.5 m) at the default 0.5 m standoff in a space 1.44 m wide
+ * (wall left, something solid right), started 0.6 to 0.9 m from the wall. */
+static void testFlightNarrow(float endX) {
+  printf("flight: %.1f m along a 1.44 m wide space, 0.5 m from the wall\n", (double)endX);
+  const float start[] = { 0.60f, 0.75f, 0.90f, 0.75f, 0.75f };
+  const float gust[] = { 0.0f, 0.0f, 0.0f, 0.15f, -0.15f };
+  for (int i = 0; i < 5; i++) {
+    world_t w;
+    worldInit(&w, start[i]);
+    w.rightMm = (uint16_t)((1.44f - start[i]) * 1000.0f);
+    w.gustVy = gust[i];
+    w.gustFromMs = w.nowMs + 6000;
+    w.gustToMs = w.nowMs + 9000;
+    ahoverInspParams_t u;
+    ahoverHalParamsDefault(&u);
+    u.cruise = 0.2f;
+    u.endX = endX;
+    u.missionS = 25.0f;
+    ahoverHalFlight_t f;
+    flown_t r;
+    fly(&w, &f, &u, &r, 60.0f, NULL);
+    const float wall = w.wallY - w.y;
+    printf("  start %.2f gust %+.2f: x %.2f m, wall at the end %.2f m (smallest %.2f), height at most %.2f, then %.2f, %.1f s\n",
+           (double)start[i], (double)gust[i], (double)r.endX, (double)wall, (double)r.minWall, (double)r.maxZ,
+           (double)r.minFloor, (double)r.durationS);
+    CHECK(r.landed);
+    CHECK_EQ(f.reason, AHOVER_REASON_MISSION_COMPLETE);
+    CHECK(r.endX > endX && r.endX < endX + 0.2f);
+    CHECK(NEAR(wall, 0.5f, 0.06f));
+    CHECK(r.minWall > 0.30f && r.maxZ < 0.90f);
+    CHECK_EQ(f.drone.retreat_count + f.drone.hover_count, 0);
+    CHECK_EQ(allMonitorBits(&f), 0);
+    CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
+  }
+}
+
 /* ---- assumptions --------------------------------------------------------- */
 
 static void testFlightA9Refused(void) {
@@ -1498,6 +1570,9 @@ int main(void) {
   testFlightHold();
   testFlightCruise();
   testFlightStageParams();
+  testFlightCorridor();
+  testFlightNarrow(2.0f);
+  testFlightNarrow(1.5f);
   testFlightA9Refused();
   testFlightWallLost();
   testFlightDriverFrozen();

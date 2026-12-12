@@ -269,9 +269,11 @@ bool ahoverFailsafeStep(ahoverFailsafe_t* f, const ahoverSnapshot_t* s, uint32_t
 /** Same criterion as cflib's reset_estimator.wait_for_position_estimator():
  *  the spread (max - min) of kalman.varPX/varPY/varPZ over a window of samples
  *  must be below a threshold. Samples closer than AHOVER_CONVERGE_SPACING_MS
- *  are skipped, so the window always covers at least 2 s. */
+ *  (less the jitter tolerance) are skipped, and the window must span at least
+ *  AHOVER_CONVERGE_WINDOW_MS. Times are the samples' acquisition times. */
 typedef struct {
   float    var[3][AHOVER_CONVERGE_SAMPLES];
+  uint32_t timeMs[AHOVER_CONVERGE_SAMPLES];
   uint8_t  count;
   uint8_t  head;
   bool     hasLast;
@@ -279,5 +281,40 @@ typedef struct {
 } ahoverConvergence_t;
 
 void ahoverConvergenceReset(ahoverConvergence_t* c);
-void ahoverConvergenceAdd(ahoverConvergence_t* c, uint32_t nowMs, float varPX, float varPY, float varPZ);
+void ahoverConvergenceAdd(ahoverConvergence_t* c, uint32_t sampleMs, float varPX, float varPY, float varPZ);
 bool ahoverConvergenceDone(const ahoverConvergence_t* c, float spread);
+
+/** Spread of one axis (0 PX, 1 PY, 2 PZ) over the samples held; NaN if one of
+ *  them is not finite or there is none. */
+float ahoverConvergenceSpread(const ahoverConvergence_t* c, int axis);
+/** Time between the oldest and the newest sample held. */
+uint32_t ahoverConvergenceSpanMs(const ahoverConvergence_t* c);
+/** Ring index of the @p i-th sample held, oldest first (i < c->count). */
+int ahoverConvergenceIndex(const ahoverConvergence_t* c, int i);
+
+/** What happened to the filter while waiting. */
+typedef struct {
+  uint32_t elapsedMs;     /* since the filter was reset                       */
+  uint32_t flow;          /* measurements fused in that time                  */
+  uint32_t tof;
+  uint32_t extraResets;   /* resets nobody asked for                          */
+} ahoverFusion_t;
+
+/** Why the criterion is not met. For the console only: no decision uses it. */
+typedef enum {
+  AHOVER_CONV_OK = 0,
+  AHOVER_CONV_EXTRA_RESET,
+  AHOVER_CONV_FEW_SAMPLES,
+  AHOVER_CONV_NOT_FINITE,
+  AHOVER_CONV_NO_TOF,
+  AHOVER_CONV_NO_FLOW,
+  AHOVER_CONV_UNSETTLED,
+} ahoverConvCause_t;
+
+ahoverConvCause_t ahoverConvergenceDiagnose(const ahoverConvergence_t* c, float spread, const ahoverFusion_t* f);
+const char* ahoverConvergenceCauseName(ahoverConvCause_t cause);
+
+/* The drone is at rest on the floor, judged without the state estimate: the
+ * down range, the raw gyro and the levelness. (Whether the motors are off is
+ * the caller's to know.) Anything missing or not finite: not at rest. */
+bool ahoverAtRest(const ahoverSnapshot_t* s, const ahoverLimits_t* lim);

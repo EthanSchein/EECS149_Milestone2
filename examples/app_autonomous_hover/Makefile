@@ -12,6 +12,10 @@
 # Optional compile-time mission defaults (runtime params in group "insp" can
 # still change them before a flight):
 #   INSP_CRUISE=0.3  INSP_END_X=3.0  INSP_MISSION_S=15
+#   INSP_WALL=1.5   (distance held from the wall, m; default 0.5, at most 1.7)
+#   INSP_FLOW_FROM=0.25  (height from which takeoff checks the flow quality, m; default 0.1, at most 0.3)
+#   INSP_FLOW_LOW_STEPS=5  (low flow quality readings in a row that land it, 10 per second; default 1, at most 5)
+#   INSP_NO_BATTERY=1   (testing only: ignore the battery voltage altogether)
 # Onboard log size in 60-byte records (see src/ahover_config.h):
 #   AHOVER_LOG_CCM=150  AHOVER_LOG_RAM=200
 #
@@ -38,7 +42,7 @@ AHOVER_MODE := bench
 endif
 
 # Variables are read by src/Kbuild inside the firmware's sub-make.
-export AHOVER_FLIGHT INSP_CRUISE INSP_END_X INSP_MISSION_S AHOVER_LOG_CCM AHOVER_LOG_RAM
+export AHOVER_FLIGHT INSP_CRUISE INSP_END_X INSP_MISSION_S INSP_WALL INSP_FLOW_FROM INSP_FLOW_LOW_STEPS INSP_NO_BATTERY AHOVER_LOG_CCM AHOVER_LOG_RAM
 
 $(info [ahover] Building $(AHOVER_MODE) image)
 
@@ -48,6 +52,7 @@ include $(CRAZYFLIE_BASE)/tools/make/oot.mk
 
 .PHONY: ahover
 ahover: all
+	@python3 tools/check_vars.py --elf build/cf2.elf
 	@cp build/cf2.bin cf2_insp_$(AHOVER_MODE).bin
 	@echo "[ahover] $(AHOVER_MODE) image: $(CURDIR)/cf2_insp_$(AHOVER_MODE).bin"
 

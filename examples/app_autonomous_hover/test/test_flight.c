@@ -8,7 +8,9 @@
  *   the drone        the kinematic model of test_hal.c (velocity follows the
  *                    setpoint with a lag); its sensors published at the
  *                    drivers' rates and ages; a Kalman estimate that the
- *                    kalman.resetEstimation parameter re-zeroes;
+ *                    kalman.resetEstimation parameter re-zeroes, with the
+ *                    variances and counters of the real filter (their shape
+ *                    is from test_kalman.c, which runs that filter);
  *   the supervisor   arming, "flying" from the first setpoint until 2 s after
  *                    motors off, tumble, and its emergency stop (locked);
  *   the tasks        every 100 ms one sensor sample: the watchdog (sensor
@@ -93,7 +95,8 @@ static uint32_t usecCount;
 static uint32_t delayAccumMs;
 static void runSample(void);
 
-TickType_t xTaskGetTickCount(void) { return simMs; }
+static uint32_t taskDelayMs;           /* the flight task runs this long after the sample */
+TickType_t xTaskGetTickCount(void) { return simMs + taskDelayMs; }
 uint64_t usecTimestamp(void) { return (uint64_t)simMs * 1000u + (usecCount++ % 1000u); }
 uint32_t ulTaskNotifyTake(BaseType_t clearOnExit, TickType_t ticksToWait) {
   (void)clearOnExit;
@@ -172,10 +175,31 @@ typedef struct {
   float carriedZ;               /* > 0: held up by hand at this height */
   uint16_t handAboveMm;         /* > 0: a hand above the up sensor */
   float leftErrM;               /* added to the wall reading: a sensor fault */
+  /* The Kalman filter */
+  bool noFlow;                  /* the flow deck sees no motion: nothing to fuse */
+  float shakeDps;               /* the gyro reads this much: it is being handled */
+  uint8_t squalFloor, squalAir; /* flow quality below / above squalFromZ */
+  bool squalReplay;             /* in the air: the quality logged in a real flight */
+  float squalFromZ;             /* where the sensor comes into focus, m */
+  uint32_t restMs;              /* last at-rest measurement from the app */
+  uint32_t restCount, restWrong; /* ... all of them; those sent when it must not */
+  bool ignoreReset;             /* the filter task does not act on the parameter */
+  bool jitterTicks;             /* the flight task's delay varies 0/1 ms         */
+  uint32_t filterT0;            /* last reset */
+  uint32_t oobResetAt;          /* > 0: the filter resets itself at this time    */
+  uint32_t kfResets, kfResetsOob, kfFlow, kfTof;
 } world_t;
 
 static world_t w;
-static int kalmanResets;
+static int kalmanResets;         /* requested by the app */
+
+static void filterReset(void) {
+  w.filterT0 = simMs;
+  w.kfResets++;
+}
+
+/* The app's at-rest measurement reaches the filter's queue. */
+void estimatorEnqueueFlow(const flowMeasurement_t* m);
 
 /* The supervisor, behind the actuator interface. */
 static struct {
@@ -184,6 +208,16 @@ static struct {
   float vx, vy, vz, yawRateDps;
   int arms;
 } sup;
+
+void estimatorEnqueueFlow(const flowMeasurement_t* m) {
+  w.restCount++;
+  w.kfFlow++;
+  w.restMs = simMs;
+  if (m->dpixelx != 0.0f || m->dpixely != 0.0f || !(m->dt > 0.0f) || !(m->stdDevX > 0.0f) || !(m->stdDevY > 0.0f) ||
+      sup.armed || sup.flying || w.z > 0.08f || w.shakeDps > 3.0f) {
+    w.restWrong++;
+  }
+}
 
 static uint16_t jitter(float mm) {
   w.rng = w.rng * 1664525u + 1013904223u;                    /* 0..2 mm, like a real ToF at rest */
@@ -203,12 +237,15 @@ static void worldInit(void) {
   w.wallY = 10.0f;
   placeDrone(1.2f);
   w.vbat = 3.95f;
+  w.squalFloor = w.squalAir = 110;
+  w.squalFromZ = 0.08f;
   w.rightMm = 32766;
   w.leftMm = 1200;
   w.downMm = 15;
   w.upMm = 2400;
   w.leftTick = simMs - 30;
   w.downTick = simMs - 15;
+  filterReset();                                             /* the filter starts at boot */
 }
 
 static void worldPublish(void) {
@@ -221,6 +258,15 @@ static void worldPublish(void) {
   if (t % 25 == 10) {                                        /* Flow deck ToF, 40 Hz */
     w.downMm = jitter(w.z * 1000.0f + 15.0f);
     w.downTick = t;
+    w.kfTof++;
+  }
+  if (t % 10 == 5 && !w.noFlow) {                            /* optical flow, 100 Hz */
+    w.kfFlow++;
+  }
+  if (w.oobResetAt != 0 && t >= w.oobResetAt) {
+    w.oobResetAt = 0;
+    w.kfResetsOob++;
+    filterReset();
   }
 }
 
@@ -366,6 +412,9 @@ void paramSetInt(paramVarId_t id, int value) {
     w.originX = w.x;
     w.originY = w.y;
     kalmanResets++;
+    if (!w.ignoreReset) {
+      filterReset();
+    }
   } else if (id.id == PID_LAND) {
     ahoverParams.land = (uint8_t)value;
   }
@@ -412,6 +461,9 @@ static void traceReset(void) {
 }
 
 /* One sensor sample: the sensor task (snapshot, watchdog), then the flight task. */
+/* motion.squal above 0.1 m, one per 100 ms: the flight of 2026-12-12 14:59. */
+static const uint8_t flownSqual[] = { 61, 85, 68, 39, 71, 54, 68, 59, 33, 54, 44, 21, 53, 24, 51, 35, 18, 50, 30, 50, 49, 19, 56, 46, 84, 80 };
+
 static void runSample(void) {
   for (int i = 0; i < 20; i++) {
     worldStep();
@@ -437,10 +489,23 @@ static void runSample(void) {
   s.vz = w.vz;
   s.roll = w.rollDeg;
   s.yaw = w.yawDeg;
-  s.varPX = s.varPY = s.varPZ = 0.0001f;
+  /* Horizontal velocity is only observed by the flow. */
+  const float tf = (float)(simMs - w.filterT0) * 0.001f;
+  const bool restFed = w.restMs != 0 && w.restMs >= w.filterT0 && simMs - w.restMs <= 300;
+  s.gyroX = w.shakeDps;
+  s.varPX = s.varPY = (w.noFlow && !restFed) ? 0.0001f + 0.0125f * tf * tf : 0.00009f;
+  s.varPZ = 0.00016f;
+  s.kfResets = w.kfResets;
+  s.kfResetsOob = w.kfResetsOob;
+  s.kfFlow = w.kfFlow;
+  s.kfTof = w.kfTof;
+  s.flowMotion = w.noFlow ? 0x30 : 0xB0;
   s.varZ = 0.0002f;
   s.estimateFinite = true;
-  s.flowSqual = 110;
+  s.flowSqual = (w.z < w.squalFromZ) ? w.squalFloor : w.squalAir;
+  if (w.squalReplay && w.z >= 0.1f) {
+    s.flowSqual = flownSqual[w.seq % sizeof(flownSqual)];
+  }
   s.vbat = w.vbat;
   s.usbPower = w.usb;
   s.batteryLow = w.batteryLow;
@@ -448,7 +513,9 @@ static void runSample(void) {
 
   ahoverWatchdogCheck(&s);
   if (!flightStalled) {
+    taskDelayMs = w.jitterTicks ? (w.seq & 1u) : 0u;
     flightTaskCycle();
+    taskDelayMs = 0;
   }
   if (state != traceLast) {
     traceLast = state;
@@ -912,6 +979,260 @@ static void estopInIdle(void) {
   CHECK_EQ(state, AHOVER_STATE_IDLE);
 }
 
+/* ---- The estimator does, or does not, converge after the reset ---- */
+
+/* START, to the end of the preflight (FLIGHT or back in IDLE). */
+static uint8_t preflightEnds(void) {
+  consoleClear();
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  for (int k = 0; k < 300 && state == AHOVER_STATE_PREFLIGHT; k++) {
+    runSample();
+  }
+  return state;
+}
+
+static void testNotConverging(void) {
+  printf("estimator: no optical flow -> not converged, cause and window on the console, no arming; then a clean mission\n");
+  runFor(1.5f);
+  const int arms0 = sup.arms, resets0 = kalmanResets;
+  w.noFlow = true;
+  ahoverParams.restAid = 0;                                  /* optical flow only */
+  const uint32_t t0 = simMs;
+  CHECK_EQ(preflightEnds(), AHOVER_STATE_IDLE);
+  CHECK_EQ(reason, AHOVER_REASON_ESTIMATOR_NOT_CONVERGED);
+  CHECK(simMs - t0 >= AHOVER_COUNTDOWN_MS + AHOVER_CONVERGE_TIMEOUT_MS);   /* it was given the full time */
+  CHECK_EQ(kalmanResets - resets0, 1);
+  CHECK_EQ(sup.arms, arms0);
+  CHECK(consoleSaid("Kalman reset requested") && consoleSaid("Kalman reset done"));
+  CHECK(consoleSaid("NOT CONVERGED: PX/PY: too few optical flow measurements fused"));
+  CHECK(consoleSaid("fused: flow 0 (0 of them at-rest updates), ToF") && consoleSaid("motion 0x30") && consoleSaid("extra resets 0"));
+  CHECK(consoleSaid("20/20 samples over 1900/1900 ms"));
+  CHECK(consoleSaid("  -1900 ms: ") && consoleSaid("  -0 ms: "));
+  CHECK(!consoleSaid("UNEXPECTED"));
+  CHECK_EQ(ahoverTlm.cvFlow, 0);
+  CHECK(ahoverTlm.cvTof > 300 && ahoverTlm.cvCount == AHOVER_CONVERGE_SAMPLES);
+  CHECK(ahoverTlm.cvSpread[0] > AHOVER_CONVERGE_SPREAD && ahoverTlm.cvSpread[2] < AHOVER_CONVERGE_SPREAD);
+
+  /* Still no flow: it does not slip through on the second try either. */
+  runFor(3.0f);
+  CHECK_EQ(preflightEnds(), AHOVER_STATE_IDLE);
+  CHECK_EQ(kalmanResets - resets0, 2);
+
+  w.noFlow = false;
+  runFor(3.0f);
+  flyMission(60.0f);
+  CHECK_EQ(kalmanResets - resets0, 3);
+  CHECK_EQ(sup.arms - arms0, 1);
+}
+
+/* The flow sensor is blind on the floor (as measured on the drone: 0x30, squal
+ * 10-20): at rest the app says so to the filter, and only then. */
+static void testAtRest(void) {
+  printf("estimator: flow blind on the floor: converges at rest, not while handled; blind in the air -> lands\n");
+  runFor(1.5f);
+  const int resets0 = kalmanResets;
+  int arms = sup.arms;
+  ahoverParams.restAid = 1;
+  w.noFlow = true;
+  w.squalFloor = 13;
+  w.squalAir = 90;
+  CHECK_EQ(w.restCount, 0);                                  /* nothing in INIT or IDLE */
+
+  /* Being handled: no at-rest updates, and the criterion still refuses. */
+  w.shakeDps = 5.0f;
+  CHECK_EQ(preflightEnds(), AHOVER_STATE_IDLE);
+  CHECK_EQ(reason, AHOVER_REASON_ESTIMATOR_NOT_CONVERGED);
+  CHECK(consoleSaid("too few optical flow measurements fused"));
+  CHECK_EQ(w.restCount, 0);
+  CHECK_EQ(sup.arms, arms);
+  w.shakeDps = 0.1f;
+  runFor(3.0f);
+
+  /* At rest: the whole mission; the sensor sees once it is off the floor. */
+  consoleClear();
+  const uint32_t t0 = simMs;
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  CHECK(runUntilState(AHOVER_STATE_FLIGHT, 15.0f));
+  CHECK(simMs - t0 >= AHOVER_COUNTDOWN_MS + AHOVER_CONVERGE_WINDOW_MS);      /* a full window, as ever */
+  CHECK(consoleSaid("WARNING: the flow sensor cannot see the floor from here (squal 13)"));
+  CHECK(consoleSaid("converged, all checks passed"));
+  const uint32_t sent = w.restCount;
+  printf("  at rest: %u updates sent before arming\n", (unsigned)sent);
+  CHECK(sent >= 20 && sent <= 30);
+  w.noFlow = false;
+  CHECK(runUntilState(AHOVER_STATE_DONE, 60.0f));
+  CHECK_EQ(reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(w.restCount, sent);                               /* none after arming */
+  CHECK(runUntilState(AHOVER_STATE_IDLE, 3.0f));
+  CHECK_EQ(sup.arms - arms, 1);
+  CHECK_EQ(kalmanResets - resets0, 2);
+
+  /* Blind in the air as well: A6 lands it as soon as it is off the floor. */
+  runFor(3.0f);
+  w.noFlow = true;
+  w.squalAir = 13;
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  CHECK(runUntilState(AHOVER_STATE_FLIGHT, 15.0f));
+  float top = 0.0f;
+  const uint32_t up = simMs;
+  while (state == AHOVER_STATE_FLIGHT && simMs - up < 20000) {
+    runSample();
+    if (w.z > top) { top = w.z; }
+  }
+  printf("  blind in the air: climbed to %.2f m, reason \"%s\", %.1f s\n", (double)top, ahoverReasonName(reason),
+         (double)(simMs - up) * 0.001);
+  CHECK(top < 0.25f);
+  CHECK(simMs - up < 5000);
+  CHECK_EQ(reason, AHOVER_REASON_CONTRACT_A6);
+  CHECK_EQ(w.restWrong, 0);
+}
+
+/* One flight with the floor out of focus up to @p focusZ. Returns the top. */
+static float flyFocusingAt(float focusZ, uint8_t air) {
+  runFor(3.0f);
+  consoleClear();
+  w.squalFloor = 13;
+  w.squalAir = air;
+  w.squalFromZ = focusZ;
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  float top = 0.0f;
+  for (int k = 0; k < 600 && state != AHOVER_STATE_DONE; k++) {
+    runSample();
+    if (w.z > top) { top = w.z; }
+  }
+  CHECK_EQ(state, AHOVER_STATE_DONE);
+  printf("  in focus from %.2f m at squal %u: top %.2f m, reason \"%s\"\n", (double)focusZ, (unsigned)air, (double)top,
+         ahoverReasonName(reason));
+  CHECK(runUntilState(AHOVER_STATE_IDLE, 3.0f));
+  return top;
+}
+
+static void testFlowJudgedFrom(void) {
+  printf("A6 flow quality judged from %.2f m\n", (double)AHOVER_FLOW_JUDGED_FROM_M);
+  const bool late = AHOVER_FLOW_JUDGED_FROM_M > 0.2f;        /* INSP_FLOW_FROM=0.25 */
+  const float topMax = AHOVER_FLOW_JUDGED_FROM_M + 0.12f + 0.03f * (float)(AHOVER_FLOW_LOW_STEPS - 1);
+  float top = flyFocusingAt(0.18f, 90);                      /* seen at 0.25 m, not yet at 0.1 m */
+  CHECK_EQ(reason, late ? AHOVER_REASON_MISSION_TIME : AHOVER_REASON_CONTRACT_A6);
+  CHECK(late ? top > 0.7f : top < 0.25f);
+  top = flyFocusingAt(0.18f, 13);                            /* never: lands either way */
+  CHECK_EQ(reason, AHOVER_REASON_CONTRACT_A6);
+  CHECK(top > AHOVER_FLOW_JUDGED_FROM_M && top < topMax);
+  top = flyFocusingAt(0.55f, 90);                            /* in focus too late: lands */
+  CHECK_EQ(reason, AHOVER_REASON_CONTRACT_A6);
+  CHECK(top < topMax);
+}
+
+static void testFlowDips(void) {
+  printf("A6 flow quality: %d low readings in a row land it\n", AHOVER_FLOW_LOW_STEPS);
+  const bool rideOut = AHOVER_FLOW_LOW_STEPS > 1;
+  /* The real flight's readings, over and over, for a whole mission. */
+  w.squalReplay = true;
+  const float top = flyFocusingAt(0.08f, 90);
+  CHECK_EQ(reason, rideOut ? AHOVER_REASON_MISSION_TIME : AHOVER_REASON_CONTRACT_A6);
+  CHECK(!rideOut || top > 0.7f);
+  w.squalReplay = false;
+
+  /* Blind for good in mid-flight: lands after exactly that many samples. */
+  runFor(3.0f);
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  CHECK(runUntilState(AHOVER_STATE_FLIGHT, 15.0f));
+  runFor(4.0f);
+  CHECK(state == AHOVER_STATE_FLIGHT && !flight.landRequested);
+  w.squalAir = 13;
+  int n = 0;
+  while (!flight.landRequested && n < 50) {
+    runSample();
+    n++;
+  }
+  CHECK_EQ(n, AHOVER_FLOW_LOW_STEPS);
+  CHECK(runUntilState(AHOVER_STATE_DONE, 20.0f));
+  CHECK_EQ(reason, AHOVER_REASON_CONTRACT_A6);
+}
+
+/* Built with AHOVER_BATTERY_CHECKS=0: an empty battery stops nothing, the
+ * flow quality half of A6 still lands the drone. */
+static void testNoBatteryChecks(void) {
+  printf("battery checks off: refused for nothing, flies to the end at 2.5 V; blind flow still lands\n");
+  w.vbat = 2.5f;
+  w.batteryLow = true;
+  runFor(1.5f);
+  CHECK(readStatus().flags & AHOVER_STATUS_READY);
+  CHECK_EQ(readStatus().pfFailed, 0);
+  refusedFor("obstacle, battery checks off", AHOVER_PF_CLEAR_HORIZONTAL, setObstacle);
+  flyMission(60.0f);
+  CHECK_EQ(reason, AHOVER_REASON_MISSION_TIME);
+
+  runFor(3.0f);
+  consoleClear();
+  w.squalAir = 13;
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  CHECK(runUntilState(AHOVER_STATE_DONE, 30.0f));
+  CHECK_EQ(reason, AHOVER_REASON_CONTRACT_A6);
+  CHECK(consoleSaid("A6: flow quality 13 (at least 30; low 5 times in a row, lands at 5), battery 2.50 V (at least 0.00)"));
+}
+
+static void testConvergenceTiming(void) {
+  printf("estimator: flight task running 0/1 ms after the sample: every sample counts\n");
+  runFor(1.5f);
+  w.jitterTicks = true;
+  consoleClear();
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  while (state == AHOVER_STATE_PREFLIGHT && pfPhase != PF_CONVERGE) {
+    runSample();
+  }
+  int samples = 0;
+  while (state == AHOVER_STATE_PREFLIGHT && pfPhase == PF_CONVERGE && samples < 110) {
+    runSample();
+    samples++;
+  }
+  CHECK_EQ(samples, AHOVER_CONVERGE_SAMPLES);
+  CHECK(runUntilState(AHOVER_STATE_DONE, 60.0f));
+  CHECK(runUntilState(AHOVER_STATE_IDLE, 3.0f));
+  w.jitterTicks = false;
+}
+
+static void testResetOnceOnly(void) {
+  printf("estimator: a reset nobody asked for restarts the window, or aborts once converged; a reset not done aborts\n");
+  runFor(1.5f);
+  const int resets0 = kalmanResets;
+  consoleClear();
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  while (state == AHOVER_STATE_PREFLIGHT && pfPhase != PF_CONVERGE) {
+    runSample();
+  }
+  runFor(1.0f);
+  CHECK(conv.count >= 9);
+  w.oobResetAt = simMs + 1;
+  runSample();
+  CHECK_EQ(conv.count, 1);                                   /* nothing from before the reset is kept */
+  CHECK(consoleSaid("UNEXPECTED Kalman reset") && consoleSaid("1 more, 1 of them state out of bounds"));
+  CHECK_EQ(ahoverTlm.cvExtra, 1);
+  CHECK(runUntilState(AHOVER_STATE_DONE, 60.0f));            /* it then converges on a full new window */
+  CHECK(runUntilState(AHOVER_STATE_IDLE, 3.0f));
+  CHECK_EQ(kalmanResets - resets0, 1);                       /* the app itself asked once */
+
+  /* Converged and armed, then reset before the first setpoint. */
+  runFor(1.5f);
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  while (state == AHOVER_STATE_PREFLIGHT && pfPhase != PF_ARM) {
+    runSample();
+  }
+  CHECK_EQ(state, AHOVER_STATE_PREFLIGHT);
+  w.oobResetAt = simMs + 1;
+  runSample();
+  CHECK_EQ(state, AHOVER_STATE_IDLE);
+  CHECK_EQ(reason, AHOVER_REASON_ESTIMATOR_NOT_CONVERGED);
+  CHECK(!sup.armed && !sup.flying);
+
+  runFor(3.0f);
+  w.ignoreReset = true;
+  CHECK_EQ(preflightEnds(), AHOVER_STATE_IDLE);
+  CHECK_EQ(reason, AHOVER_REASON_ESTIMATOR_NOT_CONVERGED);
+  CHECK(consoleSaid("the filter did not carry out the reset"));
+  w.ignoreReset = false;
+  runFor(3.0f);
+}
+
 /* Run @p fn in a child process forked from the current state: a power-cycle
  * for whatever it latches. Its counts come back through a pipe. */
 static void isolated(void (*fn)(void)) {
@@ -951,11 +1272,24 @@ int main(void) {
   verbose = getenv("AHOVER_TEST_VERBOSE") != NULL;
   boot();
   testBootToIdle();
+  if (!AHOVER_BATTERY_CHECKS) {                              /* build/test_flight_options */
+    isolated(testNoBatteryChecks);
+    isolated(testFlowJudgedFrom);
+    isolated(testFlowDips);
+    printf("%d checks, %d failures\n", checks, failures);
+    return failures ? EXIT_FAILURE : EXIT_SUCCESS;
+  }
 
   /* Each from this freshly booted state, in its own process. */
   isolated(estopInIdle);
   isolated(estopInCountdown);
   isolated(estopInFlightAfterAMission);
+  isolated(testNotConverging);
+  isolated(testAtRest);
+  isolated(testFlowJudgedFrom);
+  isolated(testFlowDips);
+  isolated(testConvergenceTiming);
+  isolated(testResetOnceOnly);
 
   testRefusedChecks();
   testRefusedTokenAndState();

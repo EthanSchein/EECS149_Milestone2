@@ -143,15 +143,17 @@ HARDWARE_VALIDATION.md       the staged procedure on the drone: commands, expect
 
 `src/inspection/` is `controllers_shared/c_based/inspection_reallife/` of the
 simulation repository (`nilpatel-ucb/crazyflie-inspection-sim`) at commit
-`acf2cb8`, with **one change**:
+`acf2cb8`, with **three changes**:
 
 | Change | Files | Why |
 |---|---|---|
 | A9's wall threshold is a parameter, `a9_wall_min` = **0.5 m** (the standoff). It was the wall's D_FREE, 0.85 m (standoff + max_rate/alpha + eps). The floor still needs its D_FREE, 0.73 m | `inspection_types_reallife.h`, `inspection_drone_reallife.c/.h`; the core test's refusal case moved from 0.6 m to 0.45 m, plus a check that 0.5 m now starts | the minimum initial clearance requirement was lowered to 0.5 m. 0.5 m is outside the RETREAT margin (0.25 m), so governed flight still starts in GOVERNED, and at the standoff the governor's cap is zero: it never closes in from there |
+| The height from which takeoff judges the flow quality (A6) is a parameter, `q_from` = **0.1 m**, as before. `make INSP_FLOW_FROM=0.25` raises it (at most 0.3 m). The battery half of A6 is still judged from 0.1 m | `inspection_types_reallife.h`, `inspection_drone_reallife.c` | the flow sensor is out of focus near the floor: two flights on 2026-12-12 landed at 0.11 and 0.14 m, probably for a low flow quality reading (battery 3.36 V or more). The cost: up to that height the drone climbs without a check that it can see its sideways speed |
+| A6 needs `q_steps` consecutive low flow quality readings = **1**, as before. `make INSP_FLOW_LOW_STEPS=5` raises it (at most 5, 0.5 s). The limit, 30, is unchanged | `inspection_types_reallife.h`, `inspection_drone_reallife.c/.h` | with the motors running the quality flickers: flight of 2026-12-12 14:59, above 0.1 m, typically 50 but 4 of 26 readings at 18-24, never two in a row; one of them ended the flight. The cost: a sensor that really is blind lands the drone 0.4 s later |
 
-**Make the same change in the simulation and re-run its runs there**: until
-then the code that flies differs from the code that passed in Webots by this
-change. `make -C test` verifies the copy against `src/inspection/CORE.sha256`
+**Make the same changes in the simulation and re-run its runs there**: until
+then the code that flies differs from the code that passed in Webots by these
+changes. `make -C test` verifies the copy against `src/inspection/CORE.sha256`
 and runs the simulation's unit tests (78 checks with the A9 additions) on it.
 
 To change the controller or a contract: change it in the simulation, run its
@@ -400,8 +402,21 @@ arm and is not tumbled/locked/crashed, **no external setpoint source active**,
 
 Final (after the Kalman reset): all of the above + up clearance ≥ takeoff
 height + 0.5 m + estimate at origin (|x|,|y| ≤ 0.1 m, z ∈ [−0.1, 0.15] m) +
-converged (spread of `kalman.varPX/PY/PZ` < 0.001 over ≥ 2 s, as in cflib) +
-height variance `kalman.varZ` ≤ 0.01 m².
+converged (spread of `kalman.varPX/PY/PZ` < 0.001 over 20 samples spanning
+≥ 1.9 s, the criterion of cflib) + height variance `kalman.varZ` ≤ 0.01 m².
+
+The filter is reset once per mission, and this is checked: `kalman.nReset` must
+move within 1 s, and any further reset restarts the window (or, once
+converged, aborts the start). **PX and PY only converge if the filter fuses
+optical flow**: the flow driver drops every frame in which the sensor reports
+no motion (`motion.motion` ≠ `0xB0`), and without flow their variance grows
+without bound, however long one waits (`test/test_kalman.c`). Height converges
+regardless, from the ToF. While waiting, the console shows every 2 s the
+variances, the spreads, the window and the number of flow and ToF
+measurements fused; a failure adds a line `NOT CONVERGED: <cause>` and the
+whole window. The same figures are in the log group `ahover` (`cvPX`, `cvPY`,
+`cvPZ`, `cvCount`, `cvMs`, `cvFlow`, `cvTof`, `cvExtra`). `monitor` saves all
+console text to `insp_console_<time>.txt`.
 
 A9 itself is not checked on the ground: with the drone on the floor the left
 beam's cone reaches the floor about 20 cm out. The core checks it at the top
@@ -506,7 +521,7 @@ locks, wherever the drone is.
 | The margin is measured from the sensor, not from the propellers | `sensor_offset` = 0; the propeller tips reach about 4 cm beyond the left sensor (measure it) | `d_min` 0.2 m is ~0.16 m of air on the wall side. Set `sensor_offset` in the simulation once measured |
 | The core has no "land now" input, no takeoff time limit, no upper bound | `insp_step` signature; "flying away upward is not a failure by itself" (simulation overview) | Land request through the adapter; takeoff timeout and ceiling in the envelope |
 | The commander needs a setpoint every 0.5 s, also on the ground after touchdown | `supervisor.c` | Sent every 100 ms; null setpoints continue until the supervisor reports not flying |
-| A6 thresholds are instantaneous | core | Hover log: battery 3.57–3.70 V under load (limit 3.2 V); flow quality 74–153 at 0.3 m but 34–53 in the first 5 cm (limit 30; not judged below 0.1 m). A single low sample lands the drone. Watch both on your floor before lowering anything |
+| A6 thresholds are instantaneous | core | Hover log: battery 3.57–3.70 V under load (limit 3.2 V); flow quality 74–153 at 0.3 m but 34–53 in the first 5 cm (limit 30; not judged below 0.1 m, or `INSP_FLOW_FROM`). A single low sample lands the drone (flow quality: `INSP_FLOW_LOW_STEPS` in a row). Watch both on your floor before lowering anything |
 | RAM | 6.7 kB spare of 128 kB, CCM 0.5 kB of 64 kB | The log holds 350 records = 35 s; older records are overwritten |
 | Bluetooth is slow and poll-driven | The drone sends one packet for each packet it receives, at most ~31 bytes, 15–30 times a second (section 10.1) | Enough to watch a flight (a few records a second) and to fetch the log afterwards (about half a minute). Not a replacement for the onboard log: only that has every step |
 | Bluetooth range is short | The nRF51 transmits at −16 dBm (`ble.c`) | A few metres. Keep the Mac near the flight; at the far end of a long wall the link, **and with it the emergency stop**, may be gone. The flight itself does not notice |
@@ -563,6 +578,7 @@ A set that contradicts itself blocks the start (`pfFailed` bit 17,
 | `flightBuild` | – | read-only: 1 flight image, 0 bench image |
 | `testStall` | 0 | bench images only: 1 = stall the flight task 1 s during a dry run (failsafe test) |
 | `horizDiag` | 1 | bench images only (section 5) |
+| `restAid` | 1 | between the preflight reset and arming, a drone at rest on the floor (motors off, level, down range ≤ 80 mm, raw gyro ≤ 3 deg/s) is reported to the Kalman filter as not moving, because the flow sensor is out of focus there. The convergence criterion is unchanged, but it no longer shows that the flow sensor can see the floor: the console warns if `squal` is below `insp.qMin`, and A6 lands the drone if it still is above 0.1 m (`INSP_FLOW_FROM`). 0 = optical flow only |
 
 ## 9. Telemetry
 
@@ -964,7 +980,7 @@ occupies the one connection.
 | Very close object (< ~4 cm) or weak target | driver reports "no target" | wall: counts as an invalid reading (HOVER); other sides: not detected, a limitation of `multiranger.filterMask` |
 | Weak/grazing echo flickering before takeoff | preflight hold | start blocked until clear ≥ 1 s; `diag` names the sensor |
 | Dead up sensor | – ("no target" reads as clear) | no hand cancel / hand land: use `l` / SPACE |
-| Poor flow texture | core (A6), `squal` < 30 once above 0.1 m | LAND |
+| Poor flow texture | core (A6), `squal` < 30 once above 0.1 m (`INSP_FLOW_FROM`) | LAND |
 | Low battery | < 3.8 V resting: no start. In flight: core (A6) < 3.2 V; power manager low | LAND |
 | Sensor task stalled | the flight task runs on the old snapshot: GL1 (> 50 ms) under contract; snapshot > 0.5 s old; the core sees the readings go stale | hold, LAND |
 | Flight task late (50–350 ms) | GL1, under contract | hold, LAND |
@@ -995,6 +1011,12 @@ make -C test                # host tests (no hardware): see section 21
 make -j8                    # bench image  -> cf2_insp_bench.bin
 make -j8 AHOVER_FLIGHT=1    # flight image -> cf2_insp_flight.bin
 make -j8 AHOVER_FLIGHT=1 INSP_CRUISE=0.3 INSP_END_X=3.0   # optional compile-time mission defaults
+make -j8 AHOVER_FLIGHT=1 INSP_CRUISE=0.2 INSP_END_X=2.0 INSP_MISSION_S=25 INSP_WALL=1.5   # 2 m along the corridor, 1.5 m from the wall
+# INSP_NO_BATTERY=1 added: testing only, the app ignores the battery (no start minimum, no A6 voltage limit, no low-battery landing)
+# Flown on 2026-12-12 (1.5 m at 0.5 m from the wall, verdict PASS on sensed data):
+#   INSP_CRUISE=0.2 INSP_END_X=1.5 INSP_MISSION_S=25 INSP_WALL=0.5 INSP_FLOW_FROM=0.25 INSP_FLOW_LOW_STEPS=5 INSP_NO_BATTERY=1
+# Seen in that flight: the battery fell to 2.71 V (charge it, leave INSP_NO_BATTERY out), and while holding position and
+# landing the drone slid about 0.35 m toward the wall, touching down 0.15 m from it (the wall governor is off in LAND).
 ```
 
 Prerequisites: Arm GNU toolchain, `dfu-util`, GNU `coreutils`/`gnu-sed`
@@ -1161,10 +1183,10 @@ the Webots model in the simulation repository, together with the A9 change
 
 Done here, without hardware:
 
-* **The core is the simulation's plus the A9 change** (section 2): checksums
+* **The core is the simulation's plus the three changes** (section 2): checksums
   match `CORE.sha256`; the simulation's unit tests, with the A9 additions,
   pass on the copy (78 checks).
-* **Platform modules**: 516 checks (gesture, the START decision (token,
+* **Platform modules**: 554 checks (gesture, the START decision (token,
   repeats, state, checks, age, token sequence), preflight incl. parameter
   consistency, envelope monitor, failsafe lander, clearance hold, range
   statistics, convergence, ring log incl. the parameter block and the
@@ -1174,7 +1196,7 @@ Done here, without hardware:
   of bench run 2n, gaps,
   judged and not; the latency monitor: bounds, new vs held readings, clock
   wrap).
-* **Adapter and whole flights**: 464 checks. A model drone (velocity follows
+* **Adapter and whole flights**: 599 checks. A model drone (velocity follows
   the setpoint with a lag; the same sensor snapshots, units, publish rates and
   ages as the firmware's) is flown by the real core through the real flight
   cycle (`ahoverHalFlightCycle`, the function the flight task calls). Covered:
@@ -1189,7 +1211,9 @@ Done here, without hardware:
   wall, estimator switch; takeoff timeout; landing without the ranger; landing
   backstop. Every nominal flight also checks that no accuracy or latency
   monitor fires.
-* **The real flight and link tasks** (`test_flight.c`, 530 checks):
+* **The real flight and link tasks** (`test_flight.c`, 670 checks, and
+  86 with the options `INSP_FLOW_FROM=0.25 INSP_FLOW_LOW_STEPS=5
+  INSP_NO_BATTERY=1`):
   `ahover_flight.c` and `ahover_link.c`, unchanged, compiled as a flight image
   on the host against stand-ins for FreeRTOS, the supervisor, the commander,
   the sensors and the app channel; a model drone flies; START and LAND reach
@@ -1210,6 +1234,13 @@ Done here, without hardware:
   mission (motors off, FAULT, every later START refused: state), and in IDLE
   and in the countdown (start aborted, every later START refused: the
   SUPERVISOR check; nothing arms). 16 missions in all, no restart, one link.
+  The estimator: no flow (not converged, cause and window on the console, no
+  arming, then a clean mission), task jitter, an unrequested reset while
+  converging and after arming, a reset that is not carried out.
+* **The firmware's real Kalman filter** (`test_kalman.c`, 21 checks; needs the
+  CMSIS submodule, else skipped): at rest on the floor the criterion is met in
+  2.2 s with 100 or 10 flow frames per second, never with none or one every
+  2 s, and never without the ToF.
 * **Tools against the C code**: the BLE decoders, the log decoder and
   `insp_check_flight.py` run on packets and log images written by the C tests;
   the checker reaches the onboard verdict on all five sample flights (pass,
