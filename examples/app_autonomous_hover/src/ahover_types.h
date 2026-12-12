@@ -93,7 +93,9 @@ typedef enum {
   X(CONTRACT_A6,              "A6 battery or flow quality below the contract limit") \
   X(CONTRACT_SENSING,         "A1/A2 range readings lost for too long")             \
   X(CONTRACT_GOVERNOR,        "G5 governor guarantee violated")                     \
-  X(CONTRACT_CLEARANCE,       "G9 sensed clearance reached d_min")
+  X(CONTRACT_CLEARANCE,       "G9 sensed clearance reached d_min")                  \
+  X(CONTRACT_ACCURACY,        "G1c/G2c range readings inconsistent with 5% accuracy") \
+  X(CONTRACT_LATENCY,         "GL sensor-to-decision latency above its bound")
 
 typedef enum {
 #define AHOVER_X(name, str) AHOVER_REASON_##name,

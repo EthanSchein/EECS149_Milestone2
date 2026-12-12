@@ -58,6 +58,8 @@ typedef struct {
   int land_down_steps;    /* consecutive steps of low floor reading before the motors stop */
   int land_still_steps;   /* consecutive still steps (after land_max_time) before the motors stop */
   float retreat_exit_margin; /* m, RETREAT -> GOVERNED once both margins are at least this */
+  float a9_wall_min;      /* m, A9: smallest sensed wall margin at which governed flight may start
+                             (the floor margin must still reach D_FREE) */
   float end_x;            /* m, end of the corridor on the state estimate */
   float k_hold_x;         /* 1/s, DONE position hold gain along the corridor */
   float max_hold_speed;   /* m/s, DONE position hold speed limit */

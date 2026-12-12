@@ -1,9 +1,12 @@
-# InspectionDrone core (controller + assume-guarantee contracts), unchanged
-# from the simulation. Unit-tested on the host with the simulation's own tests.
+# InspectionDrone core (controller + assume-guarantee contracts), from the
+# simulation (README section 2). Unit-tested on the host with the simulation's
+# own tests.
 obj-y += inspection/
 
 # Pure logic: no firmware dependencies, also unit-tested on the host (../test).
 obj-y += ahover_hal.o
+obj-y += ahover_contracts.o
+obj-y += ahover_start.o
 obj-y += ahover_safety.o
 obj-y += ahover_trigger.o
 obj-y += ahover_ringlog.o

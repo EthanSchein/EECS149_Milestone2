@@ -223,7 +223,7 @@ static void test_modes(void) {
   insp_hal_out_t out;
   float t = 0.0f;
 
-  /* Takeoff, A9 passes (wall 1.0 >= 0.85, floor 0.8 >= 0.75) -> GOVERNED */
+  /* Takeoff, A9 passes (wall 1.0 >= 0.5, floor 0.8 >= 0.73) -> GOVERNED */
   insp_init(&d, &P, t);
   insp_hal_in_t in = base_in(t, 1.0f, 0.02f);
   insp_step(&d, &in, &out);
@@ -370,15 +370,26 @@ static void test_modes(void) {
   }
   CHECK(d.mode == INSP_MODE_LAND && out.vz < 0);
 
-  /* A9 fails (wall too close at takeoff) -> REFUSED */
+  /* A9 fails (wall closer than a9_wall_min = 0.5 m at takeoff) -> REFUSED */
   t = 0.0f;
   insp_init(&d, &P, t);
   for (int i = 0; i < 3; i++) {
-    in = base_in(t, 0.6f, 0.8f);
+    in = base_in(t, 0.45f, 0.8f);
     insp_step(&d, &in, &out);
     t += 0.1f;
   }
   CHECK(d.mode == INSP_MODE_REFUSED && d.a9_checked && !d.a9_ok);
+
+  /* A9 at its threshold: 0.5 m to the wall is enough (it used to need D_FREE, 0.85 m) */
+  CHECK(NEAR(P.a9_wall_min, 0.5f) && insp_d_free(&P.wall) > 0.8f);
+  t = 0.0f;
+  insp_init(&d, &P, t);
+  for (int i = 0; i < 3; i++) {
+    in = base_in(t, 0.5f, 0.8f);
+    insp_step(&d, &in, &out);
+    t += 0.1f;
+  }
+  CHECK(d.mode == INSP_MODE_GOVERNED && d.a9_checked && d.a9_ok);
 
   /* Low battery in flight -> LAND */
   t = 0.0f;

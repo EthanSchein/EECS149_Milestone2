@@ -8,9 +8,10 @@
  * matters for a flight can also be changed at runtime through the "insp" and
  * "ahover" parameter groups.
  *
- * The control law and the contract constants are NOT here: they are the
- * core's insp_default_params() (src/inspection/inspection_drone_reallife.c),
- * adjusted by the "insp" parameters in ahover_hal.c.
+ * The control law and the core's contract constants are NOT here: they are
+ * the core's insp_default_params() (src/inspection/inspection_drone_reallife.c),
+ * adjusted by the "insp" parameters in ahover_hal.c. Only the constants of the
+ * platform's own contracts (sensor accuracy, latency) are, below.
  *
  * This header is included by the host unit tests, so it must not include any
  * firmware headers.
@@ -110,7 +111,10 @@
 #define AHOVER_CLEARANCE_RETREAT_MAX_MS 3000
 
 /* ------------------------------------------------------------------------ */
-/* Start gesture (hand over the Multi-ranger's upward sensor)                */
+/* Hand over the Multi-ranger's upward sensor. COVER/CLEAR classify it: a     */
+/* covered sensor cancels the start countdown. Missions are started over     */
+/* Bluetooth (ahover_start.h); the gesture timings below only serve the      */
+/* gesture state machine (ahover_trigger.c), kept and unit-tested, unused.   */
 /* ------------------------------------------------------------------------ */
 
 #define AHOVER_GESTURE_COVER_MM        200    /* "covered": valid and closer    */
@@ -207,6 +211,43 @@
 #define AHOVER_FROZEN_MS               1500
 
 /* ------------------------------------------------------------------------ */
+/* Platform contracts: sensor accuracy (1/2) and end-to-end latency (L)      */
+/*                                                                           */
+/* The core cannot evaluate these: it never sees ground truth, and it does   */
+/* not know when the platform acquired its input or used its output.         */
+/* ahover_contracts.c monitors their runtime guarantees on every flight      */
+/* step, with the core monitors' semantics (judged on steps that start in    */
+/* GOVERNED or RETREAT, latched on the first violation).                     */
+/* ------------------------------------------------------------------------ */
+
+/* Contracts 1/2, accuracy requirement on every valid range reading r of a
+ * surface at true distance d:  |r - d| <= rho * d.  Needs ground truth, so it
+ * is an assumption validated EXPERIMENTALLY (HARDWARE_VALIDATION Stages 1 and
+ * 5, tools/insp_sensor_accuracy.py), not monitored onboard. */
+#define AHOVER_ACC_REL_ERR             0.05f
+/* Runtime guarantee G1c/G2c (consistency): two readings that both meet the
+ * requirement, taken dt apart, differ by at most
+ *   rho/(1-rho) * (r1 + r2)  +  v * dt  +  slack
+ * where v bounds the speed along the beam. v is the envelope's speed limit
+ * (the platform lands above it), so it must be at least both of those. */
+#define AHOVER_ACC_SPEED_MPS           1.0f
+#define AHOVER_ACC_SLACK_M             0.01f  /* 1 mm quantisation, attitude estimate, timing */
+
+/* Contract L, guarantee GL1: sensor data acquisition (the sensor task's
+ * snapshot) to the controller's decision (the core's output for the step that
+ * used it). Nominal: a few ms (the flight task is woken by the sample; one
+ * core step takes < 1 ms, insp.stepUs). Half a sample period leaves room for
+ * scheduling jitter and still catches a missed or stalled cycle, which the
+ * failsafe (AHOVER_WATCHDOG_STALL_MS) only catches at 350 ms. */
+#define AHOVER_LAT_PIPE_MAX_MS         50
+/* Guarantee GL2: the driver's publication of a reading to the decision, for a
+ * reading that is new at this step. A new reading was published after the
+ * previous sample, so at most one sample period before this one; add GL1.
+ * 150 ms stays inside the 2T = 200 ms data age the contracts' error budget
+ * assumes (README section 7). */
+#define AHOVER_LAT_E2E_MAX_MS          (AHOVER_SAMPLE_PERIOD_MS + AHOVER_LAT_PIPE_MAX_MS)
+
+/* ------------------------------------------------------------------------ */
 /* Setpoint limits, external control and failsafe                            */
 /* ------------------------------------------------------------------------ */
 
@@ -237,6 +278,14 @@
 
 #define AHOVER_LINK_TASK_PRI           1
 #define AHOVER_LINK_TASK_STACK         300    /* words */
+
+/* Bluetooth start command (ahover_start.h). A START the flight task has not
+ * decided within this long of its arrival is refused, never acted on late. */
+#define AHOVER_START_MAX_AGE_MS        500
+/* The link task waits this long for the flight task's decision before it
+ * replies; one more cycle than the maximum age, so that it is always a final
+ * answer unless the flight task has stopped. */
+#define AHOVER_START_REPLY_WAIT_MS     (AHOVER_START_MAX_AGE_MS + AHOVER_SAMPLE_WAIT_MS)
 
 /* ------------------------------------------------------------------------ */
 /* Onboard log buffer                                                        */

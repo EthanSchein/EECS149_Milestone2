@@ -42,7 +42,6 @@
 #include "ahover_sensors.h"
 
 ahoverParams_t ahoverParams = {
-  .enable       = 0,
   .land         = 0,
   .vbatTakeoff  = AHOVER_VBAT_TAKEOFF_MIN_V,
   .clearHoriz   = AHOVER_CLEAR_HORIZ_M,
@@ -86,8 +85,6 @@ void appMain(void) {
  * so changes during a flight have no effect.
  */
 PARAM_GROUP_START(ahover)
-/** @brief 1 = accept the start gesture (set before unplugging USB). Cleared automatically at takeoff. */
-PARAM_ADD(PARAM_UINT8, enable, &ahoverParams.enable)
 /** @brief Set to 1 to land now (in flight) or cancel the preflight sequence. Self-clearing. */
 PARAM_ADD(PARAM_UINT8, land, &ahoverParams.land)
 /** @brief Minimum resting battery voltage to start a flight [V] */
@@ -162,8 +159,10 @@ LOG_ADD(LOG_UINT8, state, &ahoverTlm.state)
 LOG_ADD(LOG_UINT8, reason, &ahoverTlm.reason)
 /** @brief Preflight sub-phase: 0 countdown, 1 estimator reset, 2 converge, 3 arm */
 LOG_ADD(LOG_UINT8, pfPhase, &ahoverTlm.pfPhase)
-/** @brief Start gesture phase: 0 idle, 1 covering, 2 held, 3 releasing, 4 lockout, 5 fired */
-LOG_ADD(LOG_UINT8, trigger, &ahoverTlm.trigger)
+/** @brief Start token a Bluetooth START must carry (changes on every return to IDLE and every accepted start) */
+LOG_ADD(LOG_UINT8, startTok, &ahoverTlm.startToken)
+/** @brief 1 = IDLE and every start check passes: a START would be accepted */
+LOG_ADD(LOG_UINT8, startReady, &ahoverTlm.startReady)
 /** @brief Bit set of preflight checks currently failing (AHOVER_PF_* in ahover_safety.h) */
 LOG_ADD(LOG_UINT32, pfFailed, &ahoverTlm.pfFailed)
 /** @brief Range validity bits: 0 front, 1 back, 2 left, 3 right, 4 up, 5 down */
@@ -212,13 +211,13 @@ LOG_ADD(LOG_FLOAT, vy, &ahoverInsp.vy)
 LOG_ADD(LOG_FLOAT, vz, &ahoverInsp.vz)
 /** @brief Distance flown along the wall since takeoff [m] */
 LOG_ADD(LOG_FLOAT, x, &ahoverInsp.x)
-/** @brief Wall monitors, 1 = violated (latched): bit 0 cap, 1 rate, 2 full, 3 prev, 4 next, 5 clearance */
+/** @brief Wall monitors, 1 = violated (latched): bit 0 cap, 1 rate, 2 full, 3 prev, 4 next, 5 clearance, 6 accuracy, 7 latency */
 LOG_ADD(LOG_UINT8, monW, &ahoverInsp.monW)
 /** @brief Floor monitors, same bits */
 LOG_ADD(LOG_UINT8, monF, &ahoverInsp.monF)
 /** @brief Verdict of the last finished flight, on sensed data: 0 none, 1 PASS, 2 INCOMPLETE, 3 ASSUMPTION VIOLATED, 4 FAIL */
 LOG_ADD(LOG_UINT8, verdict, &ahoverInsp.verdict)
-/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall D_FREE beyond sensor range, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period */
+/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall A9 threshold or standoff does not fit, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period, 6 5 % accuracy coarser than eps */
 LOG_ADD(LOG_UINT8, cfgBits, &ahoverInsp.cfgBits)
 /** @brief Steps under contract with an invalid wall margin */
 LOG_ADD(LOG_UINT16, incW, &ahoverInsp.incW)
@@ -244,4 +243,16 @@ LOG_ADD(LOG_UINT8, floorAge, &ahoverInsp.floorAgeMs)
 LOG_ADD(LOG_FLOAT, minWall, &ahoverInsp.minWallM)
 /** @brief Smallest sensed floor margin under contract this flight [m] */
 LOG_ADD(LOG_FLOAT, minFloor, &ahoverInsp.minFloorM)
+/** @brief G1c: wall readings inconsistent with 5 % accuracy (single outliers, counted) */
+LOG_ADD(LOG_UINT16, accW, &ahoverInsp.accW)
+/** @brief G2c: floor readings inconsistent with 5 % accuracy (single outliers, counted) */
+LOG_ADD(LOG_UINT16, accF, &ahoverInsp.accF)
+/** @brief GL1: sensor data acquisition to the controller's decision, latest step [ms] */
+LOG_ADD(LOG_UINT16, latMs, &ahoverInsp.latMs)
+/** @brief GL1: largest acquisition-to-decision latency under contract this flight [ms] */
+LOG_ADD(LOG_UINT16, latMax, &ahoverInsp.latMaxMs)
+/** @brief GL2: largest wall publication-to-decision latency under contract this flight [ms] */
+LOG_ADD(LOG_UINT16, e2eMaxW, &ahoverInsp.e2eMaxW)
+/** @brief GL2: largest floor publication-to-decision latency under contract this flight [ms] */
+LOG_ADD(LOG_UINT16, e2eMaxF, &ahoverInsp.e2eMaxF)
 LOG_GROUP_STOP(insp)

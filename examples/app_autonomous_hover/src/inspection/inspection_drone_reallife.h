@@ -43,7 +43,8 @@ insp_params_t insp_default_params(void);
 void insp_init(insp_drone_t *d, const insp_params_t *p, float now);
 void insp_step(insp_drone_t *d, const insp_hal_in_t *in, insp_hal_out_t *out);
 
-/* D_FREE for a channel: d_min + buffer + max_rate/alpha + eps. */
+/* D_FREE for a channel: d_min + buffer + max_rate/alpha + eps. A9 needs it on the floor; on the
+   wall A9 needs p->a9_wall_min. */
 float insp_d_free(const insp_channel_params_t *c);
 const char *insp_mode_name(insp_mode_t m);
 

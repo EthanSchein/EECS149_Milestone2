@@ -11,7 +11,8 @@
  *
  *   request  : 'A' cmd [arg]                0x01 STATUS, 0x02 LAND, 0x03 RANGES,
  *                                           0x04 STATS <dir 0..5>, 0x05 STATS_RESET,
- *                                           0x06 INSP, 0x07 LIVE <offset> <len>
+ *                                           0x06 INSP, 0x07 LIVE <offset> <len>,
+ *                                           0x08 START <token> <nonce>
  *   STATUS   : 'A' 0x81 + 17 bytes, see ahoverStatus_t (19 bytes total)
  *   LAND ack : 'A' 0x82 state
  *   RANGES   : 'A' 0x83 + 17 bytes, see ahoverRanges_t (19 bytes total)
@@ -19,6 +20,8 @@
  *   RESET ack: 'A' 0x85
  *   INSP     : 'A' 0x86 + 17 bytes, see ahoverInspMsg_t (19 bytes total)
  *   LIVE     : 'A' 0x87 seq offset + up to 26 bytes of the latest log record
+ *   START    : 'A' 0x88 nonce result state token failed(4), see
+ *              ahoverStartReply_t (10 bytes total)
  *
  * LIVE returns the newest ahoverRecord_t (ahover_ringlog.h: all sensors, the
  * state estimate and the core's view of the step) in pieces, since one record
@@ -37,6 +40,11 @@
  * this protocol: it is the firmware supervisor's own CRTP command (header
  * 0x91, payload 0x03), which works even if this app has stopped running.
  *
+ * START asks for a mission (ahover_start.h). <token> is the start token of
+ * the latest STATUS reply, <nonce> one value per key press (a repeated
+ * request gets the first one's answer). The reply says whether the flight
+ * task accepted it and, if a preflight check failed, which ones.
+ *
  * Pure logic, host-testable. Multi-byte fields are little-endian.
  */
 #pragma once
@@ -44,6 +52,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+
+#include "ahover_start.h"
 
 #define AHOVER_PROTO_MAGIC        0x41u   /* 'A' */
 #define AHOVER_PROTO_CMD_STATUS   0x01u
@@ -53,17 +63,19 @@
 #define AHOVER_PROTO_CMD_STATS_RESET 0x05u
 #define AHOVER_PROTO_CMD_INSP     0x06u
 #define AHOVER_PROTO_CMD_LIVE     0x07u
+#define AHOVER_PROTO_CMD_START    0x08u
 #define AHOVER_PROTO_REPLY        0x80u
 #define AHOVER_PROTO_STATUS_LEN   19u     /* fits one 20-byte BLE packet with the header */
 #define AHOVER_PROTO_RANGES_LEN   19u
 #define AHOVER_PROTO_STATS_LEN    19u
 #define AHOVER_PROTO_INSP_LEN     19u
+#define AHOVER_PROTO_START_LEN    10u
 #define AHOVER_PROTO_LIVE_HEADER  4u      /* 'A', 0x87, seq, offset */
 #define AHOVER_PROTO_LIVE_MAX_DATA 26u    /* fills a 30-byte app-channel packet */
 
 /* Status flag bits */
 #define AHOVER_STATUS_FLIGHT_BUILD   (1u << 0)
-#define AHOVER_STATUS_ENABLED        (1u << 1)
+#define AHOVER_STATUS_READY          (1u << 1)   /* IDLE, every start check passes: s would start */
 #define AHOVER_STATUS_RECORDING      (1u << 2)
 #define AHOVER_STATUS_USB_POWER      (1u << 3)
 #define AHOVER_STATUS_EXTERNAL_SP    (1u << 4)
@@ -75,7 +87,7 @@ typedef struct {
   uint8_t  state;       /* ahoverState_t                  */
   uint8_t  reason;      /* ahoverReason_t                 */
   uint8_t  pfPhase;
-  uint8_t  trigger;     /* ahoverTrigPhase_t              */
+  uint8_t  token;       /* start token, to echo in START  */
   uint8_t  flags;       /* AHOVER_STATUS_*                */
   int16_t  zCm;         /* estimated height, cm           */
   uint16_t vbatMv;
@@ -133,6 +145,10 @@ size_t ahoverProtoEncodeStat(const ahoverRangeStatMsg_t* m, uint8_t* out);
 bool   ahoverProtoDecodeStat(const uint8_t* in, size_t len, ahoverRangeStatMsg_t* m);
 size_t ahoverProtoEncodeInsp(const ahoverInspMsg_t* m, uint8_t* out);
 bool   ahoverProtoDecodeInsp(const uint8_t* in, size_t len, ahoverInspMsg_t* m);
+
+/** START reply (AHOVER_PROTO_START_LEN bytes). */
+size_t ahoverProtoEncodeStartReply(const ahoverStartReply_t* r, uint8_t* out);
+bool   ahoverProtoDecodeStartReply(const uint8_t* in, size_t len, ahoverStartReply_t* r);
 
 /** Encode one piece of a LIVE reply: bytes [@p offset, @p offset + n) of
  *  @p record, where n = min(@p wantLen, AHOVER_PROTO_LIVE_MAX_DATA, what is

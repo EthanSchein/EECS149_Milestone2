@@ -1,0 +1,2 @@
+#pragma once
+#define CONFIG_ESTIMATOR_KALMAN_ENABLE 1

@@ -10,8 +10,13 @@
  *  - covering for longer than the maximum hold (e.g. the drone sits under a
  *    table) locks the detector out until the sensor has been clear for a while;
  *  - re-covering while releasing also locks it out;
- *  - the flight state machine only feeds this detector while the start was
- *    explicitly enabled (param ahover.enable = 1) and all gate checks pass.
+ *  - (formerly) the flight state machine only fed this detector while the
+ *    start was explicitly enabled and all gate checks passed.
+ *
+ * NOT USED TO START MISSIONS: missions start with the Bluetooth START command
+ * (ahover_start.h). Only ahoverClassifyUp() is still used, by the flight task,
+ * to cancel the start countdown when a hand is held over the drone; the
+ * gesture state machine is kept, and unit-tested, for reference.
  *
  * Pure logic, host-testable.
  */

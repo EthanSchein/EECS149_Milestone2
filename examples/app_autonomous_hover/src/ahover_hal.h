@@ -1,6 +1,6 @@
 /**
  * ahover_hal.h - Hardware adapter between the platform and the InspectionDrone
- * core (src/inspection/, copied unchanged from the simulation repository).
+ * core (src/inspection/, from the simulation repository; README section 2).
  *
  * The core talks to its platform only through insp_hal_in_t / insp_hal_out_t.
  * In Webots a simulated HAL filled and consumed them; this file does the same
@@ -15,6 +15,8 @@
  *                check;
  *   land request the core has no "land now" input, so the platform's reasons
  *                to land (operator, envelope, end of mission) enter here;
+ *   contracts    the platform's own contracts, which the core cannot see:
+ *                sensor accuracy and end-to-end latency (ahover_contracts.h);
  *   responses    what to do when a contract monitor latches a violation, and
  *                why the core started landing by itself;
  *   verdict      the simulation's end-of-run verdict, on sensed data only;
@@ -28,6 +30,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "ahover_contracts.h"
 #include "ahover_ringlog.h"
 #include "ahover_safety.h"
 #include "ahover_types.h"
@@ -64,11 +67,14 @@ typedef struct {
 /* Consistency problems found by ahoverHalBuildParams (log insp.cfgBits). Any
  * of them blocks the start (AHOVER_PF_CONFIG). */
 #define AHOVER_CFG_A9_FLOOR      (1u << 0)  /* takeoff height below the floor's D_FREE: A9 can never hold  */
-#define AHOVER_CFG_A9_WALL       (1u << 1)  /* wall's D_FREE beyond the longest trusted wall reading       */
+#define AHOVER_CFG_A9_WALL       (1u << 1)  /* wall A9 threshold not above the RETREAT entry (d_min + eps),
+                                               or it or the standoff beyond the longest trusted reading   */
 #define AHOVER_CFG_BUFFER_WALL   (1u << 2)  /* wall buffer below 2 x eps: RETREAT would start at the standoff */
 #define AHOVER_CFG_BUFFER_FLOOR  (1u << 3)  /* same for the floor                                          */
 #define AHOVER_CFG_RETREAT_EXIT  (1u << 4)  /* RETREAT exit margin not above both RETREAT entry margins    */
 #define AHOVER_CFG_PERIOD        (1u << 5)  /* core step period differs from the platform's sample period  */
+#define AHOVER_CFG_ACCURACY      (1u << 6)  /* 5 % accuracy does not imply the core's eps at the RETREAT
+                                               entry margin (d_min + eps), on either channel              */
 
 /** Platform mission defaults plus the core's own defaults. */
 void ahoverHalParamsDefault(ahoverInspParams_t* u);
@@ -135,18 +141,23 @@ typedef struct {
   bool holdOutput;
 } ahoverHalDecision_t;
 
-/** Call after every insp_step() of a flight. Applies the response policy:
+/** Call after every insp_step() of a flight. Applies the response policy, in
+ *  this order of precedence:
  *
  *   G5 (cap, rate, full, prev, next) latched   land now, hold this output
  *   G9 sensed clearance latched                let RETREAT finish (bounded),
  *                                              then land
+ *   G1c/G2c sensor accuracy latched            land now, hold this output
+ *   GL latency latched                         land now, hold this output
  *   DONE held for plan->doneHoldS              land (mission complete)
  *   plan->missionS since the end of takeoff    land (mission time)
  *
- *  and names the cause when the core entered LAND or REFUSED by itself (A9
- *  refused, A6, readings lost). G6 (tracking proxy) is counted by the core and
- *  triggers nothing, as in the simulation. */
-void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, float now,
+ *  @p platformBits are the platform contracts' AHOVER_MONBIT_ACCURACY /
+ *  _LATENCY bits of both channels (ahoverContractsBits). Also names the cause
+ *  when the core entered LAND or REFUSED by itself (A9 refused, A6, readings
+ *  lost). G6 (tracking proxy) and single accuracy outliers are counted and
+ *  trigger nothing. */
+void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, uint8_t platformBits, float now,
                         const ahoverPlan_t* plan, ahoverHalDecision_t* out);
 
 /* Same rule as the simulation's end-of-run verdict, without ground truth: a
@@ -160,7 +171,7 @@ typedef enum {
   AHOVER_VERDICT_FAIL,         /* an onboard guarantee was broken            */
 } ahoverVerdict_t;
 
-ahoverVerdict_t ahoverHalVerdict(const insp_drone_t* d, const ahoverHalWatch_t* w);
+/* ahoverHalVerdict() is declared below, with the flight it judges. */
 const char* ahoverVerdictName(uint8_t verdict);
 
 /* ------------------------------------------------------------------------ */
@@ -180,6 +191,7 @@ typedef struct {
   insp_drone_t drone;        /* the core                                     */
   ahoverHalWatch_t watch;
   ahoverMonitor_t monitor;   /* platform envelope                            */
+  ahoverContracts_t contracts; /* platform contracts: accuracy, latency      */
   bool landRequested;        /* a landing has started; its reason is settled */
   bool landingSafety;        /* ... and it is not the normal end of the mission */
   bool coreLanded;           /* ... and the core chose it itself (a contract) */
@@ -199,6 +211,10 @@ typedef struct {
   bool operatorLand;         /* ahover.land or the Bluetooth LAND command    */
   bool estimatorOk;          /* the Kalman estimator is still the active one */
   bool controllerOk;         /* the PID controller is still the active one   */
+  /* Reads the clock (ms, the snapshot's time base) when the core's decision
+   * exists, for the latency contract. NULL: the cycle's nowMs, i.e. a
+   * decision that took no time (host tests). */
+  uint32_t (*clockMs)(void);
 } ahoverHalCycleIn_t;
 
 /** Start a flight at @p nowMs: the core begins in its TAKEOFF mode. */
@@ -210,6 +226,8 @@ void ahoverHalFlightStart(ahoverHalFlight_t* f, const insp_params_t* p, const ah
  *   1. platform envelope (ahoverMonitorUpdate), takeoff and airborne time
  *      limits, operator: a trip makes the core land from this very step;
  *   2. one core step: perception, governors, contract monitors, mode logic;
+ *      then the platform's contracts on that step (sensor accuracy, latency
+ *      from acquisition to this decision);
  *   3. responses to latched contract violations and the end of the mission
  *      (ahoverHalAfterStep): the landing then starts with the next step;
  *   4. the command in f->cmd, checked; and the landing backstop.
@@ -219,21 +237,33 @@ void ahoverHalFlightStart(ahoverHalFlight_t* f, const insp_params_t* p, const ah
 void ahoverHalFlightCycle(ahoverHalFlight_t* f, const ahoverSnapshot_t* s, uint32_t nowMs,
                           const ahoverHalCycleIn_t* ext);
 
+/** Same rule as the simulation's end-of-run verdict, without ground truth, on
+ *  the core's monitors and the platform's contracts. */
+ahoverVerdict_t ahoverHalVerdict(const ahoverHalFlight_t* f);
+
 /* ------------------------------------------------------------------------ */
 /* Telemetry                                                                 */
 /* ------------------------------------------------------------------------ */
 
-/* Monitor verdict bits of one channel (1 = VIOLATED, latched). */
+/* Monitor verdict bits of one channel (1 = VIOLATED, latched). Bits 0-5 are
+ * the core's monitors, bits 6-7 the platform's contracts. */
 #define AHOVER_MONBIT_CAP        (1u << 0)
 #define AHOVER_MONBIT_RATE       (1u << 1)
 #define AHOVER_MONBIT_FULL       (1u << 2)
 #define AHOVER_MONBIT_PREV_LE    (1u << 3)
 #define AHOVER_MONBIT_NEXT_PREV  (1u << 4)
 #define AHOVER_MONBIT_CLEARANCE  (1u << 5)
+#define AHOVER_MONBIT_ACCURACY   (1u << 6)   /* G1c/G2c sensor accuracy (ahover_contracts.h) */
+#define AHOVER_MONBIT_LATENCY    (1u << 7)   /* GL1/GL2 end-to-end latency                   */
 #define AHOVER_MONBIT_G5_MASK    (AHOVER_MONBIT_CAP | AHOVER_MONBIT_RATE | AHOVER_MONBIT_FULL | \
                                   AHOVER_MONBIT_PREV_LE | AHOVER_MONBIT_NEXT_PREV)
 
+/** The core's monitors only (bits 0-5). */
 uint8_t ahoverHalMonitorBits(const insp_monitor_t* m);
+
+/** Everything latched on one channel of a flight: the core's monitors and
+ *  the platform's contracts. */
+uint8_t ahoverHalChannelBits(const ahoverHalFlight_t* f, ahoverChannel_t ch);
 
 /* Core status bits (log insp.flags, record inspFlags, Bluetooth). */
 #define AHOVER_INSP_WALL_VALID   (1u << 0)
@@ -260,9 +290,10 @@ void ahoverHalLogParams(const insp_params_t* p, const ahoverPlan_t* plan, ahover
 void ahoverHalRecordSnapshot(ahoverRecord_t* r, const ahoverSnapshot_t* s, uint8_t state, uint8_t reason);
 
 /** Core part of a log record, for the step that used @p in, ended in
- *  @p stepMode and produced @p cmd. */
-void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, insp_mode_t stepMode, const insp_hal_in_t* in,
-                         const ahoverHalCmd_t* cmd, uint8_t flags, bool preview);
+ *  @p stepMode and produced @p cmd. @p pc: the platform contracts of the
+ *  flight, whose bits join the core's in monBits (NULL in the preview). */
+void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, const ahoverContracts_t* pc, insp_mode_t stepMode,
+                         const insp_hal_in_t* in, const ahoverHalCmd_t* cmd, uint8_t flags, bool preview);
 
 /* ------------------------------------------------------------------------ */
 /* Preview (on the ground)                                                   */

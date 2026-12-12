@@ -105,11 +105,17 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
 
   uint8_t bad = 0;
   /* A9 is checked once, when the floor margin first reaches the takeoff
-   * height, and needs both margins beyond their D_FREE with valid readings. */
+   * height, and needs valid readings with the floor margin beyond its D_FREE
+   * and the wall margin at least a9_wall_min (0.5 m). */
   if (!(p->takeoff_height >= insp_d_free(&p->floor))) {
     bad |= AHOVER_CFG_A9_FLOOR;
   }
-  if (!(insp_d_free(&p->wall) + 0.05f <= p->wall.r_max_used)) {
+  /* The wall threshold must lie outside the RETREAT margin (or governed flight
+   * could start inside it) and within the trusted range; so must the standoff
+   * the governor then settles on. */
+  const float wallEntry = p->wall.d_min + p->wall.eps;
+  if (!(p->a9_wall_min > wallEntry) || !(p->a9_wall_min + 0.05f <= p->wall.r_max_used) ||
+      !(p->wall.d_min + p->wall.buffer + p->wall.eps + 0.05f <= p->wall.r_max_used)) {
     bad |= AHOVER_CFG_A9_WALL;
   }
   if (!(p->wall.buffer >= 2.0f * p->wall.eps)) {
@@ -118,13 +124,20 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   if (!(p->floor.buffer >= 2.0f * p->floor.eps)) {
     bad |= AHOVER_CFG_BUFFER_FLOOR;
   }
-  const float wallEntry = p->wall.d_min + p->wall.eps;
   const float floorEntry = p->floor.d_min + p->floor.eps;
   if (!(p->retreat_exit_margin > wallEntry && p->retreat_exit_margin > floorEntry)) {
     bad |= AHOVER_CFG_RETREAT_EXIT;
   }
   if (!(fabsf(p->T * 1000.0f - (float)AHOVER_SAMPLE_PERIOD_MS) < 0.5f)) {
     bad |= AHOVER_CFG_PERIOD;
+  }
+  /* The sensor contract (5 % of the true distance) must be at least as strict
+   * as the core's absolute error bound eps where the core decides on
+   * clearance: at a sensed margin of d_min + eps (RETREAT entry) the error
+   * can be rho/(1-rho) of the reading. */
+  const float k = AHOVER_ACC_REL_ERR / (1.0f - AHOVER_ACC_REL_ERR);
+  if (!(k * wallEntry <= p->wall.eps) || !(k * floorEntry <= p->floor.eps)) {
+    bad |= AHOVER_CFG_ACCURACY;
   }
   return bad;
 }
@@ -229,7 +242,7 @@ bool ahoverHalRequestLand(insp_drone_t* d, ahoverHalWatch_t* w, float now) {
   return true;
 }
 
-void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, float now,
+void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, uint8_t platformBits, float now,
                         const ahoverPlan_t* plan, ahoverHalDecision_t* out) {
   out->landReason = AHOVER_REASON_NONE;
   out->coreReason = AHOVER_REASON_NONE;
@@ -266,7 +279,8 @@ void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, float now,
     w->inDone = false;
   }
 
-  const uint8_t bits = (uint8_t)(ahoverHalMonitorBits(&d->mon_wall) | ahoverHalMonitorBits(&d->mon_floor));
+  const uint8_t bits =
+      (uint8_t)(ahoverHalMonitorBits(&d->mon_wall) | ahoverHalMonitorBits(&d->mon_floor) | platformBits);
 
   if (bits & AHOVER_MONBIT_G5_MASK) {
     /* The governor broke its own contract: its command cannot be trusted. */
@@ -274,7 +288,8 @@ void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, float now,
     out->holdOutput = true;
   } else if (bits & AHOVER_MONBIT_CLEARANCE) {
     /* Too close on sensed data. The core is already backing away (RETREAT);
-     * landing next to the surface would be worse than letting it finish. */
+     * landing next to the surface would be worse than letting it finish.
+     * (Backing away stays safe even if the readings are also suspect.) */
     if (!w->clearanceSeen) {
       w->clearanceSeen = true;
       w->clearanceSinceS = now;
@@ -283,6 +298,16 @@ void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, float now,
     if (mode != INSP_MODE_RETREAT || retreatOverran) {
       out->landReason = AHOVER_REASON_CONTRACT_CLEARANCE;
     }
+  } else if (bits & AHOVER_MONBIT_ACCURACY) {
+    /* The margin rests on readings that cannot all be within 5 % of the truth:
+     * this step's command was computed from it and is not sent. */
+    out->landReason = AHOVER_REASON_CONTRACT_ACCURACY;
+    out->holdOutput = true;
+  } else if (bits & AHOVER_MONBIT_LATENCY) {
+    /* The decision is older than its data's budget: the drone may already be
+     * where the command was not meant for. Not sent. */
+    out->landReason = AHOVER_REASON_CONTRACT_LATENCY;
+    out->holdOutput = true;
   } else if (w->inDone && (now - w->doneSinceS) >= plan->doneHoldS) {
     out->landReason = AHOVER_REASON_MISSION_COMPLETE;
   } else if (w->airborneSeen && (now - w->missionStartS) >= plan->missionS) {
@@ -292,17 +317,21 @@ void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, float now,
   w->prevMode = mode;
 }
 
-ahoverVerdict_t ahoverHalVerdict(const insp_drone_t* d, const ahoverHalWatch_t* w) {
-  const bool guaranteesOk = insp_monitor_guarantees_ok(&d->mon_wall) && insp_monitor_guarantees_ok(&d->mon_floor);
+ahoverVerdict_t ahoverHalVerdict(const ahoverHalFlight_t* f) {
+  const insp_drone_t* d = &f->drone;
+  const bool guaranteesOk = insp_monitor_guarantees_ok(&d->mon_wall) && insp_monitor_guarantees_ok(&d->mon_floor) &&
+                            !ahoverContractsViolated(&f->contracts);
+  /* An accuracy outlier is a reading that broke the 5 % assumption (EA1/EA2),
+   * even when the median kept it out of the margin. */
   const bool assumptionsOk = d->a9_ok && !d->a6_violated && d->mon_wall.inconclusive_steps == 0 &&
-                             d->mon_floor.inconclusive_steps == 0;
+                             d->mon_floor.inconclusive_steps == 0 && ahoverContractsOutliers(&f->contracts) == 0;
   if (!guaranteesOk) {
     return AHOVER_VERDICT_FAIL;
   }
   if (!assumptionsOk) {
     return AHOVER_VERDICT_ASSUMPTION;
   }
-  if (!w->doneSeen) {
+  if (!f->watch.doneSeen) {
     return AHOVER_VERDICT_INCOMPLETE;
   }
   return AHOVER_VERDICT_PASS;
@@ -336,6 +365,7 @@ void ahoverHalFlightStart(ahoverHalFlight_t* f, const insp_params_t* p, const ah
   f->stepMode = f->drone.mode;
   ahoverHalWatchReset(&f->watch);
   ahoverMonitorReset(&f->monitor);
+  ahoverContractsReset(&f->contracts);
   f->reason = AHOVER_REASON_NONE;
 }
 
@@ -381,13 +411,23 @@ void ahoverHalFlightCycle(ahoverHalFlight_t* f, const ahoverSnapshot_t* s, uint3
   }
 
   /* ---- 2. One core step: perception, governors, monitors, mode, actuation ---- */
+  /* Like the core's monitors, the platform's judge a step by the mode it
+   * started in (a landing asked for above has already set it to LAND). */
+  const insp_mode_t modeAtStart = f->drone.mode;
   insp_hal_out_t out;
   insp_step(&f->drone, &f->in, &out);
   f->stepMode = f->drone.mode;
+  const uint32_t decisionMs = ext->clockMs ? ext->clockMs() : nowMs;
+
+  /* ---- 2b. The platform's contracts on this step: accuracy, latency ---- */
+  const bool judged = (modeAtStart == INSP_MODE_GOVERNED) || (modeAtStart == INSP_MODE_RETREAT);
+  ahoverContractsStep(&f->contracts, &f->drone, &f->in, s, decisionMs, judged);
+  const uint8_t platformBits = (uint8_t)(ahoverContractsBits(&f->contracts, AHOVER_CH_WALL) |
+                                         ahoverContractsBits(&f->contracts, AHOVER_CH_FLOOR));
 
   /* ---- 3. Responses to the contract monitors, end of mission ---- */
   ahoverHalDecision_t decision;
-  ahoverHalAfterStep(&f->watch, &f->drone, f->in.t, &f->plan, &decision);
+  ahoverHalAfterStep(&f->watch, &f->drone, platformBits, f->in.t, &f->plan, &decision);
   if (decision.coreReason != AHOVER_REASON_NONE && !f->landRequested) {
     /* The core started its own landing (A9 refused, A6, readings lost). */
     f->landRequested = true;
@@ -431,6 +471,11 @@ uint8_t ahoverHalMonitorBits(const insp_monitor_t* m) {
   if (m->next_prev == INSP_VIOLATED) { b |= AHOVER_MONBIT_NEXT_PREV; }
   if (m->clearance == INSP_VIOLATED) { b |= AHOVER_MONBIT_CLEARANCE; }
   return b;
+}
+
+uint8_t ahoverHalChannelBits(const ahoverHalFlight_t* f, ahoverChannel_t ch) {
+  const insp_monitor_t* m = (ch == AHOVER_CH_WALL) ? &f->drone.mon_wall : &f->drone.mon_floor;
+  return (uint8_t)(ahoverHalMonitorBits(m) | ahoverContractsBits(&f->contracts, ch));
 }
 
 uint8_t ahoverHalFlags(const insp_drone_t* d, bool motorsOff, bool landRequested, bool preview) {
@@ -499,6 +544,12 @@ void ahoverHalLogParams(const insp_params_t* p, const ahoverPlan_t* plan, ahover
   v[AHOVER_LOG_PARAM_RETREAT_EXIT]      = p->retreat_exit_margin;
   v[AHOVER_LOG_PARAM_TRACK_ERR]         = p->track_err;
   v[AHOVER_LOG_PARAM_HOVER_TIMEOUT]     = p->hover_timeout;
+  v[AHOVER_LOG_PARAM_A9_WALL]           = p->a9_wall_min;
+  v[AHOVER_LOG_PARAM_ACC_REL_ERR]       = AHOVER_ACC_REL_ERR;
+  v[AHOVER_LOG_PARAM_ACC_SPEED]         = AHOVER_ACC_SPEED_MPS;
+  v[AHOVER_LOG_PARAM_ACC_SLACK]         = AHOVER_ACC_SLACK_M;
+  v[AHOVER_LOG_PARAM_LAT_PIPE_MAX]      = (float)AHOVER_LAT_PIPE_MAX_MS * 0.001f;
+  v[AHOVER_LOG_PARAM_LAT_E2E_MAX]       = (float)AHOVER_LAT_E2E_MAX_MS * 0.001f;
 }
 
 void ahoverHalRecordSnapshot(ahoverRecord_t* r, const ahoverSnapshot_t* s, uint8_t state, uint8_t reason) {
@@ -525,8 +576,8 @@ void ahoverHalRecordSnapshot(ahoverRecord_t* r, const ahoverSnapshot_t* s, uint8
   r->vbatMv = (mv > 0.0f && mv < 65535.0f) ? (uint16_t)mv : 0;
 }
 
-void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, insp_mode_t stepMode, const insp_hal_in_t* in,
-                         const ahoverHalCmd_t* cmd, uint8_t flags, bool preview) {
+void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, const ahoverContracts_t* pc, insp_mode_t stepMode,
+                         const insp_hal_in_t* in, const ahoverHalCmd_t* cmd, uint8_t flags, bool preview) {
   r->inspMode = preview ? AHOVER_INSP_MODE_NONE : (uint8_t)stepMode;
   r->inspFlags = flags;
   r->marginMm[0] = toI16(d->wall.margin, 1000.0f);
@@ -540,6 +591,10 @@ void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, insp_mode_t s
   }
   r->monBits[0] = ahoverHalMonitorBits(&d->mon_wall);
   r->monBits[1] = ahoverHalMonitorBits(&d->mon_floor);
+  if (pc) {
+    r->monBits[0] |= ahoverContractsBits(pc, AHOVER_CH_WALL);
+    r->monBits[1] |= ahoverContractsBits(pc, AHOVER_CH_FLOOR);
+  }
   r->ageMs[0] = ahoverHalAgeMs(in->t, in->wall_stamp);
   r->ageMs[1] = ahoverHalAgeMs(in->t, in->floor_stamp);
 }

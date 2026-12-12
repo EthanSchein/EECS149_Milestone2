@@ -38,10 +38,14 @@ import sys
 import threading
 
 HEADER_FMT = '<IBBBBHHHHIIBBB5x'               # ahoverLogHeader_t, 32 bytes
-RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (version 2), 60 bytes
+RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (versions 2 and 3), 60 bytes
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 RECORD_SIZE = struct.calcsize(RECORD_FMT)
-LOG_VERSION = 2
+LOG_VERSION = 3
+# Version 2 (before the A9 change and the platform's accuracy and latency
+# contracts) has the same records and the first 28 parameters; still decoded,
+# so earlier flights can be checked again.
+PARAM_COUNT_V2 = 28
 MAGIC = 0x31564841                     # "AHV1"
 NO_TARGET_MM = 32767
 INT16_MIN = -32768
@@ -51,8 +55,9 @@ INSP_MODE_NONE = 0xFF                  # the core was not flying the drone
 # AHOVER_INSP_* (src/ahover_hal.h)
 INSP_FLAG_NAMES = ['wall_valid', 'floor_valid', 'a9_checked', 'a9_ok', 'a6_violated', 'motors_off', 'land_req',
                    'preview']
-# AHOVER_MONBIT_* (src/ahover_hal.h): 1 = violated, latched
-MONITOR_NAMES = ['cap', 'rate', 'full', 'prev', 'next', 'clearance']
+# AHOVER_MONBIT_* (src/ahover_hal.h): 1 = violated, latched. Bits 0-5 the core's
+# monitors, 6-7 the platform's contracts (sensor accuracy G1c/G2c, latency GL).
+MONITOR_NAMES = ['cap', 'rate', 'full', 'prev', 'next', 'clearance', 'accuracy', 'latency']
 
 assert HEADER_SIZE == 32 and RECORD_SIZE == 60
 
@@ -106,7 +111,12 @@ def load_mode_names():
 STATE_NAMES, REASON_NAMES = load_names()
 MODE_NAMES = load_mode_names()
 PARAM_NAMES = load_param_names()
-PREFIX_SIZE = HEADER_SIZE + 4 * len(PARAM_NAMES)      # offset of the first record
+PREFIX_SIZE = HEADER_SIZE + 4 * len(PARAM_NAMES)      # offset of the first record (this version)
+
+
+def param_names_for(version):
+    """The logged parameters of a log of @version, in order."""
+    return PARAM_NAMES[:PARAM_COUNT_V2] if version == 2 else PARAM_NAMES
 
 
 def mode_name(code):
@@ -137,11 +147,14 @@ def parse_header(blob):
         raise ValueError('bad magic 0x%08x: not an autonomous-hover log' % h['magic'])
     if not PARAM_NAMES:
         raise ValueError('cannot read the parameter names from ../src/ahover_ringlog.h')
-    if h['version'] != LOG_VERSION or h['header_size'] != PREFIX_SIZE or h['record_size'] != RECORD_SIZE:
+    names = param_names_for(h['version'])
+    if (h['version'] not in (2, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
+            or h['record_size'] != RECORD_SIZE):
         raise ValueError('unsupported log format (version %d, header %d, record %d): this tool reads '
-                         'version %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
+                         'versions 2 and %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
                          'with that revision of the tool.'
                          % (h['version'], h['header_size'], h['record_size'], LOG_VERSION))
+    h['param_names'] = names
     return h
 
 
@@ -230,12 +243,13 @@ def used_record_bytes(h):
 
 def decode_image(image):
     h = parse_header(image)
-    need = PREFIX_SIZE + h['capacity'] * RECORD_SIZE
+    prefix = h['header_size']
+    need = prefix + h['capacity'] * RECORD_SIZE
     if len(image) < need:
         raise ValueError('image truncated: %d bytes, expected %d' % (len(image), need))
-    values = struct.unpack_from('<%df' % len(PARAM_NAMES), image, HEADER_SIZE)
-    h['params'] = {n: round(v, 6) for n, v in zip(PARAM_NAMES, values)}
-    return h, decode_records(h, image[PREFIX_SIZE:need])
+    values = struct.unpack_from('<%df' % len(h['param_names']), image, HEADER_SIZE)
+    h['params'] = {n: round(v, 6) for n, v in zip(h['param_names'], values)}
+    return h, decode_records(h, image[prefix:need])
 
 
 def session_info(h):
@@ -247,6 +261,7 @@ def session_info(h):
         'sample_hz': h['sample_hz'],
         'records': h['count'],
         'overwritten': max(0, h['total_written'] - h['capacity']),
+        'log_version': h['version'],
         'params': h['params'],
     }
 
@@ -368,7 +383,7 @@ def download(uri):
 
         image = bytearray(read_memory(cf, mem, 0, HEADER_SIZE))
         h = parse_header(image)
-        total = PREFIX_SIZE + h['capacity'] * RECORD_SIZE
+        total = h['header_size'] + h['capacity'] * RECORD_SIZE
         chunk = 2048
         addr = HEADER_SIZE
         while addr < total:

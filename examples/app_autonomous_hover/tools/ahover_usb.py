@@ -4,17 +4,15 @@ The steps that need the USB cable, from the terminal (no cfclient needed).
 
     python3 ahover_usb.py show                         # image, state, checks, parameters, last flight
     python3 ahover_usb.py set insp.missionS=5 insp.cruise=0
-    python3 ahover_usb.py set ahover.enable=1          # allow the start gesture: USB only, on purpose
     python3 ahover_usb.py watch                        # what the core sees, 10 times a second
     python3 ahover_usb.py watch --seconds 30 --csv bench.csv
 
-Setting ahover.enable = 1 is the preflight step that makes the start gesture
-live. It is done here, over the cable, and the Bluetooth tool does not offer
-it: plugging the cable in is a deliberate act at the drone, and while USB
-power is present the firmware refuses to start a flight.
+Missions are not started from here: unplug the cable, then press s in
+`ahover_ble.py monitor`. While USB power is present the firmware refuses to
+start a flight (flight images).
 
 Parameters are not stored: after a power cycle they are back at the values
-compiled into the image, and ahover.enable is 0.
+compiled into the image.
 
 Requires cflib (pip install cflib). One CRTP link at a time: while this tool
 is connected, the Bluetooth tool gets no replies.
@@ -36,11 +34,13 @@ from ahover_ble import VERDICT_NAMES, check_list  # noqa: E402  (stdlib only unt
 LOG_BLOCK_BYTES = 26                 # payload of one log block (cflib's LogConfig limit)
 
 CFG_NAMES = ['takeoff height below the floor D_FREE (A9 could never hold)',
-             'wall D_FREE beyond the longest trusted wall reading (A9 could never hold)',
+             'wall A9 threshold inside the RETREAT margin, or it or the standoff beyond the longest trusted '
+             'wall reading',
              'wall buffer below 2 x eps (RETREAT would start at the standoff)',
              'floor buffer below 2 x eps (RETREAT would start at the standoff)',
              'RETREAT exit margin not above both RETREAT entry margins',
-             'core step period differs from the sample period']                                        # AHOVER_CFG_* in src/ahover_hal.h
+             'core step period differs from the sample period',
+             '5 % sensor accuracy coarser than eps at the RETREAT entry margin']                       # AHOVER_CFG_* in src/ahover_hal.h
 
 STATUS_VARS = ['ahover.state', 'ahover.reason', 'ahover.pfFailed', 'ahover.pfAdvisory', 'ahover.recCount',
                'insp.cfgBits', 'insp.verdict', 'insp.stepUsMax', 'pm.vbat', 'motion.squal']
@@ -48,7 +48,7 @@ LAST_VARS = ['ahvLast.valid', 'ahvLast.state', 'ahvLast.reason', 'ahvLast.flight
              'ahvLast.records', 'ahvLast.airMs', 'ahvLast.maxZ', 'ahvLast.minVbat', 'ahvLast.maxDrift',
              'ahvLast.maxTilt', 'ahvLast.verdict', 'ahvLast.mode', 'ahvLast.minWall', 'ahvLast.minFloor']
 WATCH_VARS = ['ahover.state', 'insp.mode', 'insp.flags', 'insp.wallM', 'insp.floorM', 'insp.wallAge',
-              'insp.floorAge', 'insp.stepUs', 'insp.stepUsMax', 'insp.cfgBits',
+              'insp.floorAge', 'insp.latMs', 'insp.stepUs', 'insp.stepUsMax', 'insp.cfgBits',
               'stateEstimate.roll', 'stateEstimate.pitch', 'stateEstimate.yaw', 'pm.vbat', 'motion.squal',
               'range.left', 'range.zrange']
 PARAM_GROUPS = ('ahover', 'insp')
@@ -97,12 +97,12 @@ def format_watch(v):
     def margin(key, bit):
         return '%6.3f m %s' % (v.get(key, float('nan')), 'ok ' if flags & (1 << bit) else 'BAD')
 
-    return ('%-9s %-8s wall %s  floor %s  age %3d/%3d ms  roll %+5.1f pitch %+5.1f yaw %+6.1f  '
+    return ('%-9s %-8s wall %s  floor %s  age %3d/%3d ms  lat %2d ms  roll %+5.1f pitch %+5.1f yaw %+6.1f  '
             'vbat %.2f  squal %3d  step %4d us (max %d)%s'
             % (dl.state_name(int(v.get('ahover.state', 0))),
                'preview' if flags & 0x80 else dl.mode_name(mode),
                margin('insp.wallM', 0), margin('insp.floorM', 1),
-               v.get('insp.wallAge', 0), v.get('insp.floorAge', 0),
+               v.get('insp.wallAge', 0), v.get('insp.floorAge', 0), v.get('insp.latMs', 0),
                v.get('stateEstimate.roll', 0.0), v.get('stateEstimate.pitch', 0.0), v.get('stateEstimate.yaw', 0.0),
                v.get('pm.vbat', 0.0), v.get('motion.squal', 0),
                v.get('insp.stepUs', 0), v.get('insp.stepUsMax', 0),
@@ -126,7 +126,7 @@ class Usb:
     def __enter__(self):
         self.scf.open_link()
         self.scf.wait_for_params()
-        if self.cf.param.toc.get_element_by_complete_name('ahover.enable') is None:
+        if self.cf.param.toc.get_element_by_complete_name('ahover.land') is None:
             self.scf.close_link()
             raise RuntimeError('no "ahover" parameters: is the InspectionDrone firmware (cf2_insp_*.bin) flashed?')
         return self
@@ -213,12 +213,10 @@ class Usb:
 def print_status(usb):
     v, missing = usb.read_logs(STATUS_VARS)
     build = int(float(usb.cf.param.get_value('ahover.flightBuild')))
-    enable = int(float(usb.cf.param.get_value('ahover.enable')))
     print('image      %s' % ('FLIGHT (can arm and fly)' if build else 'BENCH (motors can never be commanded)'))
     print('state      %s   last reason: %s' % (dl.state_name(int(v.get('ahover.state', 0))),
                                              dl.reason_name(int(v.get('ahover.reason', 0)))))
-    print('enable     %d   %s' % (enable, 'start gesture is live once USB is unplugged' if enable
-                                  else 'start gesture ignored'))
+    print('start      over Bluetooth: unplug USB, then s in ahover_ble.py monitor')
     failing = check_list(int(v.get('ahover.pfFailed', 0)))
     advisory = check_list(int(v.get('ahover.pfAdvisory', 0)))
     print('checks     %s' % (', '.join(failing) if failing else 'none failing'))
@@ -279,8 +277,6 @@ def cmd_set(usb, args):
     cfg = print_status(usb)
     if cfg:
         print('\nThe firmware will refuse to start with these parameters.')
-    if any(n == 'ahover.enable' and float(v) != 0 for n, v in pairs) and not bad:
-        print('\nNow unplug USB. The drone will not start while USB power is present.')
     return 1 if bad or cfg else 0
 
 
@@ -328,8 +324,8 @@ def cmd_watch(usb, args):
 
 
 def selftest():
-    assert parse_assignments(['insp.cruise=0.3', ' ahover.enable = 1 ']) == [('insp.cruise', '0.3'),
-                                                                            ('ahover.enable', '1')]
+    assert parse_assignments(['insp.cruise=0.3', ' ahover.land = 1 ']) == [('insp.cruise', '0.3'),
+                                                                          ('ahover.land', '1')]
     for bad in ('insp.cruise', 'cruise=1', 'insp.cruise=', 'insp.cruise=fast', 'a.b.c=1'):
         try:
             parse_assignments([bad])
@@ -346,8 +342,10 @@ def selftest():
     assert cfg_list(0) == [] and cfg_list(0x11) == [CFG_NAMES[0], CFG_NAMES[4]] and cfg_list(0x80) == ['bit 7']
     line = format_watch({'ahover.state': 1, 'insp.mode': 255, 'insp.flags': 0x81, 'insp.wallM': 1.203,
                          'insp.floorM': 0.031, 'insp.wallAge': 43, 'insp.floorAge': 12, 'pm.vbat': 3.92,
-                         'motion.squal': 110, 'insp.stepUs': 80, 'insp.stepUsMax': 412, 'insp.cfgBits': 4})
+                         'motion.squal': 110, 'insp.stepUs': 80, 'insp.stepUsMax': 412, 'insp.cfgBits': 4,
+                         'insp.latMs': 2})
     assert line.startswith('IDLE') and 'preview' in line and '1.203 m ok' in line and '0.031 m BAD' in line
+    assert 'lat  2 ms' in line and cfg_list(0x40) == [CFG_NAMES[6]]
     assert 'CONFIG: wall buffer below 2 x eps (' in line
     assert format_watch({})                           # nothing received yet: still a line
     # The variable lists name what the firmware defines.
@@ -357,6 +355,7 @@ def selftest():
         group, short = name.split('.')
         if group in ('ahover', 'insp', 'ahvLast'):
             assert ', %s, ' % short in src, name
+    assert ', land, ' in src                          # what __enter__ recognises the firmware by
     print('selftest OK')
     return 0
 

@@ -5,9 +5,10 @@
  * States
  *   INIT       wait for IMU calibration, check decks / estimator / controller,
  *              wait (non-fatally) for initial Kalman convergence.
- *   IDLE       disarmed. Accepts the start gesture only if ahover.enable == 1
- *              and all gate checks pass (USB unplugged, battery, level, on
- *              ground, clearance, supervisor ready, parameters consistent).
+ *   IDLE       disarmed. Accepts a Bluetooth START (ahover_start.h) only if
+ *              it carries the current start token and all gate checks pass
+ *              (USB unplugged, battery, level, on ground, clearance,
+ *              supervisor ready, parameters consistent).
  *   PREFLIGHT  countdown (operator steps back) -> Kalman reset -> wait for
  *              convergence -> final checks -> arm -> wait until the supervisor
  *              allows flight. Any failure aborts to IDLE (still on the ground).
@@ -20,14 +21,19 @@
  *                4. the velocity setpoint, or "motors off", to the commander.
  *   TOUCHDOWN  motors off; null setpoints until the supervisor no longer
  *              reports flying, then disarm.
- *   DONE       landed and disarmed. Stays here; a new flight needs
- *              ahover.enable = 1 again (no automatic repetition).
+ *   DONE       landed and disarmed. Once the log is frozen (a short tail),
+ *              every mission-specific variable, timer and contract monitor is
+ *              reset and the app returns to IDLE with a new start token: the
+ *              next mission needs a new START, and every check again. Nothing
+ *              flies again by itself.
  *   FAULT      unrecoverable condition (latched until reboot).
  *
  * Responses
- *   - Everything the contracts cover is handled inside the core, unchanged
- *     from the simulation: a reading lost -> the governor stops closing ->
- *     HOVER -> LAND; too close -> RETREAT; A6 / A9 -> LAND / REFUSED.
+ *   - Everything the core's contracts cover is handled inside the core, as in
+ *     the simulation: a reading lost -> the governor stops closing ->
+ *     HOVER -> LAND; too close -> RETREAT; A6 / A9 -> LAND / REFUSED. The
+ *     platform's own contracts (sensor accuracy, latency; ahover_contracts.h)
+ *     are monitored in the flight cycle: a violation holds and lands.
  *   - A latched guarantee violation, an envelope trip, the operator and the
  *     end of the mission all lead to the same landing: the core's LAND mode
  *     (fixed slow descent, motors off on touchdown, no ranger needed).
@@ -73,6 +79,7 @@
 #include "ahover_proto.h"
 #include "ahover_safety.h"
 #include "ahover_sensors.h"
+#include "ahover_start.h"
 #include "ahover_summary.h"
 #include "ahover_trigger.h"
 #include "ahover_watchdog.h"
@@ -87,7 +94,7 @@
 
 /* In bench images USB may stay connected so the dry run can be watched live
  * in cfclient (the image cannot fly anyway). Flight images require USB to be
- * unplugged before the start gesture is accepted. */
+ * unplugged before a start is accepted. */
 #if AHOVER_FLIGHT_BUILD
 #define USB_CHECK_MASK AHOVER_PF_USB
 #else
@@ -133,8 +140,7 @@ static uint32_t countdownLastPrinted;
 
 static ahoverPlan_t plan;
 static ahoverLimits_t limits;
-static ahoverTrigConfig_t trigCfg;
-static ahoverTrigger_t trigger;
+static ahoverTrigConfig_t trigCfg;      /* "hand over the drone": cancels the countdown */
 static ahoverClearance_t clearance;     /* preflight side-clearance hold */
 static uint32_t lastPrintedAdvisory;
 static uint32_t lastAdvisoryPrintMs;
@@ -182,11 +188,21 @@ static uint32_t lastPfPrintMs;
 static bool readyAnnounced;
 static uint32_t lastStatusPrintMs;
 static uint32_t lastFaultPrintMs;
+static uint16_t missionCount;           /* starts accepted since boot */
+
+/* The Bluetooth start command (ahover_start.h). The link task posts a request
+ * and waits for the decision; only this task decides, with the checks of its
+ * own cycle. One slot each way, under a critical section. */
+static ahoverStarter_t starter;
+static ahoverStartRequest_t startRequest;
+static uint32_t startRequestSeq;        /* incremented by the link task per request */
+static bool startRequestPending;
+static ahoverStartReply_t startDecision;
+static uint32_t startDecisionSeq;       /* the request startDecision answers */
 
 static paramVarId_t idDeckFlow2;
 static paramVarId_t idDeckMultiranger;
 static paramVarId_t idKalmanReset;
-static paramVarId_t idEnable;
 static paramVarId_t idLand;
 static bool paramIdsOk;
 
@@ -227,7 +243,6 @@ static bool resolveParams(void) {
   ok &= resolveParam(&idDeckMultiranger, "deck", "bcMultiranger");
   /* Writing 1 makes the Kalman task re-initialise the filter (estimator_kalman.c). */
   ok &= resolveParam(&idKalmanReset, "kalman", "resetEstimation");
-  ok &= resolveParam(&idEnable, "ahover", "enable");
   ok &= resolveParam(&idLand, "ahover", "land");
   return ok;
 }
@@ -290,8 +305,8 @@ static void releaseStaleExternalControl(const ahoverSystemStatus_t* sys) {
 }
 
 /* Platform limits, the core's parameters and the flight envelope, all from
- * the current params. Called every cycle in IDLE and once more when the start
- * gesture is accepted; from then on they are fixed for the flight. */
+ * the current params. Called every cycle in IDLE and once more when a start
+ * is accepted; from then on they are fixed for the flight. */
 static void refreshLimitsAndPlan(void) {
   ahoverLimitsDefault(&limits);
   ahoverLimitsApplyParams(&limits, ahoverParams.vbatTakeoff, ahoverParams.clearHoriz,
@@ -317,6 +332,80 @@ static void enterPfPhase(pfPhase_t p, uint32_t now) {
   pfPhase = p;
   pfPhaseEnterMs = now;
   ahoverTlm.pfPhase = (uint8_t)p;
+}
+
+/* Every way into IDLE (from INIT, an aborted start, a finished mission) opens
+ * a new period with a new start token: a START must come from a client that
+ * has read this period's status. */
+static void enterIdle(uint32_t now) {
+  enterState(AHOVER_STATE_IDLE, now);
+  ahoverStarterNewToken(&starter);
+  ahoverTlm.startToken = starter.token;
+  ahoverTlm.startReady = 0;
+  readyAnnounced = false;
+  lastPrintedPfFailed = 0;
+}
+
+/* ---- START requests: posted by the link task, decided here ---- */
+
+uint32_t ahoverFlightPostStart(uint8_t token, uint8_t nonce) {
+  taskENTER_CRITICAL();
+  startRequest.token = token;
+  startRequest.nonce = nonce;
+  startRequest.postedMs = nowMs();
+  const uint32_t seq = ++startRequestSeq;
+  startRequestPending = true;
+  taskEXIT_CRITICAL();
+  return seq;
+}
+
+bool ahoverFlightStartDecision(uint32_t seq, ahoverStartReply_t* out) {
+  taskENTER_CRITICAL();
+  const bool decided = (startDecisionSeq == seq);
+  if (decided) {
+    *out = startDecision;
+  }
+  taskEXIT_CRITICAL();
+  return decided;
+}
+
+uint8_t ahoverFlightStartToken(void) {
+  return ahoverTlm.startToken;
+}
+
+/* Decide the pending request, if there is one. @p failed: the enforced gate
+ * checks failing in this cycle (IDLE only). Returns true if a start was
+ * accepted: the caller begins the preflight sequence. */
+static bool serviceStartRequest(uint32_t now, uint32_t failed) {
+  ahoverStartRequest_t req;
+  uint32_t seq = 0;
+  taskENTER_CRITICAL();
+  const bool pending = startRequestPending;
+  if (pending) {
+    req = startRequest;
+    seq = startRequestSeq;
+    startRequestPending = false;
+  }
+  taskEXIT_CRITICAL();
+  if (!pending) {
+    return false;
+  }
+
+  ahoverStartReply_t r;
+  const bool startNow = ahoverStarterDecide(&starter, &req, state, failed, now, &r);
+  taskENTER_CRITICAL();
+  startDecision = r;
+  startDecisionSeq = seq;
+  taskEXIT_CRITICAL();
+  ahoverTlm.startToken = starter.token;
+
+  if (r.result == AHOVER_START_CHECKS) {
+    DEBUG_PRINT("START refused: %s (checks 0x%05lx)\n", ahoverReasonName(ahoverPreflightReason(r.failed)),
+                (unsigned long)r.failed);
+  } else if (r.result != AHOVER_START_ACCEPTED) {   /* (a repeat of an accepted press is quiet) */
+    DEBUG_PRINT("START refused in %s: %s\n", ahoverStateName(state), ahoverStartResultName(r.result));
+  }
+  return startNow;   /* not for a repeat of a press already accepted */
 }
 
 /* Keep recording for a short tail, then freeze the log for download. */
@@ -375,6 +464,33 @@ static void reportAdvisory(uint32_t advisory, const ahoverSnapshot_t* s, uint32_
       printBlockedSensors(s);
     }
   }
+}
+
+/* Back to the state before the first mission for everything that belongs to
+ * one mission, so the next cannot inherit a timer, a latched contract
+ * monitor, a landing reason or a takeoff point from it. The finished
+ * mission's results stay published (insp.verdict, insp.monW, ...; the frozen
+ * log) until the next flight starts. */
+static void resetMission(void) {
+  memset(&flight, 0, sizeof(flight));     /* the core, its monitors, the envelope monitor */
+  ahoverHalWatchReset(&flight.watch);
+  ahoverMonitorReset(&flight.monitor);
+  ahoverContractsReset(&flight.contracts);
+  flight.reason = AHOVER_REASON_NONE;
+  previewValid = false;                   /* the preview starts over on the cleared core */
+  coreFlying = false;
+  lastMode = INSP_MODE_TAKEOFF;
+  a9Reported = false;
+  landingReported = false;
+  watchdogOwned = false;
+  advisoryFlightReported = false;
+  refX = refY = 0.0f;
+  flightStartMs = touchdownMs = touchdownTimeoutMs = 0;
+  cancelCoverTiming = false;
+  ahoverConvergenceReset(&conv);
+  enterPfPhase(PF_COUNTDOWN, 0);
+  countdownLastPrinted = 0;
+  ahoverTlm.airMs = 0;
 }
 
 static void enterFault(ahoverReason_t r, uint32_t now) {
@@ -442,11 +558,8 @@ static void stepInit(uint32_t now, const ahoverSnapshot_t* snap, const ahoverSys
     } else {
       DEBUG_PRINT("Kalman not converged yet (drone moving?); it is reset and re-checked before takeoff\n");
     }
-    DEBUG_PRINT("set ahover.enable=1 to allow the start gesture\n");
-    enterState(AHOVER_STATE_IDLE, now);
-    ahoverTriggerReset(&trigger, now);
-    readyAnnounced = false;
-    lastPrintedPfFailed = 0;
+    DEBUG_PRINT("waiting for a start command (s in tools/ahover_ble.py monitor)\n");
+    enterIdle(now);
   }
 }
 
@@ -461,12 +574,14 @@ static void beginPreflight(uint32_t now) {
   ahoverLogParams_t logParams;
   ahoverHalLogParams(&inspParams, &plan, &logParams);
   ahoverDatalogStartSession(AHOVER_SAMPLE_HZ, now, &logParams);
-  DEBUG_PRINT("start gesture accepted. Takeoff to %.2f m, then along the wall at %.2f m/s for %.1f m (at most %.0f s)\n",
-              (double)plan.heightM, (double)plan.cruiseMps, (double)plan.endXM, (double)plan.missionS);
+  missionCount++;
+  DEBUG_PRINT("START accepted: mission %u. Takeoff to %.2f m, then along the wall at %.2f m/s for %.1f m (at most %.0f s)\n",
+              (unsigned)missionCount, (double)plan.heightM, (double)plan.cruiseMps, (double)plan.endXM,
+              (double)plan.missionS);
   DEBUG_PRINT("standoff: wall %.2f m (start beyond %.2f), floor %.2f m (start beyond %.2f)\n",
-              (double)(inspParams.wall.d_min + inspParams.wall.buffer), (double)insp_d_free(&inspParams.wall),
+              (double)(inspParams.wall.d_min + inspParams.wall.buffer), (double)inspParams.a9_wall_min,
               (double)(inspParams.floor.d_min + inspParams.floor.buffer), (double)insp_d_free(&inspParams.floor));
-  DEBUG_PRINT("STEP BACK: takeoff in %u s (hand over the drone or ahover.land=1 cancels)\n",
+  DEBUG_PRINT("STEP BACK: takeoff in %u s (hand over the drone, l or ahover.land=1 cancels)\n",
               (unsigned)(AHOVER_COUNTDOWN_MS / 1000));
   enterState(AHOVER_STATE_PREFLIGHT, now);
   enterPfPhase(PF_COUNTDOWN, now);
@@ -485,17 +600,17 @@ static void stepIdle(uint32_t now, const ahoverSnapshot_t* snap, const ahoverSys
                                                clearance.heldMask);
   const uint32_t failed = all & enforcedMask(AHOVER_PF_GATE_MASK);
   ahoverTlm.pfFailed = failed;
+  ahoverTlm.startReady = (failed == 0u) ? 1u : 0u;
   reportAdvisory(all & AHOVER_PF_CLEAR_HORIZONTAL & ~failed, snap, now);
 
-  if (!ahoverParams.enable) {
-    ahoverTriggerReset(&trigger, now);
-    ahoverLedShow(AHOVER_LED_HEARTBEAT);
-    readyAnnounced = false;
+  /* A START is decided with exactly these checks (ahover_start.h). */
+  if (serviceStartRequest(now, failed)) {
+    ahoverTlm.startReady = 0;
+    beginPreflight(now);
     return;
   }
 
   if (failed) {
-    ahoverTriggerReset(&trigger, now);
     ahoverLedShow(AHOVER_LED_BLOCKED);
     /* Print when the set of failing checks changes, at most every 2 s, so a
      * reading flickering at a threshold does not flood the console. */
@@ -510,21 +625,10 @@ static void stepIdle(uint32_t now, const ahoverSnapshot_t* snap, const ahoverSys
   lastPrintedPfFailed = 0;
 
   if (!readyAnnounced) {
-    DEBUG_PRINT("READY: hold a hand ~10 cm above the drone for 1-3 s, then pull it away\n");
+    DEBUG_PRINT("READY: all start checks pass; press s in tools/ahover_ble.py monitor to start\n");
     readyAnnounced = true;
   }
-
-  const bool upValid = ((snap->rangeValid >> AHOVER_RANGE_UP) & 1u) != 0;
-  const ahoverUpClass_t up = ahoverClassifyUp(upValid, snap->rangeMm[AHOVER_RANGE_UP], &trigCfg);
-  const ahoverTrigPhase_t phase = ahoverTriggerUpdate(&trigger, &trigCfg, now, up);
-
-  if (phase == AHOVER_TRIG_FIRED) {
-    beginPreflight(now);
-  } else if (phase == AHOVER_TRIG_HELD) {
-    ahoverLedShow(AHOVER_LED_HELD);
-  } else {
-    ahoverLedShow(AHOVER_LED_READY);
-  }
+  ahoverLedShow(AHOVER_LED_READY);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -537,14 +641,10 @@ static void abortPreflight(ahoverReason_t r, uint32_t now) {
   setReason(r);
   DEBUG_PRINT("preflight aborted: %s\n", ahoverReasonName(r));
   ahoverActuatorDisarm();     /* on the ground: safe */
-  /* Any abort withdraws the start permission; re-enable explicitly. */
-  clearParam(idEnable, &ahoverParams.enable);
-  DEBUG_PRINT("start disabled; set ahover.enable=1 to try again\n");
+  /* Any abort withdraws the start: a new START (with the new token) is needed. */
+  DEBUG_PRINT("press s to try again\n");
   scheduleSessionStop(now);
-  enterState(AHOVER_STATE_IDLE, now);
-  ahoverTriggerLockout(&trigger, now);
-  readyAnnounced = false;
-  lastPrintedPfFailed = 0;
+  enterIdle(now);
 }
 
 static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahoverSystemStatus_t* sys) {
@@ -645,8 +745,6 @@ static void stepPreflight(uint32_t now, const ahoverSnapshot_t* snap, const ahov
 
     case PF_ARM:
       if (sys->canFly) {
-        /* Consume the start permission: one flight per enable. */
-        clearParam(idEnable, &ahoverParams.enable);
         startFlight(now);
       } else if (inPhase > AHOVER_ARM_TIMEOUT_MS) {
         abortPreflight(AHOVER_REASON_SUPERVISOR_ARM_TIMEOUT, now);
@@ -696,12 +794,19 @@ static void publishCore(bool preview) {
   if (preview) {
     return;
   }
-  ahoverInsp.monW = ahoverHalMonitorBits(&d->mon_wall);
-  ahoverInsp.monF = ahoverHalMonitorBits(&d->mon_floor);
+  ahoverInsp.monW = ahoverHalChannelBits(&flight, AHOVER_CH_WALL);
+  ahoverInsp.monF = ahoverHalChannelBits(&flight, AHOVER_CH_FLOOR);
   ahoverInsp.incW = sat16(d->mon_wall.inconclusive_steps);
   ahoverInsp.incF = sat16(d->mon_floor.inconclusive_steps);
   ahoverInsp.trkW = sat16(d->mon_wall.track_proxy_misses);
   ahoverInsp.trkF = sat16(d->mon_floor.track_proxy_misses);
+  const ahoverContracts_t* pc = &flight.contracts;
+  ahoverInsp.accW = sat16(pc->acc[AHOVER_CH_WALL].outliers);
+  ahoverInsp.accF = sat16(pc->acc[AHOVER_CH_FLOOR].outliers);
+  ahoverInsp.latMs = sat16((int)pc->lat.pipeMs);
+  ahoverInsp.latMaxMs = sat16((int)pc->lat.pipeMaxMs);
+  ahoverInsp.e2eMaxW = sat16((int)pc->lat.e2eMaxMs[AHOVER_CH_WALL]);
+  ahoverInsp.e2eMaxF = sat16((int)pc->lat.e2eMaxMs[AHOVER_CH_FLOOR]);
   ahoverInsp.retreats = sat8(d->retreat_count);
   ahoverInsp.hovers = sat8(d->hover_count);
   /* The monitors start at a huge value: -1 means "no step under contract". */
@@ -726,6 +831,9 @@ static void servicePreview(uint32_t now, const ahoverSnapshot_t* snap) {
   const uint64_t startUs = usecTimestamp();
   ahoverHalPreviewStep(&flight.drone, &flight.in);
   noteStepTime(startUs);
+  /* Acquisition to decision, as in flight, so it can be watched on the bench
+   * (not judged: there is no decision that reaches the motors). */
+  ahoverInsp.latMs = sat16((int)since(nowMs(), snap->timeMs));
   coreStepped = true;
   coreSteppedPreview = true;
   publishCore(true);
@@ -760,7 +868,7 @@ static void finishFlight(void) {
   }
   coreFlying = false;
   const insp_drone_t* d = &flight.drone;
-  const ahoverVerdict_t verdict = ahoverHalVerdict(d, &flight.watch);
+  const ahoverVerdict_t verdict = ahoverHalVerdict(&flight);
   ahoverInsp.verdict = (uint8_t)verdict;
   ahoverSummarySetResult((uint8_t)verdict, (uint8_t)d->mode, ahoverInsp.minWallM, ahoverInsp.minFloorM);
 
@@ -776,6 +884,14 @@ static void finishFlight(void) {
   DEBUG_PRINT("  monitors (1 = violated) wall 0x%02x floor 0x%02x; G6 proxy misses wall %d floor %d\n",
               (unsigned)ahoverInsp.monW, (unsigned)ahoverInsp.monF,
               d->mon_wall.track_proxy_misses, d->mon_floor.track_proxy_misses);
+  const ahoverContracts_t* pc = &flight.contracts;
+  DEBUG_PRINT("  G1c/G2c accuracy %s (outliers wall %d floor %d); GL latency %s: acquisition->decision max %u ms "
+              "(<= %d), publication->decision max wall %u floor %u ms (<= %d)\n",
+              (pc->acc[AHOVER_CH_WALL].violated || pc->acc[AHOVER_CH_FLOOR].violated) ? "VIOLATED" : "ok",
+              pc->acc[AHOVER_CH_WALL].outliers, pc->acc[AHOVER_CH_FLOOR].outliers,
+              (pc->lat.violated[AHOVER_CH_WALL] || pc->lat.violated[AHOVER_CH_FLOOR]) ? "VIOLATED" : "ok",
+              (unsigned)pc->lat.pipeMaxMs, AHOVER_LAT_PIPE_MAX_MS, (unsigned)pc->lat.e2eMaxMs[AHOVER_CH_WALL],
+              (unsigned)pc->lat.e2eMaxMs[AHOVER_CH_FLOOR], AHOVER_LAT_E2E_MAX_MS);
 }
 
 static bool supervisorStoppedFlight(const ahoverSystemStatus_t* sys) {
@@ -808,7 +924,7 @@ static void reportFlight(uint32_t now) {
   if (d->a9_checked && !a9Reported) {
     a9Reported = true;
     DEBUG_PRINT("A9 initial clearance %s: wall %.2f m (needs %.2f), floor %.2f m (needs %.2f)\n",
-                d->a9_ok ? "ok" : "FAILED", (double)d->wall.margin, (double)insp_d_free(&flight.params.wall),
+                d->a9_ok ? "ok" : "FAILED", (double)d->wall.margin, (double)flight.params.a9_wall_min,
                 (double)d->floor.margin, (double)insp_d_free(&flight.params.floor));
   }
   if (flight.landRequested && !landingReported) {
@@ -847,6 +963,7 @@ static void stepFlight(uint32_t now, const ahoverSnapshot_t* snap, const ahoverS
     .operatorLand = (ahoverParams.land != 0),
     .estimatorOk = sys->estimatorKalman,
     .controllerOk = sys->controllerPid,
+    .clockMs = nowMs,     /* read at the core's decision: latency contract GL */
   };
   clearParam(idLand, &ahoverParams.land);
 
@@ -902,7 +1019,7 @@ static void stepTouchdown(uint32_t now, const ahoverSystemStatus_t* sys) {
   if (!sys->isFlying) {
     ahoverActuatorDisarm();
     ahoverActuatorRelease();
-    DEBUG_PRINT("landed and disarmed (%s). Set ahover.enable=1 for another flight\n", ahoverReasonName(reason));
+    DEBUG_PRINT("landed and disarmed (%s)\n", ahoverReasonName(reason));
     scheduleSessionStop(now);
     enterState(AHOVER_STATE_DONE, now);
     ahoverLedShow(AHOVER_LED_DONE);
@@ -915,125 +1032,146 @@ static void stepTouchdown(uint32_t now, const ahoverSystemStatus_t* sys) {
 /* Task                                                                      */
 /* ------------------------------------------------------------------------ */
 
-static void ahoverFlightTask(void* param) {
-  (void)param;
-  systemWaitStart();
-
+/* Once, before the first cycle. */
+static void flightTaskSetup(void) {
   paramIdsOk = resolveParams();
   ahoverSummaryLoad();
   ahoverLimitsDefault(&limits);
   ahoverTriggerDefaultConfig(&trigCfg);
   ahoverClearanceReset(&clearance);
   refreshLimitsAndPlan();
+  /* Start tokens differ from one boot to the next (start-up timing), so a
+   * request from before a reboot does not carry this boot's token. */
+  const uint64_t us = usecTimestamp();
+  ahoverStarterInit(&starter, (uint8_t)(us ^ (us >> 8) ^ (us >> 16)));
+  ahoverTlm.startToken = starter.token;
 
   DEBUG_PRINT("InspectionDrone app: %s\n", ahoverActuatorName());
   DEBUG_PRINT("default mission: takeoff %.2f m, cruise %.2f m/s, end %.1f m, at most %.0f s; log %u records\n",
               (double)plan.heightM, (double)plan.cruiseMps, (double)plan.endXM, (double)plan.missionS,
               (unsigned)AHOVER_LOG_CAPACITY);
 
-  uint32_t now = nowMs();
-  stateEnterMs = now;
-  ahoverTriggerReset(&trigger, now);
+  stateEnterMs = nowMs();
   ahoverLedShow(AHOVER_LED_OFF);
+}
 
+/* One cycle: one sensor sample, one step of the state machine (and of the
+ * core, in flight). */
+static void flightTaskCycle(void) {
+  const uint32_t now = nowMs();
+  heartbeat++;
+  coreStepped = false;
+
+  ahoverSnapshot_t snap;
+  ahoverSensorsGetSnapshot(&snap);
+  ahoverSystemStatus_t sys;
+  gatherStatus(&sys);
+  ahoverActuatorPeriodic(now);
+
+  /* Side-clearance hold runs on every new sample, in every state. */
+  ahoverClearanceUpdate(&clearance, &snap, &limits);
+  ahoverTlm.horizRaw = clearance.rawMask;
+  ahoverTlm.horizHeld = clearance.heldMask;
+  ahoverTlm.clearCm = (uint8_t)(limits.clearHorizM * 100.0f + 0.5f);
+  if (limits.horizontalAdvisory) {
+    ahoverTlm.flags |= AHOVER_STATUS_HORIZ_ADVISORY;
+  }
+
+  /* A START is only ever accepted in IDLE, with that cycle's checks
+   * (stepIdle). In every other state it is answered here, before the state
+   * can change: refused. */
+  if (state != AHOVER_STATE_IDLE) {
+    ahoverTlm.startReady = 0;
+    (void)serviceStartRequest(now, 0u);
+  }
+
+  switch ((ahoverState_t)state) {
+    case AHOVER_STATE_INIT:      stepInit(now, &snap, &sys); break;
+    case AHOVER_STATE_IDLE:      stepIdle(now, &snap, &sys); break;
+    case AHOVER_STATE_PREFLIGHT: stepPreflight(now, &snap, &sys); break;
+    case AHOVER_STATE_FLIGHT:    stepFlight(now, &snap, &sys); break;
+    case AHOVER_STATE_TOUCHDOWN: stepTouchdown(now, &sys); break;
+
+    case AHOVER_STATE_DONE:
+      ahoverActuatorHoldDisarmed();
+      releaseStaleExternalControl(&sys);
+      clearParam(idLand, &ahoverParams.land);
+      ahoverLedShow(AHOVER_LED_DONE);
+      /* Landed and disarmed. Once the log is frozen and the summary stored
+       * (AHOVER_RECORD_TAIL_MS after touchdown), reset everything that
+       * belongs to the mission and wait in IDLE for the next START, which
+       * must carry the new token and pass every check again. */
+      if (!sessionStopPending) {
+        resetMission();
+        DEBUG_PRINT("mission %u finished (%s); ready for the next start command\n", (unsigned)missionCount,
+                    ahoverReasonName(reason));
+        enterIdle(now);
+      }
+      break;
+
+    case AHOVER_STATE_FAULT:
+    default:
+      ahoverActuatorHoldDisarmed();
+      clearParam(idLand, &ahoverParams.land);
+      ahoverLedShow(AHOVER_LED_FAULT);
+      if (since(now, lastFaultPrintMs) > 10000) {
+        lastFaultPrintMs = now;
+        DEBUG_PRINT("FAULT: %s. Reboot required.\n", ahoverReasonName(reason));
+      }
+      break;
+  }
+
+  /* Not flying (also right after a state change): keep the preview going. */
+  if (!coreStepped && state != AHOVER_STATE_FLIGHT && state != AHOVER_STATE_TOUCHDOWN &&
+      state != AHOVER_STATE_INIT) {
+    servicePreview(now, &snap);
+  }
+
+  if (state == AHOVER_STATE_FLIGHT || state == AHOVER_STATE_TOUCHDOWN) {
+    ahoverTlm.airMs = since(now, flightStartMs);
+    ahoverSummaryUpdate(&snap);
+  }
+
+  /* One record per cycle: the sensors, and the core's view of the step taken
+   * with them. It is always the "latest" record (the live view over
+   * Bluetooth reads that one), and goes into the log while a session is
+   * recording. */
+  if (snap.seq != 0) {
+    ahoverRecord_t rec;
+    ahoverHalRecordSnapshot(&rec, &snap, state, reason);
+    rec.timeMs = now;
+    if (coreStepped) {
+      ahoverHalRecordCore(&rec, &flight.drone, coreSteppedPreview ? 0 : &flight.contracts, flight.stepMode,
+                          &flight.in, coreSteppedPreview ? 0 : &flight.cmd, ahoverInsp.flags, coreSteppedPreview);
+    }
+    ahoverDatalogPublish(&rec);
+  }
+  ahoverTlm.recCount = ahoverDatalogCount();
+
+#if !AHOVER_FLIGHT_BUILD
+  /* Bench images only: simulate a hung flight task to exercise the watchdog. */
+  if (ahoverParams.testStall && state == AHOVER_STATE_FLIGHT) {
+    ahoverParams.testStall = 0;
+    DEBUG_PRINT("[BENCH] test: stalling the flight task for 1 s\n");
+    vTaskDelay(M2T(1000));
+  }
+#endif
+
+  serviceSession(now);
+
+  ahoverTlm.snapAgeMs = (snap.seq == 0) ? 0xFFFF : (uint16_t)((since(now, snap.timeMs) > 0xFFFE) ? 0xFFFE : since(now, snap.timeMs));
+}
+
+static void ahoverFlightTask(void* param) {
+  (void)param;
+  systemWaitStart();
+  flightTaskSetup();
   while (1) {
     /* One cycle per sensor sample. Without one (sensor task stopped) the cycle
      * still runs: the data then ages and both the envelope monitor and the
      * core act on it. */
     ulTaskNotifyTake(pdTRUE, M2T(AHOVER_SAMPLE_WAIT_MS));
-    now = nowMs();
-    heartbeat++;
-    coreStepped = false;
-
-    ahoverSnapshot_t snap;
-    ahoverSensorsGetSnapshot(&snap);
-    ahoverSystemStatus_t sys;
-    gatherStatus(&sys);
-    ahoverActuatorPeriodic(now);
-
-    /* Side-clearance hold runs on every new sample, in every state. */
-    ahoverClearanceUpdate(&clearance, &snap, &limits);
-    ahoverTlm.horizRaw = clearance.rawMask;
-    ahoverTlm.horizHeld = clearance.heldMask;
-    ahoverTlm.clearCm = (uint8_t)(limits.clearHorizM * 100.0f + 0.5f);
-    if (limits.horizontalAdvisory) {
-      ahoverTlm.flags |= AHOVER_STATUS_HORIZ_ADVISORY;
-    }
-
-    switch ((ahoverState_t)state) {
-      case AHOVER_STATE_INIT:      stepInit(now, &snap, &sys); break;
-      case AHOVER_STATE_IDLE:      stepIdle(now, &snap, &sys); break;
-      case AHOVER_STATE_PREFLIGHT: stepPreflight(now, &snap, &sys); break;
-      case AHOVER_STATE_FLIGHT:    stepFlight(now, &snap, &sys); break;
-      case AHOVER_STATE_TOUCHDOWN: stepTouchdown(now, &sys); break;
-
-      case AHOVER_STATE_DONE:
-        ahoverActuatorHoldDisarmed();
-        releaseStaleExternalControl(&sys);
-        clearParam(idLand, &ahoverParams.land);
-        ahoverLedShow(AHOVER_LED_DONE);
-        if (ahoverParams.enable) {
-          DEBUG_PRINT("start re-enabled\n");
-          setReason(AHOVER_REASON_NONE);
-          enterState(AHOVER_STATE_IDLE, now);
-          ahoverTriggerReset(&trigger, now);
-          readyAnnounced = false;
-        }
-        break;
-
-      case AHOVER_STATE_FAULT:
-      default:
-        ahoverActuatorHoldDisarmed();
-        clearParam(idEnable, &ahoverParams.enable);
-        clearParam(idLand, &ahoverParams.land);
-        ahoverLedShow(AHOVER_LED_FAULT);
-        if (since(now, lastFaultPrintMs) > 10000) {
-          lastFaultPrintMs = now;
-          DEBUG_PRINT("FAULT: %s. Reboot required.\n", ahoverReasonName(reason));
-        }
-        break;
-    }
-
-    /* Not flying (also right after a state change): keep the preview going. */
-    if (!coreStepped && state != AHOVER_STATE_FLIGHT && state != AHOVER_STATE_TOUCHDOWN &&
-        state != AHOVER_STATE_INIT) {
-      servicePreview(now, &snap);
-    }
-
-    if (state == AHOVER_STATE_FLIGHT || state == AHOVER_STATE_TOUCHDOWN) {
-      ahoverTlm.airMs = since(now, flightStartMs);
-      ahoverSummaryUpdate(&snap);
-    }
-
-    /* One record per cycle: the sensors, and the core's view of the step taken
-     * with them. It is always the "latest" record (the live view over
-     * Bluetooth reads that one), and goes into the log while a session is
-     * recording. */
-    if (snap.seq != 0) {
-      ahoverRecord_t rec;
-      ahoverHalRecordSnapshot(&rec, &snap, state, reason);
-      rec.timeMs = now;
-      if (coreStepped) {
-        ahoverHalRecordCore(&rec, &flight.drone, flight.stepMode, &flight.in,
-                            coreSteppedPreview ? 0 : &flight.cmd, ahoverInsp.flags, coreSteppedPreview);
-      }
-      ahoverDatalogPublish(&rec);
-    }
-    ahoverTlm.recCount = ahoverDatalogCount();
-
-#if !AHOVER_FLIGHT_BUILD
-    /* Bench images only: simulate a hung flight task to exercise the watchdog. */
-    if (ahoverParams.testStall && state == AHOVER_STATE_FLIGHT) {
-      ahoverParams.testStall = 0;
-      DEBUG_PRINT("[BENCH] test: stalling the flight task for 1 s\n");
-      vTaskDelay(M2T(1000));
-    }
-#endif
-
-    serviceSession(now);
-
-    ahoverTlm.trigger = (uint8_t)trigger.phase;
-    ahoverTlm.snapAgeMs = (snap.seq == 0) ? 0xFFFF : (uint16_t)((since(now, snap.timeMs) > 0xFFFE) ? 0xFFFE : since(now, snap.timeMs));
+    flightTaskCycle();
   }
 }
 

@@ -7,10 +7,10 @@
  * LED) are unchanged.
  *
  *   Pattern          green (front right)        red (front left)
- *   HEARTBEAT        short blip every 2 s        off     start not enabled
- *   READY            1 Hz blink                  off     waiting for gesture
- *   BLOCKED          off                         1 Hz    enabled, but a check fails
- *   HELD             solid                       off     gesture held: remove hand
+ *   READY            1 Hz blink                  off     IDLE, every start check passes:
+ *                                                        waiting for the Bluetooth START
+ *   BLOCKED          off                         1 Hz    IDLE, a start check fails
+ *   (HEARTBEAT and HELD belonged to the hand-gesture start; no longer shown)
  *   COUNTDOWN        fast blink (5 Hz)           off     step back
  *   FLYING           solid                       off
  *   LANDING_SAFETY   solid                       solid   safety-triggered landing

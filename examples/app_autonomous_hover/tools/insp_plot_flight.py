@@ -15,7 +15,7 @@ step. From top to bottom:
                        where it did not, where it was not judged. These are the
                        judgements of insp_check_flight.py, step by step
   wall, floor          the margins the contracts were evaluated on, against
-                       d_min, the standoff and the start distance (D_FREE)
+                       d_min, the standoff and the start distance (A9)
   velocities           the setpoint sent against the velocity estimate (G6)
   position, attitude   distance flown; roll, pitch, yaw against their limits
   battery, flow, age   the A6 inputs, and how old each reading was when used
@@ -392,7 +392,7 @@ def icon_html(kind):
 
 LANE_STYLE = {'ok': ('good', 'thin'), 'bad': ('crit', 'block'), 'latched': ('crit', 'thin'),
               'inconclusive': ('warn', 'block'), 'invalid': ('muted', 'block'), 'miss': ('warn', 'block'),
-              'within': ('muted', 'thin'), 'on': ('f1', 'block')}
+              'within': ('muted', 'thin'), 'on': ('f1', 'block'), 'outlier': ('warn', 'block')}
 
 
 def build(rows, p, session, source):
@@ -489,6 +489,42 @@ def build(rows, p, session, source):
         else:
             summary = ('none', 'never judged')
         contract.append(('G9 %s clearance' % ch, values, LANE_STYLE, summary))
+    # Platform contracts: sensor accuracy (rebuilt from the log, onboard latch on top), latency.
+    def latched_over(values, mask, keys):
+        out = list(values)
+        for i in range(n):
+            s = step_at.get(i)
+            if s is not None and out[i] != 'bad' and any(s[k] & mask for k in keys):
+                out[i] = 'latched'
+        return out
+
+    for ch, key, g in (('wall', 'w', 'G1c'), ('floor', 'f', 'G2c')):
+        values = latched_over([None if i not in step_at else step_at[i]['acc' + key] for i in range(n)],
+                              chk.MONBIT_ACCURACY, ['onb_' + key])
+        bad, outliers = res.get(ch + '_accuracy_bad', 0), res.get(ch + '_outliers', 0)
+        if bad or res.get(ch + '_onboard_bits', 0) & chk.MONBIT_ACCURACY:
+            summary = ('crit', 'violated: the margin rests on outliers (%d outlier%s)'
+                       % (outliers, '' if outliers == 1 else 's'))
+        elif outliers:
+            summary = ('warn', '%d outlier%s rejected by the median: run excluded'
+                       % (outliers, '' if outliers == 1 else 's'))
+        else:
+            summary = ('good', 'readings consistent with %.0f %%' % (100 * p['acc_rel_err'])) \
+                if res.get('contract_steps') else ('none', 'never judged')
+        contract.append(('%s %s accuracy' % (g, ch), values, LANE_STYLE, summary))
+    e2e_bound = p['lat_e2e_max'] * 1000.0
+    lat = [None if i not in step_at or not step_at[i]['judged'] else
+           ('bad' if any((step_at[i][k] or 0) > e2e_bound for k in ('e2ew', 'e2ef')) else 'ok') for i in range(n)]
+    lat = latched_over(lat, chk.MONBIT_LATENCY, ['onb_w', 'onb_f'])
+    if (res.get('wall_onboard_bits', 0) | res.get('floor_onboard_bits', 0)) & chk.MONBIT_LATENCY \
+            or res.get('wall_latency_bad', 0) + res.get('floor_latency_bad', 0):
+        lat_sum = ('crit', 'violated at %.1f s' % (first_time(lat, 'latched') or first_time(lat, 'bad') or 0.0))
+    elif res.get('contract_steps'):
+        lat_sum = ('good', 'held: new readings at most %s / %s ms old' % (
+            chk.fmt(res.get('wall_e2e_max'), '%.0f'), chk.fmt(res.get('floor_e2e_max'), '%.0f')))
+    else:
+        lat_sum = ('none', 'never judged')
+    contract.append(('GL latency', lat, LANE_STYLE, lat_sum))
     for name, key, ch in (('sideways', 'g6w', 'wall'), ('vertical', 'g6f', 'floor')):
         values = tracking(key)
         judged = sum(1 for v in values if v is not None)
@@ -503,7 +539,7 @@ def build(rows, p, session, source):
         valid = [str(r.get(ch + '_valid', '')) == '1' for r in rows]
         margin = [v if ok else None for v, ok in zip(col(ch + '_margin'), valid)]
         d_min, standoff = p[ch + '_d_min'], p[ch + '_d_min'] + p[ch + '_buffer']
-        refs = [(chk.d_free(p, ch), 'start beyond %.2f m (A9)' % chk.d_free(p, ch), 'ref', True),
+        refs = [(chk.a9_threshold(p, ch), 'start beyond %.2f m (A9)' % chk.a9_threshold(p, ch), 'ref', True),
                 (standoff, 'standoff %.2f m' % standoff, 'ref', True),
                 (d_min, 'd_min %.2f m: never reach' % d_min, 'refcrit', True)]
         fig.lines('%s margin' % ch.capitalize(), 'm',
@@ -636,11 +672,7 @@ def build(rows, p, session, source):
 def load(csv_path, params_path=None):
     rows, session = chk.load(csv_path, params_path)
     rows = [r for r in rows if r.get('t_s') not in ('', None)]
-    p = dict(chk.DEFAULT_PARAMS)
-    if session and session.get('params'):
-        p.update(session['params'])
-    p.setdefault('theta_max', 0.61)
-    p.setdefault('psi_max', 0.35)
+    p = chk.contract_params(session.get('params') if session else None)
     return rows, p, session
 
 
@@ -650,18 +682,19 @@ def selftest(sample_dir):
         with open(os.path.join(sample_dir, name), 'rb') as f:
             h, rows = dl.decode_image(f.read())
         rows = [{k: ('' if v == '' else str(v)) for k, v in r.items()} for r in rows]
-        p = dict(chk.DEFAULT_PARAMS)
-        p.update(h['params'])
+        p = chk.contract_params(h['params'])
         return build(rows, p, dl.session_info(h), name) + (rows,)
 
     page, s, rows = page_for('sample_flight_pass.raw')
     doc = xml.dom.minidom.parseString(s['svg'])                     # well-formed
-    assert s['verdict'] == 'PASS' and len(s['lanes']) == 10
+    assert s['verdict'] == 'PASS' and len(s['lanes']) == 13
     assert all(v in (None, 'ok', 'within', 'miss') for vals in s['lane_values'].values() for v in vals)
     assert set(s['modes']) == {'TAKEOFF', 'GOVERNED', 'DONE', 'LAND'}
     assert len(doc.getElementsByTagName('path')) >= 17             # two per channel and velocity panel, one per small one
     for text in ('Controller mode', 'Contracts', 'Wall margin', 'Floor margin', 'd_min 0.20 m: never reach',
-                 'standoff 0.50 m', 'start beyond 0.85 m (A9)', 'held: smallest', 'G9 wall clearance'):
+                 'standoff 0.50 m', 'start beyond 0.50 m (A9)', 'start beyond 0.73 m (A9)', 'held: smallest',
+                 'G9 wall clearance', 'G1c wall accuracy', 'G2c floor accuracy', 'GL latency',
+                 'readings consistent with 5 %', 'held: new readings at most 30 / 15 ms old'):
         assert text in page, text
     assert json.loads(page.split('id="flight-data">')[1].split('</script>')[0].replace('<\\/', '</'))['rows'][0]['t'] == 0.0
     assert 'class="crit"' not in s['svg'] and 'class="warn"' in s['svg']    # only G6 misses, which are counted
@@ -679,6 +712,20 @@ def selftest(sample_dir):
     a1 = s['lane_values']['A1 wall reading']
     assert s['verdict'] == 'ASSUMPTION VIOLATED' and a1.count('inconclusive') == 4 and 'invalid' in a1
     assert 'invalid on 4 judged steps: run excluded' in page and 'HOVER' in s['modes']
+
+    page, s, rows = page_for('sample_flight_accuracy.raw')
+    xml.dom.minidom.parseString(s['svg'])
+    acc = s['lane_values']['G1c wall accuracy']
+    assert s['verdict'] == 'FAIL' and acc.count('outlier') == 1 and acc.count('bad') >= 1 and 'latched' in acc
+    assert acc.index('outlier') < acc.index('bad') < acc.index('latched')
+    assert 'violated: the margin rests on outliers (2 outliers)' in page
+    assert all(v in (None, 'ok') for v in s['lane_values']['G2c floor accuracy'])
+    assert all(v in (None, 'ok') for v in s['lane_values']['GL latency'])
+
+    page, s, rows = page_for('sample_flight_latency.raw')
+    xml.dom.minidom.parseString(s['svg'])
+    lat = s['lane_values']['GL latency']
+    assert s['verdict'] == 'FAIL' and 'latched' in lat and 'violated at 4.2 s' in page
 
     # A log with no flight in it still draws (the preview's margins), and says so.
     ground = [dict(r, mode='', preview='1', vx_out='', vy_out='', vz_out='') for r in rows[:30]]

@@ -103,10 +103,29 @@ static void testParams(void) {
   ahoverHalParamsDefault(&u);
   u.tkoffH = 0.5f;                       /* floor D_FREE is 0.73 m */
   CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), AHOVER_CFG_A9_FLOOR);
-  /* A wide wall standoff pushes D_FREE beyond what the sensor is trusted for. */
+  /* A9 on the wall needs 0.5 m, not D_FREE: a wide standoff whose D_FREE lies
+   * beyond the trusted range (0.2 + 1.4 + 0.3 + 0.05 = 1.95 > 1.9 m) is fine,
+   * as long as the standoff itself can be sensed. */
+  CHECK(NEAR(p.a9_wall_min, 0.5f, 1e-6f) && p.a9_wall_min == sim.a9_wall_min);
   ahoverHalParamsDefault(&u);
-  u.wBuf = 1.4f;                         /* D_FREE = 0.2 + 1.4 + 0.3 + 0.05 = 1.95 > 1.9 */
+  u.wBuf = 1.4f;
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), 0);
+  CHECK(insp_d_free(&p.wall) > p.wall.r_max_used);
+  /* A standoff the wall sensor cannot see: 0.34 + 1.5 + eps + 0.05 > 1.9 m. */
+  u.wDMin = 0.34f;
+  u.wBuf = 1.5f;
   CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), AHOVER_CFG_A9_WALL);
+  /* The A9 threshold inside the RETREAT margin: 0.5 m <= d_min + eps. */
+  ahoverHalParamsDefault(&u);
+  u.wDMin = 0.45f;
+  CHECK(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_A9_WALL);
+  /* The 5 % sensor contract is stricter than eps where RETREAT is decided by
+   * default (0.25 m: 1.3 cm against 5 cm; floor 0.23 m: 1.2 cm against 3 cm),
+   * but not for a floor d_min of 0.6 m (3.3 cm > 3 cm). */
+  ahoverHalParamsDefault(&u);
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_ACCURACY, 0);
+  u.fDMin = 0.6f;
+  CHECK(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_ACCURACY);
   /* A buffer the sensor error eats up. */
   ahoverHalParamsDefault(&u);
   u.fBuf = 0.05f;                        /* eps 0.03 */
@@ -381,6 +400,12 @@ typedef struct {
   uint32_t vbatLowFromMs;
   bool noLift;                  /* the motors cannot lift the drone */
   bool vzEstStuck;              /* the vertical velocity estimate never settles */
+  /* Measurement errors: a reading = true distance x scale + error (m) */
+  float leftScale;
+  float leftErrM;
+  uint32_t leftErrFromMs, leftErrToMs;
+  float downErrM;
+  uint32_t downErrFromMs, downErrToMs;
 } world_t;
 
 #define TAU_S 0.15f             /* velocity response time constant */
@@ -404,6 +429,9 @@ static void worldInit(world_t* w, float wallDistance) {
   w->leftFrozenFromMs = NEVER;
   w->downLostFromMs = NEVER;
   w->vbatLowFromMs = NEVER;
+  w->leftScale = 1.0f;
+  w->leftErrFromMs = w->leftErrToMs = NEVER;
+  w->downErrFromMs = w->downErrToMs = NEVER;
 }
 
 static bool within(uint32_t t, uint32_t from, uint32_t to) {
@@ -420,13 +448,17 @@ static uint16_t jitter(world_t* w, float mm) {
 static void worldPublish(world_t* w) {
   const uint32_t t = w->nowMs;
   if (t % 100 == 70 && !within(t, w->leftFrozenFromMs, NEVER)) {
-    const float range = (w->wallY - w->y) / cosf(w->yawDeg * DEG);    /* the beam is along body y */
+    float range = w->leftScale * (w->wallY - w->y) / cosf(w->yawDeg * DEG);    /* the beam is along body y */
+    if (within(t, w->leftErrFromMs, w->leftErrToMs)) {
+      range += w->leftErrM;
+    }
     w->leftMm = within(t, w->leftLostFromMs, w->leftLostToMs) ? 32766 : jitter(w, range * 1000.0f);
     w->upMm = jitter(w, 2400.0f - w->z * 1000.0f);
     w->leftTick = t;
   }
   if (t % 25 == 10) {
-    w->downMm = within(t, w->downLostFromMs, NEVER) ? 8190 : jitter(w, w->z * 1000.0f + GROUND_RANGE_MM);
+    const float err = within(t, w->downErrFromMs, w->downErrToMs) ? w->downErrM * 1000.0f : 0.0f;
+    w->downMm = within(t, w->downLostFromMs, NEVER) ? 8190 : jitter(w, w->z * 1000.0f + GROUND_RANGE_MM + err);
     w->downTick = t;
   }
 }
@@ -512,6 +544,8 @@ typedef struct {
   bool landed;                  /* the flight ended with "motors off" */
   float landStartS;             /* when the landing started */
   float wallAtLandStart;
+  ahoverHalCmd_t cmdAtLandStart; /* the command sent on that step (held: all zero) */
+  float wallGovAtLandStart;     /* the wall governor's command on that step */
 } flown_t;
 
 typedef void (*hook_t)(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t);
@@ -560,7 +594,7 @@ static void fly(world_t* w, ahoverHalFlight_t* f, const ahoverInspParams_t* u, f
       ahoverRecord_t rec;
       ahoverHalRecordSnapshot(&rec, &s, AHOVER_STATE_FLIGHT, (uint8_t)f->reason);
       rec.timeMs = w->nowMs;
-      ahoverHalRecordCore(&rec, &f->drone, f->stepMode, &f->in, &f->cmd,
+      ahoverHalRecordCore(&rec, &f->drone, &f->contracts, f->stepMode, &f->in, &f->cmd,
                           ahoverHalFlags(&f->drone, f->cmd.motorsOff, f->landRequested && !f->coreLanded, false), false);
       ahoverRingPush(recorder, &rec);
     }
@@ -569,6 +603,8 @@ static void fly(world_t* w, ahoverHalFlight_t* f, const ahoverInspParams_t* u, f
     if (landing && r->landStartS < 0.0f) {
       r->landStartS = t;
       r->wallAtLandStart = w->wallY - w->y;
+      r->cmdAtLandStart = f->cmd;
+      r->wallGovAtLandStart = f->drone.wall_gov.cmd;
     }
     if (f->drone.mode != INSP_MODE_TAKEOFF) {
       if (w->wallY - w->y < r->minWall) { r->minWall = w->wallY - w->y; }
@@ -590,8 +626,9 @@ static void fly(world_t* w, ahoverHalFlight_t* f, const ahoverInspParams_t* u, f
   r->endX = w->x;
 }
 
+/* Everything latched: the core's monitors and the platform's contracts. */
 static uint8_t allMonitorBits(const ahoverHalFlight_t* f) {
-  return (uint8_t)(ahoverHalMonitorBits(&f->drone.mon_wall) | ahoverHalMonitorBits(&f->drone.mon_floor));
+  return (uint8_t)(ahoverHalChannelBits(f, AHOVER_CH_WALL) | ahoverHalChannelBits(f, AHOVER_CH_FLOOR));
 }
 
 /* ---- nominal flights ----------------------------------------------------- */
@@ -629,7 +666,7 @@ static void testFlightHold(void) {
   /* Nothing broken, nothing inconclusive; the end was not reached. */
   CHECK_EQ(allMonitorBits(&f), 0);
   CHECK_EQ(f.drone.mon_wall.inconclusive_steps + f.drone.mon_floor.inconclusive_steps, 0);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_INCOMPLETE);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_INCOMPLETE);
 }
 
 static void testFlightCruise(void) {
@@ -655,7 +692,7 @@ static void testFlightCruise(void) {
   CHECK(r.minWall > 0.45f && r.minFloor > 0.45f);
   CHECK(r.endZ < 0.05f);
   CHECK_EQ(allMonitorBits(&f), 0);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_PASS);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
 
   /* The simulation's own mission: 9 m at 0.5 m/s, unchanged parameters. */
   worldInit(&w, 1.00f);
@@ -667,7 +704,7 @@ static void testFlightCruise(void) {
   CHECK(r.landed);
   CHECK_EQ(f.reason, AHOVER_REASON_MISSION_COMPLETE);
   CHECK(r.endX > 9.0f && r.endX < 9.3f);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_PASS);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
 }
 
 /* The parameter sets the README's staged test procedure asks for. */
@@ -713,16 +750,16 @@ static void testFlightStageParams(void) {
     CHECK(r.landed);
     CHECK_EQ(f.reason, AHOVER_REASON_MISSION_COMPLETE);
     CHECK(r.endX > endX[i] && r.endX < endX[i] + 0.2f);
-    CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_PASS);
+    CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
   }
 }
 
 /* ---- assumptions --------------------------------------------------------- */
 
 static void testFlightA9Refused(void) {
-  printf("flight: A9 refuses a start too close to the wall\n");
+  printf("flight: A9 refuses a start closer than 0.5 m to the wall\n");
   world_t w;
-  worldInit(&w, 0.70f);                  /* D_FREE is 0.85 m */
+  worldInit(&w, 0.40f);                  /* A9 needs 0.5 m on the wall */
   ahoverInspParams_t u;
   ahoverHalParamsDefault(&u);
   ahoverHalFlight_t f;
@@ -736,9 +773,24 @@ static void testFlightA9Refused(void) {
   CHECK_EQ(f.drone.mode, INSP_MODE_REFUSED);
   CHECK_EQ(r.modeCycles[INSP_MODE_GOVERNED], 0);       /* governed flight never began */
   CHECK(r.maxAbsVy == 0.0f);                           /* and it never moved toward the wall */
-  CHECK(NEAR(r.minWall, 0.70f, 0.01f));
+  CHECK(NEAR(r.minWall, 0.40f, 0.01f));
   CHECK(r.endZ < 0.05f);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_ASSUMPTION);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
+
+  /* 0.6 m: refused while A9 needed D_FREE (0.85 m); enough now. Governed
+   * flight starts inside D_FREE, closes on the standoff at less than full
+   * rate (the cap) and holds it; nothing is broken. */
+  worldInit(&w, 0.60f);
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK(r.landed);
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK(f.drone.a9_checked && f.drone.a9_ok);
+  CHECK(r.modeCycles[INSP_MODE_GOVERNED] > 90);
+  CHECK(r.maxAbsVy < 0.15f);                           /* cap: alpha x (0.6 - 0.5) */
+  CHECK(r.minWall > 0.45f && NEAR(r.wallAtLandStart, 0.50f, 0.04f));
+  CHECK_EQ(f.drone.retreat_count, 0);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_INCOMPLETE);
 }
 
 static void testFlightWallLost(void) {
@@ -764,7 +816,7 @@ static void testFlightWallLost(void) {
   /* It was closing at 0.3 m/s; blind, it must stop, not coast into the wall. */
   CHECK(r.minWall > 0.9f);
   CHECK(r.endZ < 0.05f);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_ASSUMPTION);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
 }
 
 static void testFlightDriverFrozen(void) {
@@ -841,7 +893,7 @@ static void testFlightDropout(void) {
   CHECK_EQ(f.drone.hover_count, 0);
   CHECK(f.drone.mon_wall.inconclusive_steps >= 2 && f.drone.mon_wall.inconclusive_steps <= 3);
   CHECK_EQ(allMonitorBits(&f), 0);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_ASSUMPTION);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
 }
 
 static void testFlightA6(void) {
@@ -860,7 +912,7 @@ static void testFlightA6(void) {
   CHECK(f.coreLanded && f.drone.a6_violated);
   CHECK(NEAR(r.landStartS, 7.0f, 0.15f));              /* at once: A6 has no persistence */
   CHECK(r.endZ < 0.05f);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_ASSUMPTION);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
 
   /* Flow quality is the other half of A6. */
   worldInit(&w, 1.20f);
@@ -894,7 +946,7 @@ static void testFlightRetreat(void) {
   CHECK_EQ(allMonitorBits(&f), 0);                     /* so no guarantee broke */
   CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);      /* and the mission went on */
   CHECK(NEAR(r.wallAtLandStart, 0.50f, 0.05f));        /* back on the standoff */
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_INCOMPLETE);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_INCOMPLETE);
 }
 
 static void testFlightClearance(void) {
@@ -922,7 +974,7 @@ static void testFlightClearance(void) {
   CHECK(r.wallAtLandStart >= 0.40f);
   CHECK(r.landStartS > 9.7f + 0.5f && r.landStartS < 9.7f + (float)AHOVER_CLEARANCE_RETREAT_MAX_MS * 0.001f);
   CHECK(r.endZ < 0.05f);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_FAIL);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
 }
 
 static void hookBreakGovernor(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
@@ -952,7 +1004,7 @@ static void testFlightGovernorFault(void) {
   CHECK(NEAR(r.landStartS, 7.0f, 0.25f));
   CHECK(r.maxAbsVy <= 0.3f + 1e-4f);                   /* the corrupt value never became a setpoint */
   CHECK(r.endZ < 0.05f);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_FAIL);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
 }
 
 static void hookNanOutput(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
@@ -978,6 +1030,164 @@ static void testFlightNanOutput(void) {
   CHECK_EQ(f.reason, AHOVER_REASON_CONTROL_OUTPUT_INVALID);
   CHECK(isfinite(w.x) && isfinite(w.y) && isfinite(w.z));   /* nothing non-finite reached the "motors" */
   CHECK(r.endZ < 0.05f);
+}
+
+/* ---- platform contracts: sensor accuracy (G1c/G2c), latency (GL) --------- */
+
+static bool cmdIsHold(const ahoverHalCmd_t* c) {
+  return c->vx == 0.0f && c->vy == 0.0f && c->vz == 0.0f && c->yawRateDps == 0.0f && !c->motorsOff;
+}
+
+static void testFlightAccuracy(void) {
+  printf("flight: sensor accuracy: one outlier is counted; a lasting one -> hold, land; FAIL\n");
+  world_t w;
+  ahoverInspParams_t u;
+  ahoverHalFlight_t f;
+  flown_t r;
+
+  /* Nominal: perfect readings with 1-2 mm of noise agree with each other. */
+  worldInit(&w, 1.20f);
+  ahoverHalParamsDefault(&u);
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK_EQ(ahoverContractsOutliers(&f.contracts), 0);
+  CHECK(!ahoverContractsViolated(&f.contracts));
+
+  /* One wall reading 0.6 m long (a reflection): the median rejects it and the
+   * flight goes on, but the 5 % assumption failed once, so the run is excluded. */
+  worldInit(&w, 1.20f);
+  w.leftErrM = 0.60f;
+  w.leftErrFromMs = w.nowMs + 8000;      /* one Multi-ranger sample: published at +8070 */
+  w.leftErrToMs = w.nowMs + 8100;
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK(r.landed);
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(f.contracts.acc[AHOVER_CH_WALL].outliers, 1);
+  CHECK_EQ(f.contracts.acc[AHOVER_CH_FLOOR].outliers, 0);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  CHECK(r.minWall > 0.45f);
+  CHECK_EQ(f.drone.retreat_count, 0);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
+
+  /* The same error, lasting. The first wrong reading is rejected by the
+   * median; with the second the median is wrong too (1.1 m at the 0.5 m
+   * standoff: "far, close in at full rate"). That step is held, then LAND. */
+  worldInit(&w, 1.20f);
+  w.leftErrM = 0.60f;
+  w.leftErrFromMs = w.nowMs + 8000;
+  u.missionS = 30.0f;
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK(r.landed);
+  CHECK_EQ(f.reason, AHOVER_REASON_CONTRACT_ACCURACY);
+  CHECK(f.landingSafety && !f.coreLanded);
+  CHECK(ahoverHalChannelBits(&f, AHOVER_CH_WALL) & AHOVER_MONBIT_ACCURACY);
+  CHECK_EQ(allMonitorBits(&f), AHOVER_MONBIT_ACCURACY);                  /* nothing else broke */
+  CHECK_EQ(f.contracts.acc[AHOVER_CH_WALL].outliers, 2);
+  CHECK(NEAR(r.landStartS, 8.2f, 0.06f));
+  CHECK(r.wallGovAtLandStart > 0.25f && cmdIsHold(&r.cmdAtLandStart));   /* the full-rate command never left */
+  CHECK(r.minWall > 0.45f);
+  CHECK(r.endZ < 0.05f);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
+
+  /* The floor channel: the ToF reads 0.4 m long from 8 s on. Touchdown is
+   * then found without the ranger (still after land_max_time). */
+  worldInit(&w, 1.20f);
+  w.downErrM = 0.40f;
+  w.downErrFromMs = w.nowMs + 8000;
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK(r.landed);
+  CHECK_EQ(f.reason, AHOVER_REASON_CONTRACT_ACCURACY);
+  CHECK(ahoverHalChannelBits(&f, AHOVER_CH_FLOOR) & AHOVER_MONBIT_ACCURACY);
+  CHECK_EQ(ahoverHalChannelBits(&f, AHOVER_CH_WALL), 0);
+  CHECK(NEAR(r.landStartS, 8.2f, 0.06f));
+  CHECK(cmdIsHold(&r.cmdAtLandStart));
+  CHECK(r.endZ < 0.05f);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
+
+  /* What no runtime check can see: a sensor that is consistently wrong.
+   * Reading 15 % long, every reading agrees with its neighbours, nothing is
+   * flagged, and the drone holds 0.43 m from the wall instead of 0.5 m. This
+   * is why the 5 % requirement is validated against a tape measure (EA1). */
+  worldInit(&w, 1.20f);
+  w.leftScale = 1.15f;
+  ahoverHalParamsDefault(&u);
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  CHECK_EQ(ahoverContractsOutliers(&f.contracts), 0);
+  CHECK(NEAR(r.wallAtLandStart, 0.50f / 1.15f, 0.03f));
+}
+
+/* The flight task is held up between taking the snapshot and the core's
+ * decision, once, at lateAtS. */
+static float lateAtS;
+static uint32_t lateByMs;
+static uint32_t lateClockMs;
+static uint32_t lateClock(void) { return lateClockMs; }
+
+static void hookLateDecision(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
+  (void)f;
+  if (t > lateAtS - 0.05f && t < lateAtS + 0.05f) {
+    lateClockMs = w->nowMs + lateByMs;
+    ext->clockMs = lateClock;
+  }
+}
+
+static void testFlightLatency(void) {
+  printf("flight: latency: decision 80 ms after acquisition -> hold, land; FAIL. 40 ms: within\n");
+  world_t w;
+  ahoverInspParams_t u;
+  ahoverHalFlight_t f;
+  flown_t r;
+
+  /* Nominal: the model publishes the wall 30 ms and the floor 15 ms before
+   * each sample, and the decision takes no time. */
+  worldInit(&w, 1.60f);
+  ahoverHalParamsDefault(&u);
+  u.missionS = 30.0f;
+  fly(&w, &f, &u, &r, 60.0f, NULL);
+  CHECK_EQ(f.contracts.lat.pipeMaxMs, 0);
+  CHECK_EQ(f.contracts.lat.e2eMaxMs[AHOVER_CH_WALL], 30);
+  CHECK_EQ(f.contracts.lat.e2eMaxMs[AHOVER_CH_FLOOR], 15);
+  CHECK(!ahoverContractsViolated(&f.contracts));
+
+  /* At 4.2 s, still closing on the wall at the cap. */
+  lateAtS = 4.2f;
+  lateByMs = 80;
+  worldInit(&w, 1.60f);
+  fly(&w, &f, &u, &r, 60.0f, hookLateDecision);
+  CHECK(r.landed);
+  CHECK_EQ(f.reason, AHOVER_REASON_CONTRACT_LATENCY);
+  CHECK(f.landingSafety && !f.coreLanded);
+  /* One snapshot feeds both channels: both latch (GL1). */
+  CHECK_EQ(ahoverHalChannelBits(&f, AHOVER_CH_WALL), AHOVER_MONBIT_LATENCY);
+  CHECK_EQ(ahoverHalChannelBits(&f, AHOVER_CH_FLOOR), AHOVER_MONBIT_LATENCY);
+  CHECK_EQ(f.contracts.lat.pipeMaxMs, 80);
+  CHECK_EQ(f.contracts.lat.e2eMaxMs[AHOVER_CH_WALL], 30 + 80);   /* within GL2's 150 ms: GL1 caught it */
+  CHECK(NEAR(r.landStartS, 4.2f, 0.06f));
+  CHECK(r.wallGovAtLandStart > 0.25f && cmdIsHold(&r.cmdAtLandStart));   /* the late closing command was not sent */
+  CHECK(r.endZ < 0.05f);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
+
+  /* 40 ms late is inside the 50 ms bound: recorded, nothing else. */
+  lateByMs = 40;
+  worldInit(&w, 1.60f);
+  fly(&w, &f, &u, &r, 60.0f, hookLateDecision);
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  CHECK_EQ(f.contracts.lat.pipeMaxMs, 40);
+  CHECK_EQ(f.contracts.lat.e2eMaxMs[AHOVER_CH_WALL], 30 + 40);
+  CHECK_EQ(f.contracts.lat.e2eMaxMs[AHOVER_CH_FLOOR], 15 + 40);
+
+  /* Not judged during TAKEOFF (outside the contract modes, as for the core's
+   * monitors; the envelope and the failsafe cover it): the same delay at
+   * 1.0 s changes nothing. */
+  lateAtS = 1.0f;
+  lateByMs = 80;
+  worldInit(&w, 1.60f);
+  fly(&w, &f, &u, &r, 60.0f, hookLateDecision);
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  CHECK_EQ(f.contracts.lat.pipeMaxMs, 0);                       /* the largest on a judged step */
 }
 
 /* ---- platform envelope and landing -------------------------------------- */
@@ -1160,7 +1370,7 @@ static void testRecordOfStep(void) {
   ahoverRecord_t r;
   ahoverHalRecordSnapshot(&r, &s, AHOVER_STATE_FLIGHT, AHOVER_REASON_NONE);
   const uint8_t flags = ahoverHalFlags(&f.drone, f.cmd.motorsOff, false, false);
-  ahoverHalRecordCore(&r, &f.drone, f.stepMode, &f.in, &f.cmd, flags, false);
+  ahoverHalRecordCore(&r, &f.drone, &f.contracts, f.stepMode, &f.in, &f.cmd, flags, false);
   CHECK_EQ(r.inspMode, INSP_MODE_GOVERNED);
   CHECK_EQ(r.inspFlags, AHOVER_INSP_WALL_VALID | AHOVER_INSP_FLOOR_VALID | AHOVER_INSP_A9_CHECKED | AHOVER_INSP_A9_OK);
   CHECK(abs(r.marginMm[0] - (int)(f.drone.wall.margin * 1000.0f)) <= 1);
@@ -1173,10 +1383,17 @@ static void testRecordOfStep(void) {
   /* The model publishes the wall 30 ms and the floor 15 ms before a sample. */
   CHECK(abs((int)r.ageMs[0] - 30) <= 1 && abs((int)r.ageMs[1] - 15) <= 1);
   CHECK_EQ(r.rangeMm[AHOVER_RANGE_LEFT], s.rangeMm[AHOVER_RANGE_LEFT]);
+  /* The platform's contracts share the monitor bytes (bits 6-7). */
+  f.contracts.acc[AHOVER_CH_WALL].violated = true;
+  f.contracts.lat.violated[AHOVER_CH_FLOOR] = true;
+  ahoverHalRecordCore(&r, &f.drone, &f.contracts, f.stepMode, &f.in, &f.cmd, flags, false);
+  CHECK_EQ(r.monBits[0], AHOVER_MONBIT_ACCURACY);
+  CHECK_EQ(r.monBits[1], AHOVER_MONBIT_LATENCY);
+  CHECK_EQ(ahoverHalChannelBits(&f, AHOVER_CH_WALL), AHOVER_MONBIT_ACCURACY);
 
   /* A preview record says so and carries no setpoint. */
   ahoverHalRecordSnapshot(&r, &s, AHOVER_STATE_IDLE, AHOVER_REASON_NONE);
-  ahoverHalRecordCore(&r, &f.drone, f.stepMode, &f.in, NULL, ahoverHalFlags(&f.drone, false, false, true), true);
+  ahoverHalRecordCore(&r, &f.drone, NULL, f.stepMode, &f.in, NULL, ahoverHalFlags(&f.drone, false, false, true), true);
   CHECK_EQ(r.inspMode, AHOVER_INSP_MODE_NONE);
   CHECK(r.inspFlags & AHOVER_INSP_PREVIEW);
   CHECK_EQ(r.outMmps[0] | r.outMmps[1] | r.outMmps[2], 0);
@@ -1188,7 +1405,7 @@ static void testRecordOfStep(void) {
  * afterwards. tools/insp_check_flight.py --selftest decodes these and must
  * reach the same conclusions as the checks here. */
 static void writeFlightLog(const char* path, world_t* w, const ahoverInspParams_t* u, ahoverHalFlight_t* f,
-                           flown_t* r) {
+                           flown_t* r, hook_t hook) {
   enum { N0 = 150, N1 = 200 };           /* the firmware's two segments */
   static ahoverRecord_t seg0[N0];
   static ahoverRecord_t seg1[N1];
@@ -1196,7 +1413,7 @@ static void writeFlightLog(const char* path, world_t* w, const ahoverInspParams_
   ahoverRingInit(&ring, seg0, N0, seg1, N1);
 
   recorder = &ring;
-  fly(w, f, u, r, 60.0f, NULL);
+  fly(w, f, u, r, 60.0f, hook);
   recorder = NULL;
 
   ahoverLogMeta_t meta;
@@ -1207,7 +1424,7 @@ static void writeFlightLog(const char* path, world_t* w, const ahoverInspParams_
   meta.sampleHz = AHOVER_SAMPLE_HZ;
   ahoverHalLogParams(&f->params, &f->plan, &meta.params);
 
-  static uint8_t image[32 + 112 + (N0 + N1) * 60];
+  static uint8_t image[32 + sizeof(ahoverLogParams_t) + (N0 + N1) * 60];
   const uint32_t size = ahoverRingImageSize(&ring);
   CHECK_EQ(size, sizeof(image));
   CHECK(ahoverRingReadImage(&ring, &meta, 0, size, image));
@@ -1233,8 +1450,8 @@ static void testFlightLogs(void) {
   u.cruise = 0.3f;
   u.endX = 2.0f;
   u.missionS = 30.0f;
-  writeFlightLog("build/sample_flight_pass.raw", &w, &u, &f, &r);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_PASS);
+  writeFlightLog("build/sample_flight_pass.raw", &w, &u, &f, &r, NULL);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
 
   /* Pushed into the wall: clearance latched, FAIL. */
   worldInit(&w, 1.20f);
@@ -1243,16 +1460,34 @@ static void testFlightLogs(void) {
   w.gustVy = 0.60f;
   ahoverHalParamsDefault(&u);
   u.missionS = 30.0f;
-  writeFlightLog("build/sample_flight_clearance.raw", &w, &u, &f, &r);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_FAIL);
+  writeFlightLog("build/sample_flight_clearance.raw", &w, &u, &f, &r, NULL);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
 
   /* Wall reading lost: HOVER, LAND; run excluded. */
   worldInit(&w, 1.60f);
   w.leftLostFromMs = w.nowMs + 4200;
   ahoverHalParamsDefault(&u);
   u.missionS = 30.0f;
-  writeFlightLog("build/sample_flight_lost.raw", &w, &u, &f, &r);
-  CHECK_EQ(ahoverHalVerdict(&f.drone, &f.watch), AHOVER_VERDICT_ASSUMPTION);
+  writeFlightLog("build/sample_flight_lost.raw", &w, &u, &f, &r, NULL);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
+
+  /* Wall sensor wrong from 8 s on: accuracy latched, hold, land; FAIL. */
+  worldInit(&w, 1.20f);
+  w.leftErrM = 0.60f;
+  w.leftErrFromMs = w.nowMs + 8000;
+  ahoverHalParamsDefault(&u);
+  u.missionS = 30.0f;
+  writeFlightLog("build/sample_flight_accuracy.raw", &w, &u, &f, &r, NULL);
+  CHECK_EQ(f.reason, AHOVER_REASON_CONTRACT_ACCURACY);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
+
+  /* One decision 80 ms after its snapshot, at 4.2 s: latency latched; FAIL. */
+  worldInit(&w, 1.60f);
+  lateAtS = 4.2f;
+  lateByMs = 80;
+  writeFlightLog("build/sample_flight_latency.raw", &w, &u, &f, &r, hookLateDecision);
+  CHECK_EQ(f.reason, AHOVER_REASON_CONTRACT_LATENCY);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
 }
 
 int main(void) {
@@ -1272,6 +1507,8 @@ int main(void) {
   testFlightClearance();
   testFlightGovernorFault();
   testFlightNanOutput();
+  testFlightAccuracy();
+  testFlightLatency();
   testFlightOperatorLand();
   testFlightEnvelope();
   testFlightTakeoffTimeout();

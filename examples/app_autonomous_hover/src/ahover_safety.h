@@ -158,8 +158,9 @@ uint8_t ahoverClearanceUpdate(ahoverClearance_t* c, const ahoverSnapshot_t* s, c
 #define AHOVER_PF_ESTIMATOR_VAR     (1u << 16)
 #define AHOVER_PF_CONFIG            (1u << 17)
 
-/* Checks that must pass before the start gesture is accepted. The up sensor is
- * excluded (the operator's hand covers it) and the estimate is not yet reset. */
+/* Checks that must pass before a START is accepted (ahover_start.h). The up
+ * sensor is left to the countdown, where a hand over the drone cancels the
+ * start, and to the final checks before arming; the estimate is not yet reset. */
 #define AHOVER_PF_GATE_MASK  (AHOVER_PF_CALIBRATED | AHOVER_PF_DECK_FLOW | AHOVER_PF_DECK_MULTIRANGER | \
                               AHOVER_PF_ESTIMATOR | AHOVER_PF_CONTROLLER | AHOVER_PF_SENSOR_FRESH |       \
                               AHOVER_PF_ESTIMATE_FINITE | AHOVER_PF_USB | AHOVER_PF_BATTERY |             \

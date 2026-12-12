@@ -5,7 +5,8 @@
  * firmware's param/log system, so they can be inspected and changed in
  * cfclient (Parameters / Log configuration tabs) while USB is connected:
  *
- *   group "ahover"  platform: start permission, envelope limits, app status
+ *   group "ahover"  platform: operator land, envelope limits, app status
+ *                   (a mission is started over Bluetooth: ahover_start.h)
  *   group "insp"    InspectionDrone core: contract and mission parameters,
  *                   and the core's view of every step (mode, margins,
  *                   commands, monitor verdicts)
@@ -17,8 +18,7 @@
 #include "ahover_hal.h"
 
 typedef struct {
-  /* Start control */
-  uint8_t enable;        /* 1 = accept the start gesture. Cleared at takeoff. */
+  /* Operator */
   uint8_t land;          /* 1 = land now / cancel preflight. Self-clearing.   */
 
   /* Selected platform limits */
@@ -40,7 +40,8 @@ typedef struct {
   uint8_t  state;        /* ahoverState_t                       */
   uint8_t  reason;       /* last abort / landing / fault reason */
   uint8_t  pfPhase;      /* preflight sub-phase                 */
-  uint8_t  trigger;      /* ahoverTrigPhase_t                   */
+  uint8_t  startToken;   /* current start token (ahover_start.h) */
+  uint8_t  startReady;   /* 1 = IDLE and every start check passes */
   uint32_t pfFailed;     /* AHOVER_PF_* bits failing right now  */
   uint8_t  rangeValid;   /* snapshot range validity bits        */
   uint32_t samples;      /* sensor samples taken                */
@@ -67,7 +68,8 @@ typedef struct {
   float    floorCmd;
   float    vx, vy, vz;   /* body velocity setpoint sent, m/s    */
   float    x;            /* distance flown along the wall, m    */
-  uint8_t  monW;         /* AHOVER_MONBIT_*, wall (1 = violated) */
+  uint8_t  monW;         /* AHOVER_MONBIT_*, wall (1 = violated): the core's
+                            monitors and the platform's contracts */
   uint8_t  monF;         /* ... floor                           */
   uint8_t  verdict;      /* ahoverVerdict_t of the last finished flight */
   uint8_t  cfgBits;      /* AHOVER_CFG_*: parameter problems    */
@@ -83,6 +85,13 @@ typedef struct {
   uint8_t  floorAgeMs;
   float    minWallM;     /* smallest sensed margin under contract this flight */
   float    minFloorM;
+  /* Platform contracts (ahover_contracts.h) */
+  uint16_t accW;         /* G1c: wall readings inconsistent with 5 % accuracy (outliers), judged steps */
+  uint16_t accF;         /* G2c: same, floor                    */
+  uint16_t latMs;        /* acquisition -> decision of the latest step, ms (GL1) */
+  uint16_t latMaxMs;     /* largest on a judged step this flight */
+  uint16_t e2eMaxW;      /* publication -> decision of new wall readings, largest this flight, ms (GL2) */
+  uint16_t e2eMaxF;      /* same, floor                         */
 } ahoverInspTlm_t;
 
 extern ahoverParams_t ahoverParams;

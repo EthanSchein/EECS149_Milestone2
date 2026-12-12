@@ -1,5 +1,6 @@
-# InspectionDrone core: copied unchanged from the simulation repository
-# (crazyflie-inspection-sim, controllers_shared/c_based/inspection_reallife).
+# InspectionDrone core, from the simulation repository
+# (crazyflie-inspection-sim, controllers_shared/c_based/inspection_reallife),
+# with the one change listed in ../../README.md section 2 (A9 wall threshold).
 # Do not edit these files here: change them in the simulation, re-run its
 # tests and runs, then copy them again (see ../../README.md, "The core").
 # `make -C test core-check` verifies the copies against CORE.sha256.

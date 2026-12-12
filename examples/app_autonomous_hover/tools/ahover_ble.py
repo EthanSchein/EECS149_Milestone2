@@ -13,13 +13,18 @@ Talks to the Crazyflie's nRF51 over Bluetooth LE from a Mac, with Bleak:
     python3 ahover_ble.py diag [--seconds 20]        # which sensor fails the clearance, and why
     python3 ahover_ble.py land                       # make the core land / cancel start
     python3 ahover_ble.py estop                      # EMERGENCY STOP (motors off, latched)
-    python3 ahover_ble.py monitor [--deadman]        # live status + contracts + ranges; L = land, SPACE = estop
+    python3 ahover_ble.py monitor [--deadman]        # live status + contracts + ranges; the flight console:
+                                                     #   s = start a mission, l = land, SPACE = estop, d = log
     python3 ahover_ble.py packets                    # byte values for a phone BLE app
     python3 ahover_ble.py selftest --sample-dir ../test/build
 
-This tool only watches. All control and all contract evaluation run on the
-drone and do not depend on this link in any way: nothing here is needed for a
-flight, and losing the connection changes nothing onboard.
+Missions are started from `monitor` with the s key (START, ahover_start.h).
+Everything else here only watches or stops. All control, all contract
+evaluation and the decision whether a start is allowed run on the drone: once
+a mission has started, losing the connection changes nothing onboard. After a
+mission the drone returns to IDLE by itself and the next s starts the next
+mission, in the same connection (press d first to keep the finished one's log:
+the next mission overwrites it).
 
 How the link works (nRF51 firmware 2022.03, src/ble/ble_crazyflies.c):
 
@@ -45,10 +50,18 @@ How the link works (nRF51 firmware 2022.03, src/ble/ble_crazyflies.c):
 Safety properties of this tool:
   * It never sends setpoints, arming, high-level commands or parameter writes.
     Only: requests to the app on the CRTP app channel (header 0xD2: STATUS,
-    LAND, RANGES, STATS, STATS_RESET, INSP, LIVE), reads of the app's log
+    LAND, RANGES, STATS, STATS_RESET, INSP, LIVE, START), reads of the app's log
     memory (port 4), the firmware supervisor's emergency stop (0x91 0x03), the
     optional emergency-stop watchdog (0x91 0x04, --deadman only) and the null
     packet.
+  * START (monitor, key s) only asks. The drone accepts it only in IDLE, with
+    every preflight gate check passing, and only with the start token of the
+    status this tool last showed (so never from before the last mission ended
+    or a reboot); then the unchanged preflight sequence runs: 5 s countdown
+    (l cancels), Kalman reset, convergence, final checks, arming. The request
+    is repeated until answered; a repeat of the same key press never starts a
+    second mission. There is no `start` command outside `monitor`: a mission
+    can only be started with the emergency stop under the operator's finger.
   * The emergency stop is handled by the firmware supervisor, not by the app,
     so it works even if the app has stopped running. It is latching: the drone
     must be power-cycled afterwards. In `monitor` the SPACE key is acted on at
@@ -90,7 +103,7 @@ PKT_ESTOP = bytes([0x91, 0x03])             # supervisor (port 9) command ch 1: 
 PKT_ESTOP_WATCHDOG = bytes([0x91, 0x04])    # supervisor: emergency-stop watchdog keepalive
 APP_HEADER = 0xD2                           # platform (port 13) ch 2: app channel
 MAGIC = 0x41
-CMD_STATUS, CMD_LAND, CMD_RANGES, CMD_STATS, CMD_STATS_RESET, CMD_INSP, CMD_LIVE = range(1, 8)
+CMD_STATUS, CMD_LAND, CMD_RANGES, CMD_STATS, CMD_STATS_RESET, CMD_INSP, CMD_LIVE, CMD_START = range(1, 9)
 PKT_STATUS = bytes([APP_HEADER, MAGIC, CMD_STATUS])
 PKT_LAND = bytes([APP_HEADER, MAGIC, CMD_LAND])
 PKT_RANGES = bytes([APP_HEADER, MAGIC, CMD_RANGES])
@@ -110,19 +123,20 @@ MEM_CHUNK = {MODE_FULL: 24, MODE_LEGACY: 13}       # reply = header + 6 + data: 
 LIVE_CHUNK = {MODE_FULL: 26, MODE_LEGACY: 15}      # reply = header + 4 + data: 31 / 20 bytes
 
 STATUS_FMT = '<BBBBBBBhHIHH'                # ahoverStatus_t encoding, 19 bytes
+START_FMT = '<BBBBBBI'                      # ahoverStartReply_t encoding, 10 bytes
 RANGES_FMT = '<BBBBBBB6H'                   # ahoverRanges_t encoding, 19 bytes
 STATS_FMT = '<BBB8H'                        # ahoverRangeStatMsg_t encoding, 19 bytes
 INSP_FMT = '<BBBBhhbbBBBBBBBh'              # ahoverInspMsg_t encoding, 19 bytes
 for _fmt in (STATUS_FMT, RANGES_FMT, STATS_FMT, INSP_FMT):
     assert struct.calcsize(_fmt) == 19
+assert struct.calcsize(START_FMT) == 10
 
 NO_TARGET_MM = 32767
 STAT_NONE = 0xFFFF
 DIRS = ['front', 'back', 'left', 'right', 'up', 'down']
 DIR_LETTERS = 'FBLRUD'
-FLAG_NAMES = ['flightImage', 'enabled', 'recording', 'usbPower', 'externalSetpoint', 'watchdog', 'armed',
+FLAG_NAMES = ['flightImage', 'ready', 'recording', 'usbPower', 'externalSetpoint', 'watchdog', 'armed',
               'horizDiag']
-TRIGGER_NAMES = ['idle', 'covering', 'held', 'releasing', 'lockout', 'fired']
 PF_PHASES = ['countdown', 'estimatorReset', 'converge', 'arm']
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -147,6 +161,21 @@ def load_check_names():
 
 
 CHECK_NAMES = load_check_names()
+CHECK_BITS = {n: 1 << i for i, n in CHECK_NAMES.items()}
+
+
+def load_start_results():
+    """[(NAME, text)] of the START results, from AHOVER_START_RESULT_LIST in
+    src/ahover_start.h (single source of truth; the code is the index)."""
+    try:
+        with open(os.path.join(HERE, '..', 'src', 'ahover_start.h'), encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        return []
+    return re.findall(r'X\((\w+),\s*"([^"]*)"\)', text)
+
+
+START_RESULTS = load_start_results()
 
 
 def name(table, i):
@@ -178,10 +207,32 @@ def decode_status(packet):
     f = _payload(packet, CMD_STATUS, STATUS_FMT)
     if f is None:
         return None
-    st = dict(zip(['magic', 'cmd', 'state', 'reason', 'pf_phase', 'trigger', 'flags', 'z_cm', 'vbat_mv',
+    st = dict(zip(['magic', 'cmd', 'state', 'reason', 'pf_phase', 'token', 'flags', 'z_cm', 'vbat_mv',
                    'pf_failed', 'rec_count', 'air_ds'], f))
     st['flag_list'] = [n for i, n in enumerate(FLAG_NAMES) if st['flags'] & (1 << i)]
     return st
+
+
+def decode_start(packet):
+    f = _payload(packet, CMD_START, START_FMT)
+    if f is None:
+        return None
+    rep = dict(zip(['magic', 'cmd', 'nonce', 'result', 'state', 'token', 'failed'], f))
+    rep['result_name'] = START_RESULTS[rep['result']][0] if rep['result'] < len(START_RESULTS) else str(rep['result'])
+    return rep
+
+
+def format_start(rep):
+    """One line for a START reply."""
+    i = rep['result']
+    line = 'START %s' % (START_RESULTS[i][1] if i < len(START_RESULTS) else 'result %d' % i)
+    if rep['result_name'] == 'CHECKS':
+        line += ': %s' % ','.join(check_list(rep['failed']))
+    elif rep['result_name'] == 'STATE':
+        line += ' (it is in %s)' % name(STATE_NAMES, rep['state'])
+    elif rep['result_name'] == 'TOKEN':
+        line += '; press s again'
+    return line
 
 
 def decode_ranges(packet):
@@ -301,7 +352,7 @@ def format_status(st):
     if st['state'] == 2:  # PREFLIGHT
         line += '  phase=%s' % name(PF_PHASES, st['pf_phase'])
     if st['state'] == 1:  # IDLE
-        line += '  gesture=%s' % name(TRIGGER_NAMES, st['trigger'])
+        line += '  READY: press s' if st['flags'] & 0x02 else '  not ready'
     if st['pf_failed']:
         line += '  failing=%s' % ','.join(check_list(st['pf_failed']))
     if st['reason']:
@@ -695,6 +746,29 @@ class CrazyflieLink:
                 return state
         return None
 
+    async def request_start(self, token, nonce, timeout=2.5):
+        """Ask the drone to start a mission (ahover_start.h). @p token is the
+        start token of the latest status, @p nonce is new for each key press.
+        Returns the drone's decision (decode_start), a PENDING reply if no
+        decision came back, or None if nothing came back.
+
+        The request is repeated until an answer arrives, like every request of
+        this tool: the drone answers a repeat (same token and nonce) with its
+        first answer and does nothing else, so one call starts at most one
+        mission. The drone decides alone, with its own preflight checks."""
+        seen = {}
+
+        def match(data):
+            rep = decode_start(data)
+            if rep is None or rep['nonce'] != nonce:
+                return None
+            if rep['result_name'] == 'PENDING':     # not decided in time: ask again (a repeat is harmless)
+                seen['pending'] = rep
+                return None
+            return rep
+        rep = await self.request(bytes([APP_HEADER, MAGIC, CMD_START, token & 0xFF, nonce & 0xFF]), match, timeout)
+        return rep if rep is not None else seen.get('pending')
+
     async def land_now(self):
         """The land request without waiting for anything."""
         for _ in range(2):
@@ -827,11 +901,12 @@ async def download_log(link, progress=None, wait_recording_s=6.0):
             break
         await asyncio.sleep(0.5)
 
-    total = dl.PREFIX_SIZE + h['capacity'] * dl.RECORD_SIZE
+    prefix = prefix[:h['header_size']]                # an older (version 2) log has a shorter prefix
+    total = h['header_size'] + h['capacity'] * dl.RECORD_SIZE
     if size < total:
         raise RuntimeError('the app memory is %d bytes, its header describes %d' % (size, total))
     used = dl.used_record_bytes(h)
-    body = await link.mem_read(mem_id, dl.PREFIX_SIZE, used, progress) if used else b''
+    body = await link.mem_read(mem_id, h['header_size'], used, progress) if used else b''
 
     # Has it changed meanwhile?
     after = dl.parse_header(await link.mem_read(mem_id, 0, dl.HEADER_SIZE))
@@ -889,8 +964,16 @@ class SimDrone:
         self.live_latched = bytes(dl.RECORD_SIZE)
         self.live_next = lambda: bytes(dl.RECORD_SIZE)
         self.chatter = None                     # called on every packet up: firmware printing meanwhile
-        self.status_fields = dict(reason=1, pf_phase=3, trigger=0, flags=0x01, z_cm=1, vbat_mv=3900,
+        self.status_fields = dict(reason=1, pf_phase=3, flags=0x01, z_cm=1, vbat_mv=3900,
                                   pf_failed=0, rec_count=0, air_ds=0)
+        # START, as ahover_start.c decides it (the request's age is not modelled)
+        self.token = 0x15
+        self.start_failed = 0                   # AHOVER_PF_* bits failing
+        self.start_slow = 0                     # answer this many requests PENDING first: a busy flight task
+        self.start_drop = 0                     # drop this many START replies (app channel queue full)
+        self.start_history = collections.deque(maxlen=4)
+        self.starts = 0                         # missions begun
+        self.start_requests = 0
         self.insp_packet = None
         self.ranges_packet = None
 
@@ -989,6 +1072,31 @@ class SimDrone:
         elif header == APP_HEADER and len(p) >= 3 and p[1] == MAGIC:
             self._app(p)
 
+    def _start(self, token, nonce):
+        """(nonce, result, state, token, failed) for a START request."""
+        results = [n for n, _ in START_RESULTS]
+        if self.start_slow > 0:
+            self.start_slow -= 1
+            return nonce, results.index('PENDING'), self.state, self.token, 0
+        for t, n, reply in self.start_history:
+            if (t, n) == (token, nonce):
+                return reply                    # a repeat: the first answer, nothing else
+        failed = 0
+        if STATE_NAMES[self.state] != 'IDLE':
+            result = 'STATE'
+        elif token != self.token:
+            result = 'TOKEN'
+        elif self.start_failed:
+            result, failed = 'CHECKS', self.start_failed
+        else:
+            result = 'ACCEPTED'
+            self.token = self.token % 255 + 1
+            self.state = STATE_NAMES.index('PREFLIGHT')
+            self.starts += 1
+        reply = (nonce, results.index(result), self.state, self.token, failed)
+        self.start_history.append((token, nonce, reply))
+        return reply
+
     def _mem_read(self, mem_id, addr, length):
         reply = bytes([MEM_READ, mem_id]) + addr.to_bytes(4, 'little')
         assert mem_id < len(self.mems), 'memory read with an id the drone does not have'   # ASSERT, as above
@@ -1004,11 +1112,18 @@ class SimDrone:
         if cmd == CMD_STATUS:
             f = self.status_fields
             self._queue(bytes([APP_HEADER]) + struct.pack(
-                STATUS_FMT, MAGIC, 0x80 | CMD_STATUS, self.state, f['reason'], f['pf_phase'], f['trigger'],
+                STATUS_FMT, MAGIC, 0x80 | CMD_STATUS, self.state, f['reason'], f['pf_phase'], self.token,
                 f['flags'], f['z_cm'], f['vbat_mv'], f['pf_failed'], f['rec_count'], f['air_ds']))
         elif cmd == CMD_LAND:
             self.lands += 1
             self._queue(bytes([APP_HEADER, MAGIC, 0x80 | CMD_LAND, self.state]))
+        elif cmd == CMD_START and len(p) >= 5:
+            self.start_requests += 1
+            reply = self._start(p[3], p[4])
+            if self.start_drop > 0:
+                self.start_drop -= 1
+                return
+            self._queue(bytes([APP_HEADER]) + struct.pack(START_FMT, MAGIC, 0x80 | CMD_START, *reply))
         elif cmd == CMD_INSP and self.insp_packet:
             self._queue(self.insp_packet)
         elif cmd == CMD_RANGES and self.ranges_packet:
@@ -1249,12 +1364,18 @@ async def cmd_log(args):
             print('raw image saved to %s' % args.raw)
         h, rows = dl.decode_image(image)
         dl.print_summary(h, rows)
-        import datetime
-        out = args.csv or 'insp_log_%s.csv' % datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        dl.write_csv(out, rows)
-        dl.write_session_json(os.path.splitext(out)[0] + '.json', h)
+        out = save_log(h, rows, args.csv)
         print('next: python3 %s %s' % (os.path.join(os.path.relpath(HERE), 'insp_check_flight.py'), out))
     await with_link(args, body)
+
+
+def save_log(h, rows, out=None):
+    """Write a decoded log as CSV (+ parameters as JSON); returns the CSV name."""
+    import datetime
+    out = out or 'insp_log_%s.csv' % datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+    dl.write_csv(out, rows)
+    dl.write_session_json(os.path.splitext(out)[0] + '.json', h)
+    return out
 
 
 async def cmd_diag(args):
@@ -1311,7 +1432,10 @@ async def cmd_monitor(args):
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
     quit_event = asyncio.Event()
-    shared = {'link': None, 'early': [], 'notes': []}
+    shared = {'link': None, 'early': [], 'notes': [], 'status': None, 'busy': None,
+              # The drone remembers its last few answers by (token, nonce): a random start keeps a new run of
+              # this tool from getting the answer meant for a key press of an earlier run.
+              'nonce': random.randrange(255)}
 
     async def guarded(coro, what):
         try:
@@ -1332,6 +1456,48 @@ async def cmd_monitor(args):
         elif key in ('l', 'L'):
             asyncio.ensure_future(guarded(link.land_now(), 'land'))
             shared['notes'].append('land request sent')
+        elif key in ('s', 'S', 'd', 'D'):
+            if shared['busy']:
+                shared['notes'].append('%s ignored: still busy with %s' % (key, shared['busy']))
+            elif shared['status'] is None:
+                shared['notes'].append('%s ignored: no status from the drone yet' % key)
+            elif key in ('s', 'S'):
+                asyncio.ensure_future(busy('start', start_mission(link)))
+            else:
+                asyncio.ensure_future(busy('the log download', download(link)))
+
+    async def busy(what, coro):
+        shared['busy'] = what
+        try:
+            await guarded(coro, what)
+        finally:
+            shared['busy'] = None
+
+    async def start_mission(link):
+        # The token of the status on screen: a START is only valid while the drone
+        # is still in the IDLE period that status came from. The drone decides.
+        st = shared['status']
+        nonce = shared['nonce'] = shared['nonce'] % 255 + 1       # new for each key press, never 0
+        shared['notes'].append('start requested (drone in %s)' % name(STATE_NAMES, st['state']))
+        rep = await link.request_start(st['token'], nonce)
+        if rep is None:
+            shared['notes'].append('START: no answer from the drone. Watch the status line before pressing s '
+                                   'again')
+        else:
+            shared['notes'].append(format_start(rep))
+
+    async def download(link):
+        if name(STATE_NAMES, shared['status']['state']) not in ('IDLE', 'DONE', 'FAULT'):
+            shared['notes'].append('log: only on the ground, waiting for a start (IDLE), DONE or FAULT')
+            return
+        shared['notes'].append('downloading the log (the display slows down meanwhile)...')
+        image, h = await download_log(link)
+        h, rows = dl.decode_image(image)
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):     # (its messages would scribble over the display)
+            out = save_log(h, rows)
+        shared['notes'].append('log saved: %s (%d records); check it with insp_check_flight.py' % (out, len(rows)))
 
     async def deadman(link):
         # Its own schedule: the firmware stops the motors when this is 1 s late.
@@ -1347,7 +1513,8 @@ async def cmd_monitor(args):
         if args.deadman:
             print('DEADMAN ARMED: if this program stops or Bluetooth drops, the motors stop within 1 s '
                   '(latched until power-cycle).')
-        print('keys:  SPACE = EMERGENCY STOP   l = land   q = quit')
+        print('keys:  SPACE = EMERGENCY STOP   l = land / cancel start   s = start a mission   '
+              'd = download the log   q = quit')
         try:
             await link.settle(report=print)
             drawn = False
@@ -1359,6 +1526,8 @@ async def cmd_monitor(args):
                     shared['notes'].clear()
                     drawn = False
                 st = await link.status()
+                if st is not None:
+                    shared['status'] = st
                 m = await link.insp()
                 r = await link.ranges()
                 lines = [format_status(st) if st else 'no status reply',
@@ -1396,6 +1565,9 @@ def cmd_packets(_args):
     print('  STATUS request : %s   then write %s a few times and read the notification' % (hexs(PKT_STATUS), hexs(PKT_NULL)))
     print('  RANGES request : %s   (same polling)' % hexs(PKT_RANGES))
     print('  INSP request   : %s   (same polling)' % hexs(PKT_INSP))
+    print('  START request  : %s TT NN   TT = token (7th byte of the STATUS reply), NN = a new'
+          % hexs(bytes([APP_HEADER, MAGIC, CMD_START])))
+    print('                   byte per press; poll and read the answer (D24188 NN result ...), repeat if none')
     print('Replies longer than 20 bytes (the live record, console text, log data) arrive complete only on')
     print('characteristic %s, in two notifications.' % CRTPDOWN_UUID.upper())
 
@@ -1596,6 +1768,45 @@ async def selftest_link(sample_dir):
     await link.start()
     assert dl.decode_single_record(await link.live_record())['time_ms'] > 0
 
+    # ---- START: one key press starts at most one mission, whatever the link loses ----
+    idle = STATE_NAMES.index('IDLE')
+    for drop in (0, 3):
+        sim = SimDrone(image, seed=11)
+        sim.state, sim.loss = idle, (0.2 if drop else 0.0)
+        sim.start_drop = drop                                       # the answer to the press is lost 3 times
+        link = connect(sim)
+        await link.start()
+        st = await link.status()
+        assert st['token'] == 0x15
+        rep = await link.request_start(st['token'], 0x42)
+        assert rep['result_name'] == 'ACCEPTED' and rep['nonce'] == 0x42 and rep['token'] == 0x16, rep
+        assert sim.starts == 1 and name(STATE_NAMES, sim.state) == 'PREFLIGHT'
+        again = await link.request_start(st['token'], 0x42)          # the same press again: its first answer
+        assert again['result_name'] == 'ACCEPTED' and sim.starts == 1
+        late = await link.request_start(st['token'], 0x43)           # a new press with the old status
+        assert late['result_name'] == 'STATE' and 'PREFLIGHT' in format_start(late) and sim.starts == 1
+        assert sim.start_requests >= 3 + drop                       # (repeated until answered)
+
+    sim = SimDrone(image)
+    sim.state = idle
+    link = connect(sim)
+    await link.start()
+    sim.start_failed = CHECK_BITS['USB'] | CHECK_BITS['BATTERY']
+    rep = await link.request_start(sim.token, 1)
+    assert rep['result_name'] == 'CHECKS' and check_list(rep['failed']) == ['USB', 'BATTERY'] and sim.starts == 0
+    assert format_start(rep).endswith('a preflight check fails: USB,BATTERY'), format_start(rep)
+    sim.start_failed = 0
+    assert (await link.request_start(sim.token, 1))['result_name'] == 'CHECKS'    # a repeat: still its answer
+    assert (await link.request_start(sim.token ^ 0x80, 2))['result_name'] == 'TOKEN' and sim.starts == 0
+    sim.start_slow = 2                                              # the flight task is late twice: asked again
+    rep = await link.request_start(sim.token, 3)
+    assert rep['result_name'] == 'ACCEPTED' and sim.starts == 1
+    sim.state = STATE_NAMES.index('DONE')
+    assert (await link.request_start(sim.token, 4))['result_name'] == 'STATE' and sim.starts == 1
+    sim.start_slow = 10 ** 6                                        # never decided: reported as such
+    rep = await link.request_start(sim.token, 5, timeout=0.5)
+    assert rep is not None and rep['result_name'] == 'PENDING' and sim.starts == 1
+
     # ---- emergency stop: both ways in; and without the unacknowledged one ----
     sim = SimDrone(image)
     link = connect(sim)
@@ -1637,10 +1848,25 @@ def cmd_selftest(args):
 
     st = decode_status(load('sample_status.bin'))
     assert st is not None, 'not a status packet'
-    for k, v in dict(state=3, reason=0, pf_phase=3, trigger=0, z_cm=-12, vbat_mv=3712, pf_failed=0x12345,
+    for k, v in dict(state=3, reason=0, pf_phase=3, token=0x5C, z_cm=-12, vbat_mv=3712, pf_failed=0x12345,
                      rec_count=251, air_ds=123).items():
         assert st[k] == v, (k, st[k], v)
     assert st['flag_list'] == ['flightImage', 'recording', 'armed'], st['flag_list']
+
+    # START: the result names, a refusal and an acceptance as the C encoder wrote them,
+    # and the status of a drone waiting for one (from the flight-task harness).
+    assert [n for n, _ in START_RESULTS] == ['PENDING', 'ACCEPTED', 'STATE', 'TOKEN', 'CHECKS', 'EXPIRED']
+    a = decode_start(load('sample_start.bin'))
+    assert a is not None and decode_status(load('sample_start.bin')) is None
+    assert (a['nonce'], a['result_name'], a['state'], a['token']) == (0x37, 'CHECKS', 1, 0x5D), a
+    assert check_list(a['failed']) == ['USB', 'BATTERY'], check_list(a['failed'])
+    a = decode_start(load('sample_start_accepted.bin'))
+    assert a is not None and a['result_name'] == 'ACCEPTED' and name(STATE_NAMES, a['state']) == 'IDLE'
+    assert a['failed'] == 0 and 'accepted' in format_start(a)
+    idle = decode_status(load('sample_status_idle.bin'))
+    assert idle is not None and name(STATE_NAMES, idle['state']) == 'IDLE' and idle['pf_failed'] == 0
+    assert idle['flag_list'] == ['flightImage', 'ready'] and 'READY: press s' in format_status(idle), idle
+    assert decode_start(load('sample_status_idle.bin')) is None
 
     r = decode_ranges(load('sample_ranges.bin'))
     assert r is not None and decode_status(load('sample_ranges.bin')) is None

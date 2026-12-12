@@ -30,7 +30,7 @@ size_t ahoverProtoEncodeStatus(const ahoverStatus_t* st, uint8_t* out) {
   out[2] = st->state;
   out[3] = st->reason;
   out[4] = st->pfPhase;
-  out[5] = st->trigger;
+  out[5] = st->token;
   out[6] = st->flags;
   put16(&out[7], (uint16_t)st->zCm);
   put16(&out[9], st->vbatMv);
@@ -49,7 +49,7 @@ bool ahoverProtoDecodeStatus(const uint8_t* in, size_t len, ahoverStatus_t* st) 
   st->state    = in[2];
   st->reason   = in[3];
   st->pfPhase  = in[4];
-  st->trigger  = in[5];
+  st->token    = in[5];
   st->flags    = in[6];
   st->zCm      = (int16_t)get16(&in[7]);
   st->vbatMv   = get16(&in[9]);
@@ -190,5 +190,30 @@ bool ahoverProtoDecodeLive(const uint8_t* in, size_t len, uint8_t* seq, uint8_t*
   *offset = in[3];
   *data = &in[AHOVER_PROTO_LIVE_HEADER];
   *dataLen = len - AHOVER_PROTO_LIVE_HEADER;
+  return true;
+}
+
+size_t ahoverProtoEncodeStartReply(const ahoverStartReply_t* r, uint8_t* out) {
+  out[0] = AHOVER_PROTO_MAGIC;
+  out[1] = AHOVER_PROTO_REPLY | AHOVER_PROTO_CMD_START;
+  out[2] = r->nonce;
+  out[3] = r->result;
+  out[4] = r->state;
+  out[5] = r->token;
+  put32(&out[6], r->failed);
+  return AHOVER_PROTO_START_LEN;
+}
+
+bool ahoverProtoDecodeStartReply(const uint8_t* in, size_t len, ahoverStartReply_t* r) {
+  if (len < AHOVER_PROTO_START_LEN || in[0] != AHOVER_PROTO_MAGIC ||
+      in[1] != (AHOVER_PROTO_REPLY | AHOVER_PROTO_CMD_START)) {
+    return false;
+  }
+  memset(r, 0, sizeof(*r));
+  r->nonce  = in[2];
+  r->result = in[3];
+  r->state  = in[4];
+  r->token  = in[5];
+  r->failed = get32(&in[6]);
   return true;
 }

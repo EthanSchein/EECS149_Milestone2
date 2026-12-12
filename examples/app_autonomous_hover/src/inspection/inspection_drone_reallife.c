@@ -42,6 +42,7 @@ insp_params_t insp_default_params(void) {
   p.land_down_steps = 3;   /* outlasts one false reading in the 3-sample window */
   p.land_still_steps = 10; /* 1 s: in the air, vz can pass through zero */
   p.retreat_exit_margin = 0.4f;
+  p.a9_wall_min = 0.5f; /* the standoff; was D_FREE (0.85 m). Above the RETREAT entry (d_min + eps) */
   p.end_x = 9.0f;
   p.k_hold_x = 1.0f;
   p.max_hold_speed = 0.3f;
@@ -161,9 +162,10 @@ void insp_step(insp_drone_t *d, const insp_hal_in_t *in, insp_hal_out_t *out) {
       if (d->floor_invalid_steps > p->invalid_steps_to_hover)
         set_mode(d, INSP_MODE_LAND, now);
       else if (d->floor.valid && d->floor.margin >= p->takeoff_height) {
-        /* A9: start governed flight only beyond D_FREE on both channels. */
+        /* A9: start governed flight only with room: wall margin at least a9_wall_min (0.5 m),
+           floor margin at least its D_FREE. */
         d->a9_checked = true;
-        d->a9_ok = d->wall.valid && d->floor.valid && d->wall.margin >= insp_d_free(&p->wall) &&
+        d->a9_ok = d->wall.valid && d->floor.valid && d->wall.margin >= p->a9_wall_min &&
                    d->floor.margin >= insp_d_free(&p->floor);
         set_mode(d, d->a9_ok ? INSP_MODE_GOVERNED : INSP_MODE_REFUSED, now);
       }

@@ -16,8 +16,8 @@ Bluetooth LE. **No Crazyradio and no debug probe are needed for anything:**
 | Task | How |
 |---|---|
 | Flash / restore firmware | USB DFU (STM32 ROM bootloader), section 17 |
-| Allow a flight, change settings | USB: `tools/ahover_usb.py set ...` or cfclient (`ahover.*`, `insp.*`) |
-| Start | hand gesture over the Multi-ranger's up sensor |
+| Change settings (optional) | USB: `tools/ahover_usb.py set ...` or cfclient (`ahover.*`, `insp.*`) |
+| Start a mission | Bluetooth: key `s` in `tools/ahover_ble.py monitor`; the drone decides (section 10.4). After a mission it is ready for the next `s`, in the same connection |
 | Flight | fully onboard (Kalman + PID + this app's velocity setpoints) |
 | Live sensors, contract status and modes, console, remote land, **emergency stop** | Bluetooth LE from the Mac (`tools/ahover_ble.py`, section 10) or a phone (nRF Connect) |
 | Flight data | onboard RAM log, downloaded after landing over Bluetooth or USB, plus an EEPROM summary |
@@ -43,7 +43,7 @@ the core firmware (`src/modules/src/range.c`, section 7).
 
 ```
                  +----------------------- same C code -----------------------+
-                 |  src/inspection/   the InspectionDrone core, byte for byte |
+                 |  src/inspection/   the InspectionDrone core, see section 2 |
                  |  rangers -> margin estimator -> governors -> monitors ->   |
                  |  modes: TAKEOFF GOVERNED RETREAT HOVER DONE LAND REFUSED   |
                  +---------------^------------------------------+------------+
@@ -60,7 +60,10 @@ the core firmware (`src/modules/src/range.c`, section 7).
 ```
 
 The core never calls a firmware function, and nothing outside `src/inspection/`
-implements control or contract logic. One controller, one actuation path.
+implements control logic. The only contract logic outside it monitors the two
+contracts the core cannot see, because it never sees their inputs: sensor
+accuracy and end-to-end latency (`ahover_contracts.c`, section 4). One
+controller, one actuation path.
 
 ```
                          stabilizer task, 1 kHz (src/modules/src/stabilizer.c)
@@ -85,19 +88,21 @@ implements control or contract logic. One controller, one actuation path.
 
 | | |
 |---|---|
-| **Kept** (validated in the hover flights) | Start gesture, preflight gates, Kalman reset and convergence, arming, sensor acquisition, Bluetooth link and emergency stop, onboard log and USB download, EEPROM summary, LEDs, the bench/flight split, the envelope monitor |
+| **Kept** (validated in the hover flights) | Preflight gates, Kalman reset and convergence, arming, sensor acquisition, Bluetooth link and emergency stop, onboard log and USB download, EEPROM summary, LEDs, the bench/flight split, the envelope monitor |
 | **Replaced** | The app's TAKEOFF / HOVER / LAND states and the firmware's high-level commander. The core's own modes fly the drone through body-velocity setpoints (`commanderSetSetpoint`) |
 | **Removed from the platform**, because a contract now owns them | In-flight battery voltage and flow quality (A6); downward range lost (A2); left-side clearance (the wall channel); the fixed hover altitude band |
-| **Added** | `ahover_hal.c` (adapter, response policy, flight cycle), `insp.*` parameters and telemetry, log records with the core's view of every step, failsafe lander, `insp_check_flight.py`, a driver timestamp in `range.c` |
+| **Added** | `ahover_hal.c` (adapter, response policy, flight cycle), `ahover_contracts.c` (sensor accuracy and latency contracts), the Bluetooth START command and consecutive missions (`ahover_start.c`, replacing the USB `enable` + hand gesture start), `insp.*` parameters and telemetry, log records with the core's view of every step, failsafe lander, `insp_check_flight.py`, `insp_sensor_accuracy.py`, a driver timestamp in `range.c` |
 
 ### Files
 
 ```
 src/
-  inspection/            THE CORE, copied unchanged from the simulation (section 2)
+  inspection/            THE CORE, from the simulation, with one change (section 2)
   ahover_hal.c/.h        PURE: adapter between platform and core; the flight cycle
+  ahover_contracts.c/.h  PURE: the platform's contracts: sensor accuracy, end-to-end latency
   ahover_safety.c/.h     PURE: preflight checks, envelope monitor, failsafe lander
-  ahover_trigger.c/.h    PURE: start gesture detector
+  ahover_start.c/.h      PURE: whether a Bluetooth START may begin a mission (token, repeats, checks)
+  ahover_trigger.c/.h    PURE: up-sensor classifier (cancels the countdown); the former start gesture, unused
   ahover_ringlog.c/.h    PURE: record ring + download image format
   ahover_proto.c/.h      PURE: app-channel protocol encoding
   ahover_rangestats.c/.h PURE: per-sensor ranging statistics (diagnostics)
@@ -115,16 +120,20 @@ src/
   ahover_actuator_bench.c    simulation, keeps supervisor disarmed (bench image)
   ahover_led.c/.h        LED patterns
 test/
-  inspection/            the simulation's own unit tests of the core, unchanged
+  inspection/            the simulation's own unit tests of the core (+ the A9 change)
   test_ahover.c          platform modules
   test_hal.c             the adapter, and whole flights of a model drone
+  test_flight.c          the real flight task and link task (ahover_flight.c, ahover_link.c) on the host:
+                         START over the app channel, consecutive missions, refusals, e-stop, contracts
+  stubs/                 host stand-ins for the firmware headers test_flight.c needs
 tools/
-  ahover_ble.py              Bluetooth LE client (status, contracts, live records, console, log download,
+  ahover_ble.py              Bluetooth LE client (start, status, contracts, live records, console, log download,
                              ranges, diag, land, emergency stop)
   ahover_download_log.py     download the onboard log over USB; decodes it for both tools
-  ahover_usb.py              the USB steps from the terminal: show, set parameters (incl. ahover.enable), watch
+  ahover_usb.py              the USB steps from the terminal: show, set parameters, watch
   insp_check_flight.py       check a downloaded flight against the contracts
   insp_plot_flight.py        draw a downloaded flight: modes, contract lanes, margins, velocities (one HTML page)
+  insp_sensor_accuracy.py    readings against tape-measured distances: the 5 % accuracy assumption (EA1)
 HARDWARE_VALIDATION.md       the staged procedure on the drone: commands, expected results, gates, record sheet
 ```
 
@@ -134,10 +143,16 @@ HARDWARE_VALIDATION.md       the staged procedure on the drone: commands, expect
 
 `src/inspection/` is `controllers_shared/c_based/inspection_reallife/` of the
 simulation repository (`nilpatel-ucb/crazyflie-inspection-sim`) at commit
-`acf2cb8`, **without a single changed byte**: the code that passed in Webots is
-the code that flies. `make -C test` verifies this against
-`src/inspection/CORE.sha256` and runs the simulation's own 76 unit-test checks
-on the copy.
+`acf2cb8`, with **one change**:
+
+| Change | Files | Why |
+|---|---|---|
+| A9's wall threshold is a parameter, `a9_wall_min` = **0.5 m** (the standoff). It was the wall's D_FREE, 0.85 m (standoff + max_rate/alpha + eps). The floor still needs its D_FREE, 0.73 m | `inspection_types_reallife.h`, `inspection_drone_reallife.c/.h`; the core test's refusal case moved from 0.6 m to 0.45 m, plus a check that 0.5 m now starts | the minimum initial clearance requirement was lowered to 0.5 m. 0.5 m is outside the RETREAT margin (0.25 m), so governed flight still starts in GOVERNED, and at the standoff the governor's cap is zero: it never closes in from there |
+
+**Make the same change in the simulation and re-run its runs there**: until
+then the code that flies differs from the code that passed in Webots by this
+change. `make -C test` verifies the copy against `src/inspection/CORE.sha256`
+and runs the simulation's unit tests (78 checks with the A9 additions) on it.
 
 To change the controller or a contract: change it in the simulation, run its
 tests and runs there, copy the files again, regenerate `CORE.sha256`
@@ -161,7 +176,7 @@ What one core step does (every 100 ms, `insp_step`):
 | Mode | Entered when | What the drone does |
 |---|---|---|
 | TAKEOFF | the flight starts | climbs at 0.3 m/s to 0.8 m above the floor |
-| GOVERNED | takeoff ends with room: ≥ 0.85 m to the wall, ≥ 0.73 m to the floor (A9) | flies forward at `cruise` with both governors active: settles 0.5 m from the wall, 0.5 m above the floor |
+| GOVERNED | takeoff ends with room: ≥ 0.5 m to the wall, ≥ 0.73 m to the floor (A9) | flies forward at `cruise` with both governors active: settles 0.5 m from the wall, 0.5 m above the floor |
 | REFUSED | takeoff ends without that room | lands |
 | RETREAT | a margin drops to 0.25 m (wall) or 0.23 m (floor) | backs away, still moving forward; back to GOVERNED at 0.4 m |
 | HOVER | either margin invalid for more than 3 steps | stops; backs away from a surface last seen inside the standoff; back to GOVERNED when both readings return |
@@ -225,23 +240,30 @@ marked [check] there), now answered from the firmware source:**
 
 | # | Contract | Assumes | Guarantees | On the drone |
 |---|---|---|---|---|
-| 1, 2 | Range sensors | reading in range and fresh; tilt ≤ 35°; yaw ≤ 20° (wall) | distance within 0.05 m (wall) / 0.03 m (floor) of the truth | Assumptions: **onboard, every step**. Guarantee: **not evaluable** without an external measurement |
+| 1, 2 | Range sensors: accuracy | A1/A2: reading in range and fresh; tilt ≤ 35°; yaw ≤ 20° (wall). AS: speed along the beam ≤ 1 m/s. **EA1: every valid reading within 5 % of the true distance**; EA2: a flat, matte, continuous target | G1c/G2c: the margin the governor uses rests on readings consistent with 5 % accuracy | A1/A2 **onboard, every step** (core); AS by the envelope; **EA1/EA2 validated experimentally** (4.1). G1c/G2c **onboard, every step** (platform), and rebuilt offline from the log |
 | 3 | Margin estimate | – | median of recent readings; invalid when older than 0.2 s | unit tests |
 | 5 | Governor (G5) | – | cap, max rate, full rate when far, prev, next | **onboard, every step**, and recomputed offline from the log |
 | 6 | Flight response (G6) | wind within rating, battery, flow quality (A6) | moves at the commanded speed within 0.15 m/s | A6 **onboard** with real values. Wind is not sensed. G6: onboard **proxy** on the Kalman velocity, counted only |
-| 9 | Whole drone | room at the start (A9), and the above | never within 0.2 m of wall or floor (G9) | A9 and G9 **onboard, on sensed margins**. On the true distance: **not evaluable** onboard |
+| 9 | Whole drone | room at the start (**A9: ≥ 0.5 m to the wall**, ≥ D_FREE = 0.73 m to the floor), and the above | never within 0.2 m of wall or floor (G9) | A9 and G9 **onboard, on sensed margins**. On the true distance: **not evaluable** onboard |
+| L | End-to-end latency | AL1: a driver publishes a measurement within one of its periods of taking it (**experimental**). AL2: a reading is used for at most 2T = 0.2 s (the core's freshness rule) | GL1: acquisition → decision ≤ 50 ms. GL2: publication → decision ≤ 150 ms for every new reading | AL2 **onboard** (core). GL1, GL2 **onboard, every step** (platform). AL1 validated experimentally (4.2) |
 
-As in the simulation, the monitors judge GOVERNED and RETREAT only; takeoff and
-landing are outside the contracts and protected by the mode logic and the
-platform envelope.
+As in the simulation, the monitors judge GOVERNED and RETREAT only (the
+platform's as well: a step is judged by the mode it started in); takeoff and
+landing are outside the contracts and protected by the mode logic, the
+platform envelope and the failsafe.
 
 **What cannot be evaluated on the physical drone, onboard or from its log:**
 
-- **Sensor accuracy (G1/G2)** and **clearance on the true distance (G9)**. The
-  simulator knows the true positions; the drone only knows what its sensors
-  say. So the onboard verdict `PASS` means *no guarantee broke on sensed data*.
-  The real safety verdict needs motion capture, Lighthouse, or a tape measure
-  and a camera, timestamp-aligned with the log.
+- **Sensor accuracy against the truth (EA1)** and **clearance on the true
+  distance (G9)**. The simulator knows the true positions; the drone only
+  knows what its sensors say. Onboard, G1c/G2c catch readings that contradict
+  each other, not a sensor that is consistently wrong. So the onboard verdict
+  `PASS` means *no guarantee broke on sensed data*. The real safety verdict
+  needs motion capture, Lighthouse, or a tape measure and a camera,
+  timestamp-aligned with the log; `tools/insp_sensor_accuracy.py` judges such
+  measurements against the 5 %.
+- **The sensors' own measurement delay (AL1)**: the drivers publish a value,
+  not the instant it was measured.
 - **True tracking error (G6).** The proxy compares the Kalman velocity with the
   setpoint. In the milestone-1 hover log the vertical velocity estimate swung
   ±0.28 m/s around a zero setpoint, against a tolerance of 0.15 m/s: expect
@@ -260,11 +282,79 @@ follows the simulation's rule, minus ground truth:
 |---|---|
 | PASS | reached the end; no onboard guarantee broken, all assumptions held |
 | INCOMPLETE | the same, but the end was not reached (always the case with `cruise = 0`) |
-| ASSUMPTION VIOLATED | no guarantee broken, but A9 or A6 failed, or a margin was invalid on at least one step under contract. The run is excluded, not failed |
-| FAIL | G5 or sensed G9 latched |
+| ASSUMPTION VIOLATED | no guarantee broken, but A9 or A6 failed, a margin was invalid on at least one step under contract, or a reading contradicted 5 % accuracy (an outlier the median rejected: EA1 failed once). The run is excluded, not failed |
+| FAIL | G5, sensed G9, G1c/G2c (accuracy) or GL (latency) latched |
 
 Real sensors drop readings, so expect `ASSUMPTION VIOLATED` often; the
-simulation's sensors never did. `insp.incW` / `insp.incF` say how many steps.
+simulation's sensors never did. `insp.incW` / `insp.incF` say how many steps,
+`insp.accW` / `insp.accF` how many outliers.
+
+### 4.1 Sensor accuracy (contracts 1/2): what is validated by experiment, what is monitored
+
+Requirement: every valid reading r of a surface at true distance d has
+|r − d| ≤ 5 % of d (`AHOVER_ACC_REL_ERR`, `src/ahover_config.h`). The drone
+never knows d, so the requirement is split into what needs the truth and what
+does not:
+
+| | Statement | Established by | If it fails |
+|---|---|---|---|
+| **EA1** assumption, **experimental** | the requirement itself, on the surfaces flown over | bench: readings at taped distances (HARDWARE_VALIDATION Stage 1.1/1.5, `tools/insp_sensor_accuracy.py`); in flight: the hold distance taped or filmed (Stage 5) | do not fly there: the clearance argument does not apply |
+| **EA2** assumption, **experimental** | the target is a flat, matte, continuous surface | the test area (section 19), Stage 1 on that wall | – |
+| A1/A2 assumption, runtime | reading in range and fresh, tilt ≤ 35°, yaw ≤ 20° | the core, every step | margin invalid: no closing → HOVER → LAND |
+| AS assumption, runtime | speed along the beam ≤ 1 m/s | the envelope's speed limit | LAND |
+| **G1c/G2c** guarantee, **runtime** | the margin the governor uses is corroborated by readings that can all be within 5 % | `ahover_contracts.c`, every step under contract; rebuilt offline by `insp_check_flight.py` | latched: this step's output held, LAND, FAIL |
+
+How G1c/G2c is checked. Two readings a and b taken Δt apart that both meet the
+requirement satisfy |a − b| ≤ ρ/(1−ρ)·(a + b) + v·Δt + 1 cm (ρ = 0.05; v =
+1 m/s from AS; 1 cm for the millimetre values, the attitude estimate and
+timing). Each reading the core pushes into its 3-sample median window is
+compared so with the median of the window it joins; one that fails is an
+**outlier**. A single outlier is what the median is there to reject: it is
+counted (`insp.accW` / `accF`) and the flight goes on, but EA1 failed for that
+reading, so the run is excluded. When most of the window are outliers the
+median is one too, and the governor would act on it: the guarantee is
+violated. This step's command, computed from that median, is not sent.
+
+The check is necessary, not sufficient: a sensor that is consistently wrong (a
+scale error, a fixed offset) passes it. A model flight in `test_hal.c` reads
+15 % long the whole time, raises nothing, and holds 0.43 m from the wall
+instead of 0.5 m. Only EA1, measured against the truth, covers that.
+
+Against the core's absolute error bound eps (0.05 m wall, 0.03 m floor): at
+the RETREAT entry margin d_min + eps, where the clearance guarantee is decided,
+5 % is 1.3 cm (wall) and 1.2 cm (floor), inside eps; `insp.cfgBits` bit 6
+refuses a parameter set where it would not be. At long range (wall beyond 1 m,
+floor beyond 0.6 m) 5 % is the larger of the two.
+
+### 4.2 End-to-end latency (contract L)
+
+Three instants for each channel and step: **publication** (the driver stored
+the reading, `rangeGetUpdateTick()`), **acquisition** (the sensor task's
+snapshot), **decision** (the core's output for the step that used that
+snapshot; the clock is read inside `ahoverHalFlightCycle`, right after
+`insp_step`).
+
+| | Statement | Established by | If it fails |
+|---|---|---|---|
+| **AL1** assumption, **experimental** | a driver publishes a measurement within one of its periods of taking it (Multi-ranger 100 ms, ToF 25 ms) | not observable onboard: the drivers' timing, and an upper bound from a bench step test (Stage 1.6) | the data are older than the error budget assumes |
+| AL2 assumption, runtime | a reading is used for at most 2T = 0.2 s after publication | the core's freshness rule, every step | margin invalid → HOVER → LAND |
+| **GL1** guarantee, **runtime** | acquisition → decision ≤ 50 ms (`AHOVER_LAT_PIPE_MAX_MS`) | `ahover_contracts.c`, every step under contract (`insp.latMs`, `insp.latMax`) | latched: this step's output held, LAND, FAIL |
+| **GL2** guarantee, **runtime** | publication → decision ≤ 150 ms (`AHOVER_LAT_E2E_MAX_MS`) for every reading new at that step | the same (`insp.e2eMaxW` / `e2eMaxF`); offline, a lower bound from the logged data ages | the same |
+
+The bounds. The flight task is woken by the sample and a core step takes well
+under 1 ms, so GL1 is nominally a few ms; 50 ms (half a period) absorbs
+scheduling jitter and still catches a missed or stalled cycle, which the
+failsafe only catches at 350 ms. A reading new at a step was published after
+the previous sample, so it is at most one sample period old when acquired:
+GL2 = 100 + 50 ms, inside the 0.2 s data age the contracts' error budget
+assumes (section 7). A reading that is not new ages under AL2, which the core
+already handles gracefully, so GL2 does not judge it. In the model flights the
+decision takes no time: GL1 0 ms, GL2 30 ms (wall) and 15 ms (floor).
+
+Why hold and land: a late decision was computed for where the drone was a
+while ago, and a closing command is what ages badly; the core's LAND needs
+neither fresh data nor horizontal motion. GL1 is the part the app controls and
+usually trips first; GL2 is the end-to-end statement the error budget needs.
 
 ## 5. The platform around the core
 
@@ -273,11 +363,11 @@ simulation's sensors never did. `insp.incW` / `insp.incF` say how many steps.
 | State | What happens | Exits |
 |---|---|---|
 | INIT | wait IMU calibration, require Flow deck v2, Multi-ranger, Kalman, PID; initial convergence (non-fatal) | IDLE, or FAULT (≤ 30 s) |
-| IDLE | disarmed (external arming reverted, stale external setpoint priority released). Gesture accepted only if `ahover.enable=1` and the gate checks pass. The core runs as a **preview** (below) | PREFLIGHT |
-| PREFLIGHT | parameters latched → 5 s countdown → Kalman reset → convergence → final checks → arm → wait `canFly` | FLIGHT; any failure: disarm → IDLE, `enable` cleared |
+| IDLE | disarmed (external arming reverted, stale external setpoint priority released). Waits for a Bluetooth START (section 10.4), accepted only with the current start token and with every gate check passing. The core runs as a **preview** (below) | PREFLIGHT |
+| PREFLIGHT | parameters latched → 5 s countdown → Kalman reset → convergence → final checks → arm → wait `canFly` | FLIGHT; any failure or cancel: disarm → IDLE (a new `s` is needed) |
 | FLIGHT | **the core is in control.** Each cycle: envelope check → core step → responses → setpoint | TOUCHDOWN, FAULT |
 | TOUCHDOWN | motors off; null setpoints until the supervisor reports not flying; disarm; hand the commander back | DONE, FAULT |
-| DONE | disarmed, log frozen, verdict published, **no automatic repeat** | IDLE when `ahover.enable` is set again |
+| DONE | disarmed, verdict published; once the log is frozen (2 s), the mission's state is reset (below), **no automatic repeat** | IDLE, by itself |
 | FAULT | latched until reboot; the app sends no flight commands | – |
 
 **Preview.** Outside a flight the same core runs on the live sensors with its
@@ -287,9 +377,21 @@ real, filtered values, so the sensing can be checked on the bench and the
 drone positioned before a flight. The results of the last flight
 (`insp.monW`, `insp.incW`, `insp.verdict`, ...) are not overwritten by it.
 
+**Consecutive missions.** On leaving DONE the flight task resets everything that
+belongs to one mission: flight-state variables and timers, the core's step
+state, the envelope monitor, the accuracy and latency contract monitors, the
+failsafe watchdog, the convergence tracker, the preflight phase and the per-flight
+reports. Then it enters IDLE with a **new start token**, so a START read from
+the previous mission's status cannot start the next one. The next mission
+needs a new `s`, and passes the same gate and the same preflight sequence as
+the first. Nothing else carries over except the parameters (they are
+latched again at the next start) and the EEPROM summary (it holds the latest
+mission). FAULT is still latched until a reboot. The onboard log holds one
+mission: the next START overwrites it (download it first: `d` in `monitor`).
+
 ### Preflight checks (`src/ahover_config.h`)
 
-Gate (before the gesture is accepted): IMU calibrated, both decks, Kalman,
+Gate (before a START is accepted): IMU calibrated, both decks, Kalman,
 PID, fresh sensor data, finite estimate, **USB unplugged** (flight image),
 battery ≥ 3.80 V and not low, level (≤ 5°), on the ground (down range
 ≤ 0.15 m), front/back/left/right clear ≥ 0.30 m **with hold**, supervisor can
@@ -366,6 +468,9 @@ the dry run. Set `horizDiag = 0` to test the landing. **Flight images have no
 | Not enough room at the end of takeoff (A9) | core | REFUSED: lands, governed flight never starts |
 | **G5** latched (cap, rate, full, prev or next) | core monitor → adapter | this step's setpoint is replaced by a zero-velocity hold, then LAND. The governor broke its own contract, so its command is not sent. Verdict FAIL |
 | **G9** latched (sensed margin ≤ d_min) | core monitor → adapter | RETREAT is left to finish (at most 3 s), then LAND: landing against the surface would be worse. Verdict FAIL |
+| **G1c/G2c** latched (most of a median window inconsistent with 5 % accuracy) | platform monitor → adapter | this step's setpoint is replaced by a zero-velocity hold, then LAND: the command came from a median that is itself an outlier. Verdict FAIL. (If G9 has latched too, its rule wins: backing away is safe whatever the readings) |
+| Single accuracy outlier | platform monitor | counted (`insp.accW/accF`); the median rejects it. Verdict ASSUMPTION VIOLATED |
+| **GL** latched (acquisition → decision > 50 ms, or a new reading > 150 ms old at the decision) | platform monitor → adapter | zero-velocity hold for this step, then LAND. Verdict FAIL |
 | G6 proxy miss | core monitor | counted; nothing else, as in the simulation |
 | Controller output not finite | adapter | zero-velocity hold, then LAND. Never "motors off" in the air |
 | Envelope trip (section 5), operator, mission time, DONE held | platform → adapter | LAND |
@@ -408,8 +513,8 @@ locks, wherever the drone is.
 
 ## 8. Parameters
 
-Set over USB (`tools/ahover_usb.py set group.name=value`, or cfclient) before the flight; latched (and clamped) when the
-gesture is accepted; reset on reboot.
+Set over USB (`tools/ahover_usb.py set group.name=value`, or cfclient) before the flight; latched (and clamped) when a
+START is accepted, again for every mission; reset on reboot.
 
 ### Group `insp` (mission and contracts)
 
@@ -440,16 +545,16 @@ A set that contradicts itself blocks the start (`pfFailed` bit 17,
 | Bit | Problem |
 |---|---|
 | 0 | `tkoffH` below the floor's D_FREE (`fDMin + fBuf + fRate/alpha + 0.03`): A9 could never hold |
-| 1 | the wall's D_FREE (`wDMin + wBuf + wRate/alpha + 0.05`) beyond 1.85 m: the wall cannot be both far enough and in sensor range |
+| 1 | A9's wall threshold (0.5 m) not above the RETREAT entry margin (`wDMin + 0.05`), or it or the standoff (`wDMin + wBuf`, + 0.05 + 0.05) beyond the 1.9 m the wall sensor is trusted to |
 | 2, 3 | wall / floor buffer below twice the sensor error: RETREAT would start at the standoff |
 | 4 | the RETREAT exit margin is not above both RETREAT entry margins. There is **one** exit margin for both channels: `min(0.4, d_min + ⅔ buffer)` over the two. Lowering one standoff a lot while the other keeps its `d_min` trips this |
 | 5 | the core's step period is not the platform's 100 ms |
+| 6 | the 5 % sensor accuracy is coarser than eps at a RETREAT entry margin (`fDMin` above 0.54 m, `wDMin` above 0.9 m) |
 
 ### Group `ahover` (platform)
 
 | Param | Default | Meaning |
 |---|---|---|
-| `enable` | 0 | 1 = accept the start gesture. Cleared at takeoff, on any abort, in FAULT |
 | `land` | 0 | 1 = land now / cancel preflight (self-clearing); same as BLE LAND |
 | `vbatTakeoff` | 3.8 | minimum resting voltage to start, V |
 | `clearHoriz` | 0.3 | side clearance m (section 5) |
@@ -469,13 +574,17 @@ A set that contradicts itself blocks the start (`pfFailed` bit 17,
 ok, 4 A6 violated, 5 motors off, 6 landing requested by the platform, 7
 preview), `wallM`, `floorM`, `wallCmd`, `floorCmd`, `vx`, `vy`, `vz` (setpoint
 sent), `x`, `monW`, `monF` (1 = violated, latched: bit 0 cap, 1 rate, 2 full,
-3 prev, 4 next, 5 clearance), `verdict` (0 none, 1 PASS, 2 INCOMPLETE,
-3 ASSUMPTION VIOLATED, 4 FAIL), `cfgBits`, `incW`, `incF`, `trkW`, `trkF`,
-`retreats`, `hovers`, `stepUs`, `stepUsMax` (duration of a cycle, µs),
-`wallAge`, `floorAge` (ms), `minWall`, `minFloor` (smallest sensed margin under
-contract, −1 = none).
+3 prev, 4 next, 5 clearance, 6 accuracy, 7 latency), `verdict` (0 none, 1
+PASS, 2 INCOMPLETE, 3 ASSUMPTION VIOLATED, 4 FAIL), `cfgBits`, `incW`, `incF`,
+`trkW`, `trkF`, `retreats`, `hovers`, `stepUs`, `stepUsMax` (duration of a
+cycle, µs), `wallAge`, `floorAge` (ms), `minWall`, `minFloor` (smallest sensed
+margin under contract, −1 = none), `accW`, `accF` (accuracy outliers),
+`latMs` (acquisition → decision of the latest step, ms; also on the ground),
+`latMax`, `e2eMaxW`, `e2eMaxF` (largest GL1 / GL2 values under contract this
+flight, ms).
 
-`ahover` — platform status: `state`, `reason`, `pfPhase`, `trigger`, `pfFailed`
+`ahover` — platform status: `state`, `reason`, `pfPhase`, `startTok` (start
+token, section 10.4), `startReady` (1 = IDLE and every gate check passes), `pfFailed`
 (failing `AHOVER_PF_*` bits, `ahover_safety.h`), `rangeValid`, `samples`,
 `snapAge`, `recCount`, `airMs`, `flags`, `pfAdvisory`, `horizRaw`, `horizHeld`.
 Reason codes: `AHOVER_REASON_LIST` in `src/ahover_types.h` (0-based).
@@ -486,13 +595,16 @@ Reason codes: `AHOVER_REASON_LIST` in `src/ahover_types.h` (0-based).
 
 ### Onboard log
 
-A session starts when the gesture is accepted and is frozen 2 s after DONE,
+A session starts when a START is accepted and is frozen 2 s after DONE,
 FAULT or an aborted preflight. **One 60-byte record per core step** (10 Hz):
 time, state, reason; the six ranges; flow quality; position, velocity,
 attitude; battery; and the core's view of that step: mode, flags, both margins,
-both governor commands, the setpoint sent, the monitor bits and the age of the
-wall and floor readings. The **parameter set the flight used** is stored with
-it. 350 records = 35 s; when full the oldest are overwritten.
+both governor commands, the setpoint sent, the monitor bits (the core's and
+the platform's) and the age of the wall and floor readings. The **parameter
+set the flight used** is stored with it, including A9's wall threshold and the
+accuracy and latency bounds (log version 3; the tools still read version 2
+logs, and judge their A9 against the 0.85 m that firmware used). 350 records =
+35 s; when full the oldest are overwritten.
 
 ```sh
 python3 tools/ahover_ble.py --address <ADDR> log --csv f1.csv --raw f1.raw   # over Bluetooth, no cable
@@ -530,15 +642,18 @@ queued up before the connection, then new text as it comes.
 `check_trace_reallife.py`. From the log it reports the mode timeline; A9, the
 inconclusive steps, A6; sensed clearance against d_min; the governor guarantees
 **recomputed independently** from the logged margins and commands and compared
-with what the onboard monitors latched; the G6 proxy statistics; whether every
-setpoint is what its mode says; and the data ages. It ends with the verdict on
+with what the onboard monitors latched; the accuracy guarantee G1c/G2c
+**rebuilt** from the raw readings, their ages and the attitude (the core's
+median window step by step) and compared likewise; the latency verdict and the
+age of every new reading; the G6 proxy statistics; whether every setpoint is
+what its mode says (or the hold of a contract response); and the data ages. It ends with the verdict on
 sensed data and a reminder of what needs an external measurement. The CSV uses
 the simulation's column names (`mode`, `wall_margin`, `wall_cmd`, `vy_out`, …)
 where the meaning is the same.
 
 `insp_plot_flight.py` draws the same log as one self-contained page
 (`f1.html`, no network, no extra Python packages): the controller mode over
-time; one lane per contract (A9, A1, A2, A6, G5 and G9 per channel, G6), thin
+time; one lane per contract (A9, A1, A2, A6, G5, G9, G1c/G2c per channel, GL, G6), thin
 where it held and a block where it did not; both margins against d_min, the
 standoff and the A9 distance; the setpoint sent against the velocity estimate;
 position along the wall; roll, pitch, yaw; battery and flow quality against
@@ -552,14 +667,13 @@ step.
 ```sh
 python3 tools/ahover_usb.py show                         # image, state, failing checks, parameters, last flight
 python3 tools/ahover_usb.py set insp.missionS=5 insp.cruise=0
-python3 tools/ahover_usb.py set ahover.enable=1          # allow one start: over the cable only
 python3 tools/ahover_usb.py watch --csv bench.csv        # the core's view, 10 Hz (Stage 1)
 ```
 
 The same things cfclient does on `usb://0`, without cfclient: parameters are
 set and read back, the consistency check (`insp.cfgBits`) is shown in words,
 and `watch` prints the log group `insp` beside attitude, battery and flow
-quality. `ahover.enable` is deliberately not offered by the Bluetooth tool.
+quality. Missions are not started over USB: unplug, then `s` over Bluetooth.
 
 ### LEDs
 
@@ -567,14 +681,12 @@ Front-right **green** = status, front-left **red** = warning.
 
 | Pattern | Meaning |
 |---|---|
-| green blip every 2 s | idle, start not enabled |
-| green 1 Hz | ready: do the gesture |
-| red 1 Hz | enabled, but a gate check fails (`ahover.pfFailed`) |
-| green solid while hand is above | gesture held: pull the hand away now |
+| green 1 Hz | idle, every start check passes: `s` would start a mission |
+| red 1 Hz | idle, a gate check fails (`ahover.pfFailed`): `s` is refused |
 | green fast blink | countdown / preflight: step back |
 | green solid | flying, contracts in force or normal landing |
 | green + red solid | RETREAT or HOVER, or a landing for a safety reason |
-| green double blink | done, landed, disarmed |
+| green double blink | done, landed, disarmed (≈ 2 s, then back to idle) |
 | red fast blink | FAULT (reboot required) |
 
 The firmware's own patterns keep running (front-right red "alive" blink, blue
@@ -648,6 +760,7 @@ Two properties of the STM32 side (`radiolink.c`, `crtp.c`) shape everything:
 |---|---|---|
 | **Emergency stop** (motors off immediately, latched until power-cycle) | `91 03` | firmware supervisor (works even if the app has hung) |
 | Land / cancel preflight | `D2 41 02` | this app (same as `ahover.land = 1`): the core's LAND mode |
+| **Start a mission** | `D2 41 08 <token> <nonce>`, then poll | this app: the flight task decides (section 10.4). Reply `D2 41 88 nonce result state token failed(4)`. Repeat until answered: a repeat of the same token and nonce gets the first answer and does nothing else |
 | Status request | `D2 41 01`, then poll with `FF` | this app (19-byte reply, `ahover_proto.h`) |
 | Ranges request | `D2 41 03`, then poll | this app: six distances, validity, blocked masks |
 | Sensor statistics | `D2 41 04 <0..5>` / reset `D2 41 05` | this app: per-sensor counters (every sample) |
@@ -679,7 +792,7 @@ python3 tools/ahover_ble.py --address <ADDR> console                    # the fi
 python3 tools/ahover_ble.py --address <ADDR> log --csv f1.csv           # the flight log, after landing
 python3 tools/ahover_ble.py --address <ADDR> ranges --watch --csv ranges.csv
 python3 tools/ahover_ble.py --address <ADDR> diag --seconds 20
-python3 tools/ahover_ble.py --address <ADDR> monitor          # SPACE = e-stop, l = land, q = quit
+python3 tools/ahover_ble.py --address <ADDR> monitor          # s = start, SPACE = e-stop, l = land, d = log, q = quit
 python3 tools/ahover_ble.py --address <ADDR> land
 python3 tools/ahover_ble.py --address <ADDR> estop
 ```
@@ -705,6 +818,30 @@ short events), then prints per sensor: samples, valid %, blocked count,
 valid/no-target flips, spikes (> 100 mm jumps), min/max, and a verdict:
 INTERMITTENT RETURN, NOISE AT THE LIMIT, ISOLATED SPIKES or OBSTACLE.
 
+**Starting missions (`s` in `monitor`).** Connect, wait for the status line,
+check it shows `READY: press s` (green 1 Hz), stand back, press `s`. The tool
+sends START with the start token of the status on screen and a new nonce, and
+prints the drone's answer:
+
+| Answer | Meaning |
+|---|---|
+| `START accepted: preflight countdown started` | the usual 5 s countdown (`l` or a hand above the drone cancels), Kalman reset, convergence, final checks, arming |
+| `refused: a preflight check fails: USB,BATTERY` | the gate checks of that cycle, by name; nothing happens |
+| `refused: the drone is not waiting for a start (it is in PREFLIGHT)` | only IDLE accepts a start: not INIT, PREFLIGHT, FLIGHT, TOUCHDOWN, DONE or FAULT |
+| `refused: the drone's status changed since it was read; press s again` | the token did not match: the drone re-entered IDLE (after a mission, an abort or a reboot) after the status on screen was read |
+| `refused: the request was too old ...` | the flight task got to it more than 0.5 s after it arrived: never acted on late |
+| `no decision ...` / `no answer` | look at the status line before pressing again |
+
+The drone decides alone, at its next 100 ms cycle, with that cycle's checks;
+the tool only asks. After a mission the drone shows DONE for about 2 s (log
+frozen, verdict on the console), resets the mission's state and returns to
+IDLE with a new token: press `s` again for the next mission, in the same
+connection. `d` downloads the finished mission's log in the same connection
+(IDLE, DONE or FAULT only) to `insp_log_<time>.csv`/`.json`: do it before the
+next `s`, which overwrites the onboard log. There is deliberately no `start`
+command outside `monitor`: a mission can only be started with the emergency
+stop on the SPACE bar.
+
 `monitor --deadman` additionally sends the supervisor's emergency-stop watchdog
 (every 0.3 s, on its own schedule, whatever the display is waiting for):
 if the program exits or Bluetooth drops, the motors stop within 1 s (latched).
@@ -727,7 +864,7 @@ firmware: they stream joystick setpoints (section 10.6).
 | Event | Effect on the STM32 | App response |
 |---|---|---|
 | BLE connect / disconnect | none (no CRTP packets) | – |
-| Status / contract / live polling, LAND | handled by AHV-LINK at priority 1, below the flight and sensor tasks (2) and the stabilizer (5); replies are queued without waiting and dropped if there is no room | – |
+| Status / contract / live polling, LAND, START | handled by AHV-LINK at priority 1, below the flight and sensor tasks (2) and the stabilizer (5); replies are queued without waiting and dropped if there is no room | – |
 | Log download | firmware memory task at priority 1. While FLIGHT or TOUCHDOWN the app's handler refuses the records (the header and parameters stay readable) | – |
 | Emergency stop `91 03` | supervisor → locked, motors off | FAULT |
 | **Streamed setpoints** (CRTP port 3/7, e.g. official phone apps, a gamepad in cfclient) | on the ground they take the commander and keep it until relaxed. In flight the app sends at the highest commander priority, so they are **ignored** | on the ground: start blocked; the priority is released after 2 s without setpoints. In flight: none needed |
@@ -743,7 +880,9 @@ again without a reboot.
 carries every CRTP service of the stock firmware, not just this app's. Any
 central in range that connects (one at a time, so not while your `monitor`
 is connected) can do what a Crazyradio could: write parameters, send the
-emergency stop, or crash the firmware (for example, `mem.c` ASSERTs, which
+emergency stop, **start a mission** (it can read the start token like any
+client; the drone still refuses unless it is in IDLE with every check passing,
+and runs the full countdown), or crash the firmware (for example, `mem.c` ASSERTs, which
 stops the motors and reboots, on a memory request with an id it does not
 have). That is how the Crazyflie is built and nothing in this app changes it.
 The tool here uses only memory ids the drone itself lists, and the self-test
@@ -765,10 +904,11 @@ occupies the one connection.
   flight task's priority (AHV-LINK and the firmware's memory task at 1,
   against 2), from data the flight task has already published; the one lock
   they share with it is held for a single 60-byte copy.
-* Losing BLE (range, Mac asleep) has no effect on the flight. Neither has
-  using it: no setpoint, parameter or contract input can arrive that way. The
-  only things a client can change are the two a hand above the drone can
-  also do, land and (through the firmware supervisor) stop.
+* Losing BLE (range, Mac asleep) has no effect on the flight, once started.
+  Neither has using it: no setpoint, parameter or contract input can arrive
+  that way. A client can ask for three things: start (only from IDLE, with
+  every gate check passing; the drone decides), land and (through the
+  firmware supervisor) stop.
 
 ## 12. Timing and bounded execution times
 
@@ -778,6 +918,8 @@ occupies the one connection.
 | Cycle duration | to be measured on the drone: `insp.stepUsMax` (Stage 1). The core is ~3 kB of code with no loops over data; expect well under 1 ms |
 | Setpoint in force | from one step to the next; the firmware's PIDs run at 100 / 500 Hz in between |
 | Data age at the step | wall: 0–100 ms since the driver published it, plus the measurement's own age; floor: 0–25 ms |
+| Acquisition → decision (GL1) | a few ms nominal (`insp.latMs`); contract bound 50 ms |
+| Publication → decision of a new reading (GL2) | wall ≤ ~105 ms, floor ≤ ~30 ms nominal; contract bound 150 ms |
 
 | Phase | Bound (defaults / worst case with param limits) |
 |---|---|
@@ -792,18 +934,21 @@ occupies the one connection.
 | **First setpoint → motors off** | **≈ 17 s nominal (default mission); ≤ 74 s worst case** |
 | IDLE, DONE, FAULT | unbounded by design; disarmed, no flight commands |
 
-## 13. Start and landing gestures: accidental activation and failure
+## 13. Starting and landing: accidental activation and failure
 
 | Scenario | Outcome |
 |---|---|
-| Hand passes over the drone briefly (< 1 s) | ignored |
-| Drone under a table / shelf (covered > 3 s), then pulled out | lockout, no start |
-| Operator leans over during the 5 s countdown | cancel (≥ 0.2 s covered), `enable` cleared, gesture locked out |
-| Drone picked up or placed by hand | gate fails (not level / not on ground): gesture not evaluated |
-| Start without the USB enable step | impossible (`enable` resets to 0 at boot and is cleared by every flight or abort) |
-| USB still plugged in (flight image) | gate fails: no start |
-| Up sensor dead (always "no target") | gesture never fires; in flight the hand-land gesture would be unavailable → use BLE land / e-stop |
-| Up sensor stuck "close" | lockout; the final check requires up clearance before arming |
+| `s` pressed with a check failing (USB, battery, tilt, held up, obstacle, external setpoints, parameters, ...) | refused, failing checks named; nothing happens |
+| `s` pressed twice, or the request repeated by the tool on a lossy link | one mission: a repeat (same token and nonce) gets the first answer; a second press after acceptance is refused (not IDLE) |
+| `s` from a status read before the drone re-entered IDLE (previous mission, abort, reboot) | refused (token) |
+| START that reaches the flight task late (> 0.5 s) | refused (expired), never acted on |
+| `s` while a mission is running, landing, or in DONE / FAULT | refused (state) |
+| Operator leans over during the 5 s countdown | cancel (≥ 0.2 s covered) → IDLE; a new `s` is needed |
+| Drone picked up or placed by hand | gate fails (not level / not on ground): refused |
+| USB still plugged in (flight image) | gate fails: refused |
+| Link lost after `s` | the mission runs on its own (as before); `l`/SPACE unavailable until reconnected; a hand above the drone still lands it |
+| Up sensor dead (always "no target") | the countdown cannot be cancelled by hand, and in flight the hand-land would be unavailable → use `l` / SPACE |
+| Up sensor stuck "close" | a start is cancelled in the countdown; the final check requires up clearance before arming |
 | Flying under a low object | up < 0.3 m → the core lands (safe direction) |
 | Hand used to land near spinning props | use a clipboard or BLE land instead |
 | Multiple drones, BLE land/e-stop to the wrong one | tool requires `--address` when several are in range; check `status` first |
@@ -818,11 +963,14 @@ occupies the one connection.
 | Front / back / right / up reading "no target" | – | treated as clear (nothing in range) |
 | Very close object (< ~4 cm) or weak target | driver reports "no target" | wall: counts as an invalid reading (HOVER); other sides: not detected, a limitation of `multiranger.filterMask` |
 | Weak/grazing echo flickering before takeoff | preflight hold | start blocked until clear ≥ 1 s; `diag` names the sensor |
-| Dead up sensor | gesture needs valid close readings | no start |
+| Dead up sensor | – ("no target" reads as clear) | no hand cancel / hand land: use `l` / SPACE |
 | Poor flow texture | core (A6), `squal` < 30 once above 0.1 m | LAND |
 | Low battery | < 3.8 V resting: no start. In flight: core (A6) < 3.2 V; power manager low | LAND |
-| Sensor task stalled | snapshot > 0.5 s old; the core sees the readings go stale | LAND |
+| Sensor task stalled | the flight task runs on the old snapshot: GL1 (> 50 ms) under contract; snapshot > 0.5 s old; the core sees the readings go stale | hold, LAND |
+| Flight task late (50–350 ms) | GL1, under contract | hold, LAND |
 | Flight task stalled | failsafe in the sensor task | failsafe landing |
+| A range reading far off (reflection, multipath, the wrong target) | G1c/G2c | once: counted, the median rejects it. Twice in a window: hold, LAND |
+| A range sensor consistently wrong (bias, scale) | **not detectable onboard** | EA1, validated against a tape (Stage 1, 5) |
 | Both app tasks stalled | supervisor: setpoint older than 2 s | motors off, locked. Also: BLE emergency stop, tumble cut-off |
 | Drift along or away from the wall | corridor geofence, speed 1 m/s, front/back/right clearance | LAND |
 | Drift toward the wall | wall channel | governor, RETREAT |
@@ -832,7 +980,7 @@ occupies the one connection.
 | Estimator or controller switched | status check | LAND |
 | External setpoints | commander priority | on the ground: start blocked. In flight: outranked |
 | Tumble / emergency stop | supervisor (motors already off) | FAULT |
-| Firmware assert | `assertFail()` stops motors and reboots | after reboot `enable = 0`: stays idle |
+| Firmware assert | `assertFail()` stops motors and reboots | after reboot: stays idle until a new START with the new boot's token |
 
 Known limitation: with only optical flow, x/y drift of the *estimate itself*
 is not observable. Toward the wall the left ToF sensor is the independent
@@ -930,32 +1078,33 @@ DFU never touches the nRF51 or the EEPROM (parameters, flight summary).
 
 ## 18. Starting a flight
 
-1. **Set up over USB**: battery in, power on, plug USB. `python3
-   tools/ahover_usb.py show` (or cfclient on `usb://0`): `image FLIGHT`,
-   `state IDLE`, `parameters consistent`. Set the `insp.*` parameters for the
-   stage (section 20) with `ahover_usb.py set ...`, then `ahover_usb.py set
-   ahover.enable=1` (red blink: USB connected). **Unplug USB.**
-2. **Connect the emergency link**: `python3 tools/ahover_ble.py --address
-   <ADDR> monitor` on the Mac (or nRF Connect on a phone). Confirm IDLE.
+1. **Parameters, if the stage needs any** (section 20): battery in, power on,
+   plug USB. `python3 tools/ahover_usb.py show` (or cfclient on `usb://0`):
+   `image FLIGHT`, `state IDLE`, `parameters consistent`; then
+   `ahover_usb.py set ...`. **Unplug USB** (a flight image refuses to start
+   while USB power is present). With the default parameters skip this step.
+2. **Connect**: `python3 tools/ahover_ble.py --address <ADDR> monitor` on the
+   Mac. Confirm the status line shows IDLE.
 3. **Place the drone**: level, textured floor, **wall on its left, parallel to
    it** (the heading it is placed with is "yaw 0" for the whole flight),
-   farther from the wall than the wall's D_FREE (0.85 m with the defaults) and
-   closer than 1.9 m. The contract line of `monitor` shows the wall margin the
-   core sees. Green 1 Hz blink = ready.
-4. **Gesture**: hand (or book) ~10 cm above the drone; after 1 s the green LED
-   turns solid; pull it away within 3 s total.
-5. **Step back** during the 5 s fast blink; keep a finger on SPACE. Then the
-   estimator resets, the final checks run, the drone arms and the core takes
-   off.
+   at least 0.5 m from the wall (A9; leave a few cm for drift during the
+   climb) and closer than 1.9 m. The contract line of `monitor` shows the wall margin the
+   core sees. Ready = green 1 Hz blink and `READY: press s` on the status
+   line; otherwise the failing checks are named there.
+4. **Start**: step back, keep a finger near SPACE, press `s`. The tool prints
+   the drone's answer (section 10.4); a refusal names its reason.
+5. **Stay back** during the 5 s fast blink (`l`, or a hand above the drone,
+   cancels). Then the estimator resets, the final checks run, the drone arms
+   and the core takes off.
 6. During flight: `l` (BLE land), a clipboard ≤ 0.3 m above the drone (land),
    or SPACE (emergency stop).
-7. After landing (green double blink): `python3 tools/ahover_ble.py --address
-   <ADDR> log --csv f1.csv` (or plug USB in and use `ahover_download_log.py`;
-   do not power off first), then check it (section 9). USB is still needed
-   before the next flight, to set `ahover.enable = 1`: the Bluetooth tool
-   deliberately does not offer that step. (It is a choice, not a barrier:
-   the nRF51 bridges all of CRTP without pairing, so a parameter write fits
-   through it like anything else. See the note in section 10.6.)
+7. After landing (green double blink, then IDLE after about 2 s): press `d`
+   to save the log (`insp_log_<time>.csv`), then check it (section 9). The
+   next `s` starts the next mission, in the same connection; it overwrites
+   the onboard log. (Without `monitor`: quit, `ahover_ble.py log --csv f1.csv`,
+   or USB and `ahover_download_log.py`; do not power off first.) To change
+   parameters between missions: quit `monitor`, plug USB, `ahover_usb.py set`,
+   unplug, reconnect.
 
 ## 19. Emergency intervention (existing hardware only)
 
@@ -991,7 +1140,7 @@ Summary:
 | Stage | Image, propellers | What it shows | Gate |
 |---|---|---|---|
 | 0 | – | host tests, both images build, flash backed up | all pass |
-| 1 | bench, off, USB | the core's margins against a tape measure; validity limits (range, yaw, tilt); data ages; step time | wall within 0.05 m, floor within 0.03 m |
+| 1 | bench, off, USB | the core's margins against a tape measure (EA1); validity limits (range, yaw, tilt); data ages, latency, step time | every reading within 5 % of the tape (`insp_sensor_accuracy.py`); latency within its bounds |
 | 2 | bench, off, battery + Bluetooth | the Bluetooth link (full-size packets, range, download identical to USB); then every mode and every safety response with the drone carried by hand (runs a–m) | every run shows the expected modes and reason; setpoints match the mode |
 | 3 | flight, off | motors, emergency stop, landing, takeoff timeout | 3/3 stops, 3/3 landings |
 | 4 | flight, **on** | first flight: low, 1.0 m standoff, no forward motion, 5 s | expected sequence, no RETREAT/HOVER, no guarantee broken |
@@ -1005,34 +1154,71 @@ every run from Stage 2 on: download the log, check it, plot it.
 
 Feeding back: the measured sensor errors, data ages, tracking errors and the
 wind at which the margins start to close go into `insp_default_params()` and
-the Webots model in the simulation repository; then copy the core again
-(section 2).
+the Webots model in the simulation repository, together with the A9 change
+(section 2); then copy the core again.
 
 ## 21. Verification status
 
 Done here, without hardware:
 
-* **The core is the simulation's**: checksums match commit `acf2cb8`; its own
-  76 unit-test checks pass on the copy.
-* **Platform modules**: 383 checks (gesture, preflight incl. parameter
+* **The core is the simulation's plus the A9 change** (section 2): checksums
+  match `CORE.sha256`; the simulation's unit tests, with the A9 additions,
+  pass on the copy (78 checks).
+* **Platform modules**: 516 checks (gesture, the START decision (token,
+  repeats, state, checks, age, token sequence), preflight incl. parameter
   consistency, envelope monitor, failsafe lander, clearance hold, range
   statistics, convergence, ring log incl. the parameter block and the
-  in-flight read guard, protocol incl. the live record in pieces).
-* **Adapter and whole flights**: 370 checks. A model drone (velocity follows
+  in-flight read guard, protocol incl. the live record in pieces; the
+  accuracy monitor driven through the core's own median window: spikes,
+  lasting errors, alternating outliers, physical fast approaches, the card
+  of bench run 2n, gaps,
+  judged and not; the latency monitor: bounds, new vs held readings, clock
+  wrap).
+* **Adapter and whole flights**: 464 checks. A model drone (velocity follows
   the setpoint with a lag; the same sensor snapshots, units, publish rates and
   ages as the firmware's) is flown by the real core through the real flight
   cycle (`ahoverHalFlightCycle`, the function the flight task calls). Covered:
   hold and land; fly to the end; the simulation's own 9 m mission; the
-  parameter sets of Stages 2, 4 and 6 (`HARDWARE_VALIDATION.md`); A9 refused;
-  wall reading lost; driver frozen; short dropout; A6 battery and flow; RETREAT;
-  sensed clearance broken; governor guarantee broken; non-finite output;
-  operator land; obstacle, end wall, estimator switch; takeoff timeout; landing
-  without the ranger; landing backstop.
+  parameter sets of Stages 2, 4 and 6 (`HARDWARE_VALIDATION.md`); A9 refused
+  at 0.4 m and accepted at 0.6 m; wall reading lost; driver frozen; short
+  dropout; A6 battery and flow; RETREAT; sensed clearance broken; governor
+  guarantee broken; non-finite output; a single wall outlier (counted, flight
+  goes on), a lasting wall or floor error (held, landed), a consistent 15 %
+  error (not detectable); a decision 80 ms late (held, landed), 40 ms late
+  (within), late during takeoff (not judged); operator land; obstacle, end
+  wall, estimator switch; takeoff timeout; landing without the ranger; landing
+  backstop. Every nominal flight also checks that no accuracy or latency
+  monitor fires.
+* **The real flight and link tasks** (`test_flight.c`, 530 checks):
+  `ahover_flight.c` and `ahover_link.c`, unchanged, compiled as a flight image
+  on the host against stand-ins for FreeRTOS, the supervisor, the commander,
+  the sensors and the app channel; a model drone flies; START and LAND reach
+  the drone as app-channel packets. Covered: boot to IDLE and READY; START
+  accepted and the full preflight sequence; START refused for USB, battery,
+  tilt, obstacle, held up, external setpoints, tumble, inconsistent
+  parameters and two at once (nothing happens, the drone stays in IDLE);
+  refused for a wrong or stale token, in PREFLIGHT, FLIGHT, TOUCHDOWN, DONE
+  and FAULT, as a repeat of
+  an accepted press (no second mission), and when the flight task is late
+  (PENDING, then EXPIRED, never acted on late); three and more missions in a
+  row with every mission variable, timer and monitor checked back at its
+  initial value in IDLE, and a log per mission; a contract violation
+  (accuracy: held, landed) followed by a clean mission, an A9 refusal (0.4 m)
+  followed by a clean mission; countdown cancelled over Bluetooth and by
+  hand, operator land in flight; the failsafe after a stalled flight task,
+  then a normal mission; the emergency stop (`91 03`) in flight after a
+  mission (motors off, FAULT, every later START refused: state), and in IDLE
+  and in the countdown (start aborted, every later START refused: the
+  SUPERVISOR check; nothing arms). 16 missions in all, no restart, one link.
 * **Tools against the C code**: the BLE decoders, the log decoder and
   `insp_check_flight.py` run on packets and log images written by the C tests;
-  the checker reaches the onboard verdict on all three sample flights, and
-  `insp_plot_flight.py` draws all three (its self-test checks the page against
-  the checker's judgements; the pages were looked at in light and dark mode).
+  the checker reaches the onboard verdict on all five sample flights (pass,
+  clearance, lost reading, accuracy, latency; its rebuilt accuracy check
+  agrees with the onboard monitor) and on a version 2 log, and
+  `insp_plot_flight.py` draws them (its self-test checks the page against
+  the checker's judgements; the pages were looked at in light and dark mode
+  before the accuracy and latency lanes were added).
+  `insp_sensor_accuracy.py`: the 5 % judgement, the CSV formats, time windows.
 * `ahover_usb.py`: argument parsing, log-block packing, the read-back
   comparison and the variable names against the firmware source. **It has
   never been connected to a drone**; the cflib calls match the installed
@@ -1047,11 +1233,20 @@ Done here, without hardware:
   ring, on the 20-byte characteristic, and with the automatic fallback to it;
   a log that changes during the download is rejected; records refused in
   flight; live records never assembled from two snapshots, with 10 % loss;
+  START: the result names read from `ahover_start.h`, the C-encoded replies,
+  accepted with lost answers (repeated, one mission), refused for checks,
+  token and state, PENDING answers waited out, never decided; `monitor`'s
+  keys driven once on a pseudo-terminal against the simulated drone (s, d,
+  SPACE; not part of `make`);
   the emergency stop by both ways in; a keepalive beside a download never
   overlapping a write. Runs under Python 3.9 and 3.15; the Bleak calls match
   the installed Bleak 3.1 API.
 * Bench and flight images compile with `-Werror`; the bench image's app
-  objects have no reference to `commanderSetSetpoint`.
+  objects have no reference to `commanderSetSetpoint`. After the A9, accuracy
+  and latency changes every app source (and the changed core files) was
+  compiled again for the STM32 with the firmware's own flags, bench and
+  flight, without a warning; the images were not relinked here (`make -j8`
+  rebuilds them).
 
 The model checks wiring, units, timing and every response path. It says
 nothing about flight dynamics, and its sensors are ideal apart from 0–2 mm of
@@ -1065,6 +1260,10 @@ jitter.
 * touchdown detection with the real ranger near the floor;
 * every threshold marked "placeholder" in the simulation (sensor error bounds,
   tilt and yaw limits, speed caps, A6 limits, d_min);
+* that the sensors meet 5 % on your wall and floor (EA1), and the drivers'
+  own measurement delay (AL1): Stage 1;
+* the latency bounds against the real scheduler (`insp.latMs` on the bench,
+  `insp.latMax` after each flight);
 * the cycle duration and stack use on the STM32;
 * the Bluetooth path on a real radio: that your Mac receives the "crtpdown"
   notifications (the tool falls back to the milestone-1 characteristic if
