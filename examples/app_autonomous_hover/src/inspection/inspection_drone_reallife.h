@@ -38,6 +38,7 @@ typedef struct {
   int down_steps, still_steps; /* landing: consecutive steps that look like touchdown */
   bool motors_stopped;         /* latched after touchdown; only insp_init clears it */
   float last_wall_margin, last_floor_margin; /* m, last valid margins (HOVER backs away from these) */
+  float land_wall;        /* m, landing: distance kept to the wall, carried on when the reading jumps away */
 } insp_drone_t;
 
 insp_params_t insp_default_params(void);

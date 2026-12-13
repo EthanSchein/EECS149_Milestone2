@@ -149,6 +149,12 @@ PARAM_ADD(PARAM_FLOAT, vMin, &ahoverInspParams.vMin)
 PARAM_ADD(PARAM_FLOAT, qMin, &ahoverInspParams.qMin)
 /** @brief A1: largest yaw from the takeoff heading at which the wall reading is trusted [deg] */
 PARAM_ADD(PARAM_FLOAT, psiMax, &ahoverInspParams.psiMaxDeg)
+/** @brief Measured wind along the wall [m/s]: the drone cannot sense it, so it must be told (contract W) */
+PARAM_ADD(PARAM_FLOAT, windAlong, &ahoverInspParams.windAlong)
+/** @brief Measured wind across, positive toward the wall [m/s] */
+PARAM_ADD(PARAM_FLOAT, windCross, &ahoverInspParams.windCross)
+/** @brief Measured vertical wind [m/s] */
+PARAM_ADD(PARAM_FLOAT, windVert, &ahoverInspParams.windVert)
 PARAM_GROUP_STOP(insp)
 
 /**
@@ -236,7 +242,7 @@ LOG_ADD(LOG_UINT8, monW, &ahoverInsp.monW)
 LOG_ADD(LOG_UINT8, monF, &ahoverInsp.monF)
 /** @brief Verdict of the last finished flight, on sensed data: 0 none, 1 PASS, 2 INCOMPLETE, 3 ASSUMPTION VIOLATED, 4 FAIL */
 LOG_ADD(LOG_UINT8, verdict, &ahoverInsp.verdict)
-/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall A9 threshold or standoff does not fit, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period, 6 5 % accuracy coarser than eps */
+/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall A9 threshold or standoff does not fit, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period, 6 5 % accuracy coarser than eps, 7 a buffer too small for contract W */
 LOG_ADD(LOG_UINT8, cfgBits, &ahoverInsp.cfgBits)
 /** @brief Steps under contract with an invalid wall margin */
 LOG_ADD(LOG_UINT16, incW, &ahoverInsp.incW)
@@ -274,4 +280,6 @@ LOG_ADD(LOG_UINT16, latMax, &ahoverInsp.latMaxMs)
 LOG_ADD(LOG_UINT16, e2eMaxW, &ahoverInsp.e2eMaxW)
 /** @brief GL2: largest floor publication-to-decision latency under contract this flight [ms] */
 LOG_ADD(LOG_UINT16, e2eMaxF, &ahoverInsp.e2eMaxF)
+/** @brief Contract W this flight, 1 = not met: bit 0 declared wind above a rating, 1 lean contradicts the declared wind, 2 wall movement off the command (G6w), 3 floor movement, 4 position estimate off the rangers (GP) */
+LOG_ADD(LOG_UINT8, windBits, &ahoverInsp.windBits)
 LOG_GROUP_STOP(insp)

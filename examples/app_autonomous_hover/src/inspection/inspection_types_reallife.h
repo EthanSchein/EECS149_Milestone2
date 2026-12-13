@@ -57,6 +57,8 @@ typedef struct {
   float land_still_speed; /* m/s, |vz| below this after land_max_time counts as touchdown */
   int land_down_steps;    /* consecutive steps of low floor reading before the motors stop */
   int land_still_steps;   /* consecutive still steps (after land_max_time) before the motors stop */
+  float land_wall_gain;   /* 1/s, landing: speed away from the wall per metre inside the standoff */
+  float land_wall_jump;   /* m, landing: a wall reading this much further away than expected is not the wall */
   float retreat_exit_margin; /* m, RETREAT -> GOVERNED once both margins are at least this */
   float a9_wall_min;      /* m, A9: smallest sensed wall margin at which governed flight may start
                              (the floor margin must still reach D_FREE) */

@@ -62,6 +62,10 @@ typedef struct {
   float vMin;        /* V, A6 battery                                        */
   float qMin;        /* A6 flow quality (motion.squal)                       */
   float psiMaxDeg;   /* deg, A1: largest yaw at which the wall beam is trusted */
+  /* The wind of this flight, measured by the operator (contract W), m/s */
+  float windAlong;   /* along the wall                                       */
+  float windCross;   /* + toward the wall                                    */
+  float windVert;
 } ahoverInspParams_t;
 
 /* Consistency problems found by ahoverHalBuildParams (log insp.cfgBits). Any
@@ -75,6 +79,8 @@ typedef struct {
 #define AHOVER_CFG_PERIOD        (1u << 5)  /* core step period differs from the platform's sample period  */
 #define AHOVER_CFG_ACCURACY      (1u << 6)  /* 5 % accuracy does not imply the core's eps at the RETREAT
                                                entry margin (d_min + eps), on either channel              */
+#define AHOVER_CFG_WIND          (1u << 7)  /* a buffer not above eps + AHOVER_WIND_TRACK_OVER_MPS/alpha: the
+                                               containment argument (contract W) does not close            */
 
 /** Platform mission defaults plus the core's own defaults. */
 void ahoverHalParamsDefault(ahoverInspParams_t* u);
@@ -191,7 +197,7 @@ typedef struct {
   insp_drone_t drone;        /* the core                                     */
   ahoverHalWatch_t watch;
   ahoverMonitor_t monitor;   /* platform envelope                            */
-  ahoverContracts_t contracts; /* platform contracts: accuracy, latency      */
+  ahoverContracts_t contracts; /* platform contracts: accuracy, latency, wind */
   bool landRequested;        /* a landing has started; its reason is settled */
   bool landingSafety;        /* ... and it is not the normal end of the mission */
   bool coreLanded;           /* ... and the core chose it itself (a contract) */
@@ -279,6 +285,14 @@ uint8_t ahoverHalFlags(const insp_drone_t* d, bool motorsOff, bool landRequested
 
 /* Mode value in telemetry while the core is not flying the drone. */
 #define AHOVER_INSP_MODE_NONE    0xFFu
+
+/* insp.windBits: contract W so far this flight, 1 = not met. */
+#define AHOVER_WINDBIT_DECLARED  (1u << 0)  /* declared wind above a rating            */
+#define AHOVER_WINDBIT_LEAN      (1u << 1)  /* the lean contradicts the declared wind  */
+#define AHOVER_WINDBIT_WALL      (1u << 2)  /* G6w: movement off the command, wall     */
+#define AHOVER_WINDBIT_FLOOR     (1u << 3)  /* ... floor                               */
+#define AHOVER_WINDBIT_POS       (1u << 4)  /* GP: position estimate off the rangers   */
+uint8_t ahoverHalWindBits(const ahoverHalFlight_t* f);
 
 /** Age of a reading at the step, in ms, limited to 0..255. */
 uint8_t ahoverHalAgeMs(float now, float stamp);

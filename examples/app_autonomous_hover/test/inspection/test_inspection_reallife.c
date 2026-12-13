@@ -329,6 +329,49 @@ static void test_modes(void) {
     CHECK(out.motors_off);
   }
 
+  /* Landing keeps its distance from the wall: away from it inside the standoff, never toward it */
+  insp_init(&d, &P, t);
+  d.mode = INSP_MODE_LAND;
+  d.mode_since = t;
+  static const struct { float wall, vy; } LANDING[] = {
+      {0.50f, 0.0f},                  /* at the standoff */
+      {0.45f, -0.1f},                 /* inside it: gain 2 */
+      {0.40f, -0.2f},
+      {0.30f, -0.3f},                 /* limited to max_retreat */
+      {1.00f, -0.3f},                 /* the beam slips under the wall: not believed ... */
+      {INSP_RANGE_INVALID_M, -0.3f},  /* ... nor is a lost reading */
+      {0.35f, -0.3f},                 /* the wall again */
+      {0.40f, -0.2f},
+      {0.45f, -0.1f},
+  };
+  /* The median of 3 follows one reading late; give each value three. */
+  for (unsigned k = 0; k < sizeof(LANDING) / sizeof(LANDING[0]); k++) {
+    for (int i = 0; i < 3; i++) {
+      t += 0.1f;
+      in = base_in(t, LANDING[k].wall, 0.4f);
+      in.vz_est = -0.15f;
+      insp_step(&d, &in, &out);
+      CHECK(out.vy <= 0.0f && NEAR(out.vz, -P.land_rate));
+    }
+    CHECK(NEAR(out.vy, LANDING[k].vy));
+  }
+  /* Blind, the velocity estimate carries the distance on: 1 s at 0.1 m/s away from the wall */
+  for (int i = 0; i < 10; i++) {
+    t += 0.1f;
+    in = base_in(t, INSP_RANGE_INVALID_M, 0.4f);
+    in.vz_est = -0.15f;
+    in.vy_est = -0.1f;
+    insp_step(&d, &in, &out);
+  }
+  CHECK(NEAR(d.land_wall, 0.55f) && out.vy == 0.0f);
+  /* On the ground it does not push, whatever the wall reads */
+  for (int i = 0; i < 3; i++) {
+    t += 0.1f;
+    in = base_in(t, 0.2f, 0.03f);
+    insp_step(&d, &in, &out);
+  }
+  CHECK(out.vy == 0.0f && d.wall.valid && d.wall.margin < 0.3f);
+
   /* One false low reading while landing, right after a gap in the data, must not stop the motors */
   insp_init(&d, &P, t);
   d.mode = INSP_MODE_LAND;

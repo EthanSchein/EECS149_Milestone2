@@ -52,6 +52,15 @@ endif
 ifneq ($(INSP_FLOW_LOW_STEPS),)
 ccflags-y += -DAHOVER_FLOW_LOW_STEPS=$(INSP_FLOW_LOW_STEPS)
 endif
+ifneq ($(INSP_WIND_ALONG),)
+ccflags-y += -DAHOVER_CFG_WIND_ALONG_MPS=$(INSP_WIND_ALONG)
+endif
+ifneq ($(INSP_WIND_CROSS),)
+ccflags-y += -DAHOVER_CFG_WIND_CROSS_MPS=$(INSP_WIND_CROSS)
+endif
+ifneq ($(INSP_WIND_VERT),)
+ccflags-y += -DAHOVER_CFG_WIND_VERT_MPS=$(INSP_WIND_VERT)
+endif
 ifeq ($(INSP_NO_BATTERY),1)
 ccflags-y += -DAHOVER_BATTERY_CHECKS=0
 endif

@@ -198,6 +198,13 @@ typedef struct {
 /* Flight envelope, latched from the inspection params when PREFLIGHT starts */
 /* ------------------------------------------------------------------------ */
 
+/* The wind of a flight, measured by the operator; m/s (contract W). */
+typedef struct {
+  float along;        /* along the wall                                      */
+  float cross;        /* + toward the wall                                   */
+  float vert;
+} ahoverWind_t;
+
 /* What the platform needs to know about the mission to bound it. The control
  * law itself lives in the core's insp_params_t. */
 typedef struct {
@@ -208,4 +215,5 @@ typedef struct {
   float cruiseMps;    /* forward speed along the wall                        */
   float endXM;        /* distance to fly along the wall                      */
   float doneHoldS;    /* time to hold the end position before landing        */
+  ahoverWind_t wind;
 } ahoverPlan_t;

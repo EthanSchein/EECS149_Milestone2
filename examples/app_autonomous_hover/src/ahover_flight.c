@@ -973,6 +973,7 @@ static void publishCore(bool preview) {
   ahoverInsp.latMaxMs = sat16((int)pc->lat.pipeMaxMs);
   ahoverInsp.e2eMaxW = sat16((int)pc->lat.e2eMaxMs[AHOVER_CH_WALL]);
   ahoverInsp.e2eMaxF = sat16((int)pc->lat.e2eMaxMs[AHOVER_CH_FLOOR]);
+  ahoverInsp.windBits = ahoverHalWindBits(&flight);
   ahoverInsp.retreats = sat8(d->retreat_count);
   ahoverInsp.hovers = sat8(d->hover_count);
   /* The monitors start at a huge value: -1 means "no step under contract". */
@@ -1058,6 +1059,19 @@ static void finishFlight(void) {
               (pc->lat.violated[AHOVER_CH_WALL] || pc->lat.violated[AHOVER_CH_FLOOR]) ? "VIOLATED" : "ok",
               (unsigned)pc->lat.pipeMaxMs, AHOVER_LAT_PIPE_MAX_MS, (unsigned)pc->lat.e2eMaxMs[AHOVER_CH_WALL],
               (unsigned)pc->lat.e2eMaxMs[AHOVER_CH_FLOOR], AHOVER_LAT_E2E_MAX_MS);
+  const ahoverWindMon_t* wm = &pc->wind;
+  const ahoverWind_t* wd = &flight.plan.wind;
+  DEBUG_PRINT("  AW wind %s: declared along %.1f cross %.1f vertical %.1f m/s (rated %.1f), largest 1 s lean %.1f deg (<= %.1f)\n",
+              ahoverWindKnown(wd, wm) ? "ok" : "NOT MET", (double)wd->along, (double)wd->cross, (double)wd->vert,
+              (double)AHOVER_WIND_RATED_HORIZ_MPS, (double)wm->leanMaxDeg, (double)AHOVER_WIND_LEAN_MAX_DEG);
+  DEBUG_PRINT("  G6w movement %s: closer than commanded by wall %.2f floor %.2f m/s (<= %.2f), short by %.2f / %.2f (<= %.2f)\n",
+              ahoverWindMoveOk(wm) ? "ok" : "NOT MET", (double)wm->ch[AHOVER_CH_WALL].overMax,
+              (double)wm->ch[AHOVER_CH_FLOOR].overMax, (double)AHOVER_WIND_TRACK_OVER_MPS,
+              (double)wm->ch[AHOVER_CH_WALL].shortMax, (double)wm->ch[AHOVER_CH_FLOOR].shortMax,
+              (double)AHOVER_WIND_TRACK_SHORT_MPS);
+  DEBUG_PRINT("  GP position estimate: off the rangers by up to wall %.2f floor %.2f m (<= %.2f)\n",
+              (double)wm->ch[AHOVER_CH_WALL].posErrMax, (double)wm->ch[AHOVER_CH_FLOOR].posErrMax,
+              (double)AHOVER_WIND_POS_ERR_M);
 }
 
 static bool supervisorStoppedFlight(const ahoverSystemStatus_t* sys) {

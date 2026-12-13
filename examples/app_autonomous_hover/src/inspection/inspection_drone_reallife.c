@@ -41,6 +41,8 @@ insp_params_t insp_default_params(void) {
   p.land_still_speed = 0.03f;
   p.land_down_steps = 3;   /* outlasts one false reading in the 3-sample window */
   p.land_still_steps = 10; /* 1 s: in the air, vz can pass through zero */
+  p.land_wall_gain = 2.0f; /* 1/s: a 0.2 m/s push settles 0.1 m inside the standoff (flight 2026-12-12 15:43) */
+  p.land_wall_jump = 0.06f; /* per reading: 5 % of 0.5 m, plus the 3 cm the drone can move between two */
   p.retreat_exit_margin = 0.4f;
   p.a9_wall_min = 0.5f; /* the standoff; was D_FREE (0.85 m). Above the RETREAT entry (d_min + eps) */
   p.end_x = 9.0f;
@@ -96,6 +98,28 @@ void insp_init(insp_drone_t *d, const insp_params_t *p, float now) {
   d->down_steps = d->still_steps = 0;
   d->motors_stopped = false;
   d->last_wall_margin = d->last_floor_margin = 1e9f;
+  d->land_wall = 1e9f;
+}
+
+/* Sideways command while landing: away from the wall or zero, never toward it.
+
+   Distance: the wall reading, as long as it continues from the previous one. A reading that jumps
+   away is ignored (below about 0.35 m the beam can pass under the wall's face into a recess:
+   flights of 2026-12-12); so is a lost one. The last distance is then carried on with the velocity
+   estimate. A reading that jumps closer is believed.
+
+   Not on the ground: there the drone cannot follow, and the controller would wind up a lean. */
+static float landing_wall_cmd(insp_drone_t *d, const insp_hal_in_t *in) {
+  const insp_params_t *p = &d->p;
+  if (isfinite(in->vy_est)) /* a broken estimate is itself a reason to land */
+    d->land_wall -= in->vy_est * p->T;
+  if (d->wall.valid && d->wall.margin < d->land_wall + p->land_wall_jump)
+    d->land_wall = d->wall.margin;
+  const bool in_air = d->floor.valid ? d->floor.margin > p->land_cutoff : in->vz_est < -p->land_still_speed;
+  float cmd = p->land_wall_gain * (d->land_wall - (p->wall.d_min + p->wall.buffer));
+  if (!in_air || !(cmd < 0.0f))
+    return 0.0f;
+  return cmd < -p->wall.max_retreat ? -p->wall.max_retreat : cmd;
 }
 
 static void set_mode(insp_drone_t *d, insp_mode_t m, float now) {
@@ -210,6 +234,10 @@ void insp_step(insp_drone_t *d, const insp_hal_in_t *in, insp_hal_out_t *out) {
       break;
   }
 
+  /* Where the landing starts from, whoever asks for it and whenever. */
+  if (d->mode != INSP_MODE_LAND && d->mode != INSP_MODE_REFUSED)
+    d->land_wall = d->last_wall_margin;
+
   /* ---- Actuation ---- */
   switch (d->mode) {
     case INSP_MODE_TAKEOFF:
@@ -250,8 +278,10 @@ void insp_step(insp_drone_t *d, const insp_hal_in_t *in, insp_hal_out_t *out) {
          down: a valid floor reading near zero, or (without the ranger) after land_max_time with
          no vertical motion (touchdown). A timer alone cut the motors 4.7 m up (15 m/s run 001).
          Either sign must last several steps, because the motors then stay off: a reading that
-         goes invalid after touchdown must not restart them. */
-      insp_velocity_action(0.0f, 0.0f, p->land_rate, yaw_rate, out);
+         goes invalid after touchdown must not restart them.
+         Sideways it keeps its distance from the wall: with a zero command the drone slid from
+         0.41 m to 0.15 m on the way down (flight of 2026-12-12 15:43). */
+      insp_velocity_action(0.0f, landing_wall_cmd(d, in), p->land_rate, yaw_rate, out);
       {
         bool ranger_says_down = d->floor.valid && d->floor.margin <= p->land_cutoff;
         bool touchdown = now - d->mode_since > p->land_max_time && absf(in->vz_est) < p->land_still_speed;

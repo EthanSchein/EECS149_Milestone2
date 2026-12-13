@@ -969,13 +969,14 @@ static void testRing(void) {
     u.cruise = 0.5f;
     u.endX = 9.0f;
     u.wBuf = 0.45f;
+    u.windCross = 1.5f;
     insp_params_t p;
     ahoverPlan_t plan;
     ahoverHalBuildParams(&u, &p, &plan);
     ahoverHalLogParams(&p, &plan, &meta.params);
   }
-  enum { PREFIX = 32 + 136 };
-  CHECK_EQ(AHOVER_LOG_PARAM_COUNT, 34);           /* version 3: 28 of version 2, then the new contracts' */
+  enum { PREFIX = 32 + 176 };
+  CHECK_EQ(AHOVER_LOG_PARAM_COUNT, 44);           /* version 4: 28 of version 2, 34 of version 3, then the wind contract's */
 
   CHECK_EQ(r.capacity, CAP);
   CHECK_EQ(ahoverRingImageSize(&r), PREFIX + CAP * 60);
@@ -1012,9 +1013,9 @@ static void testRing(void) {
   /* Which reads reach the records (refused while flying), and which only the
    * header and the parameter block (always allowed). */
   CHECK(!ahoverRingTouchesRecords(&r, 0, 32));
-  CHECK(!ahoverRingTouchesRecords(&r, 32, 136));
-  CHECK(!ahoverRingTouchesRecords(&r, 144, 24));            /* ends exactly at the first record */
-  CHECK(ahoverRingTouchesRecords(&r, 145, 24));
+  CHECK(!ahoverRingTouchesRecords(&r, 32, 176));
+  CHECK(!ahoverRingTouchesRecords(&r, PREFIX - 24, 24));            /* ends exactly at the first record */
+  CHECK(ahoverRingTouchesRecords(&r, PREFIX - 23, 24));
   CHECK(ahoverRingTouchesRecords(&r, PREFIX, 1));
   CHECK(ahoverRingTouchesRecords(&r, 0, 255));
   CHECK(ahoverRingTouchesRecords(&r, size - 1, 1));
@@ -1025,7 +1026,7 @@ static void testRing(void) {
   ahoverLogHeader_t h;
   memcpy(&h, image, sizeof(h));
   CHECK_EQ(h.magic, AHOVER_LOG_MAGIC);
-  CHECK_EQ(h.version, 3);
+  CHECK_EQ(h.version, 4);
   CHECK_EQ(h.headerSize, PREFIX);
   CHECK_EQ(h.recordSize, 60);
   ahoverLogParams_t lp;
@@ -1038,6 +1039,10 @@ static void testRing(void) {
   CHECK(lp.v[AHOVER_LOG_PARAM_A9_WALL] == 0.5f && lp.v[AHOVER_LOG_PARAM_ACC_REL_ERR] == AHOVER_ACC_REL_ERR);
   CHECK(lp.v[AHOVER_LOG_PARAM_ACC_SPEED] == AHOVER_ACC_SPEED_MPS && lp.v[AHOVER_LOG_PARAM_ACC_SLACK] == AHOVER_ACC_SLACK_M);
   CHECK(fabsf(lp.v[AHOVER_LOG_PARAM_LAT_PIPE_MAX] - 0.050f) < 1e-6f && fabsf(lp.v[AHOVER_LOG_PARAM_LAT_E2E_MAX] - 0.150f) < 1e-6f);
+  /* Version 4: the wind contract. */
+  CHECK(lp.v[AHOVER_LOG_PARAM_WIND_CROSS] == 1.5f && lp.v[AHOVER_LOG_PARAM_WIND_ALONG] == 0.0f);
+  CHECK(lp.v[AHOVER_LOG_PARAM_WIND_RATED_CROSS] == AHOVER_WIND_RATED_CROSS_MPS);
+  CHECK(lp.v[AHOVER_LOG_PARAM_WIND_TRACK_OVER] == AHOVER_WIND_TRACK_OVER_MPS && lp.v[AHOVER_LOG_PARAM_WIND_POS_ERR] == AHOVER_WIND_POS_ERR_M);
   CHECK_EQ(h.capacity, CAP);
   CHECK_EQ(h.count, CAP);
   CHECK_EQ(h.oldestIndex, 30 % CAP);

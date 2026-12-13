@@ -101,6 +101,8 @@ typedef struct {
   uint16_t latMaxMs;     /* largest on a judged step this flight */
   uint16_t e2eMaxW;      /* publication -> decision of new wall readings, largest this flight, ms (GL2) */
   uint16_t e2eMaxF;      /* same, floor                         */
+  uint8_t  windBits;     /* contract W, 1 = not met: bit 0 declared wind above a rating, 1 lean
+                            contradicts it, 2 wall movement, 3 floor movement, 4 position estimate */
 } ahoverInspTlm_t;
 
 extern ahoverParams_t ahoverParams;

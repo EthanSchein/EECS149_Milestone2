@@ -146,7 +146,8 @@ static void testParams(void) {
    * 0.30 m and it lands on the wall's RETREAT entry (0.25 m): RETREAT would
    * end the moment it began. Refused, not flown. */
   u.fBuf = 0.15f;
-  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), AHOVER_CFG_RETREAT_EXIT);
+  /* (And 0.15 m is too small a buffer for the wind contract: 0.03 + 0.15.) */
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), AHOVER_CFG_RETREAT_EXIT | AHOVER_CFG_WIND);
   /* A wider one leaves the simulation's value alone. */
   ahoverHalParamsDefault(&u);
   u.wBuf = 0.8f;
@@ -398,6 +399,9 @@ typedef struct {
   uint32_t leftFrozenFromMs;                /* driver task stops publishing */
   uint32_t downLostFromMs;
   uint32_t vbatLowFromMs;
+  float recessBelowZ, recessM;  /* below this height the wall is further away (a gap under its face) */
+  bool vyEstBlind;              /* the flow sensor does not see sideways motion */
+  float leanDeg;                /* steady roll, as a side wind needs */
   bool noLift;                  /* the motors cannot lift the drone */
   bool vzEstStuck;              /* the vertical velocity estimate never settles */
   /* Measurement errors: a reading = true distance x scale + error (m) */
@@ -449,6 +453,9 @@ static void worldPublish(world_t* w) {
   const uint32_t t = w->nowMs;
   if (t % 100 == 70 && !within(t, w->leftFrozenFromMs, NEVER)) {
     float range = w->leftScale * (w->wallY - w->y) / cosf(w->yawDeg * DEG);    /* the beam is along body y */
+    if (w->z < w->recessBelowZ) {
+      range += w->recessM;
+    }
     if (within(t, w->leftErrFromMs, w->leftErrToMs)) {
       range += w->leftErrM;
     }
@@ -523,6 +530,11 @@ static ahoverSnapshot_t worldSnapshot(world_t* w) {
   s.vy = w->vy;
   s.vz = w->vzEstStuck ? -0.1f : w->vz;
   s.yaw = w->yawDeg;
+  s.roll = w->leanDeg;
+  if (w->vyEstBlind) {
+    s.vy = 0.0f;
+    s.y = 0.0f;
+  }
   s.varZ = 0.0002f;
   s.estimateFinite = true;
   s.flowSqual = w->squal;
@@ -786,7 +798,10 @@ static void testFlightCorridor(void) {
     CHECK(r.minWall > 1.25f && r.minFloor > 0.45f);
     CHECK_EQ(f.drone.retreat_count + f.drone.hover_count, 0);
     CHECK_EQ(allMonitorBits(&f), 0);
-    CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
+    /* 0.15 m/s toward the wall is what the wind contract allows; with the
+     * readings' delay the model drone is just beyond it: noticed, flown on. */
+    CHECK_EQ(ahoverHalWindBits(&f), gust[i] > 0.0f ? AHOVER_WINDBIT_WALL : 0);
+    CHECK_EQ(ahoverHalVerdict(&f), gust[i] > 0.0f ? AHOVER_VERDICT_ASSUMPTION : AHOVER_VERDICT_PASS);
   }
 }
 
@@ -822,7 +837,10 @@ static void testFlightNarrow(float endX) {
     CHECK(r.minWall > 0.30f && r.maxZ < 0.90f);
     CHECK_EQ(f.drone.retreat_count + f.drone.hover_count, 0);
     CHECK_EQ(allMonitorBits(&f), 0);
-    CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
+    /* 0.15 m/s toward the wall is what the wind contract allows; with the
+     * readings' delay the model drone is just beyond it: noticed, flown on. */
+    CHECK_EQ(ahoverHalWindBits(&f), gust[i] > 0.0f ? AHOVER_WINDBIT_WALL : 0);
+    CHECK_EQ(ahoverHalVerdict(&f), gust[i] > 0.0f ? AHOVER_VERDICT_ASSUMPTION : AHOVER_VERDICT_PASS);
   }
 }
 
@@ -844,8 +862,9 @@ static void testFlightA9Refused(void) {
   CHECK(f.drone.a9_checked && !f.drone.a9_ok);
   CHECK_EQ(f.drone.mode, INSP_MODE_REFUSED);
   CHECK_EQ(r.modeCycles[INSP_MODE_GOVERNED], 0);       /* governed flight never began */
-  CHECK(r.maxAbsVy == 0.0f);                           /* and it never moved toward the wall */
-  CHECK(NEAR(r.minWall, 0.40f, 0.01f));
+  CHECK(r.cmdAtLandStart.vy <= 0.0f);                  /* and it never moved toward the wall ... */
+  CHECK(r.minWall > 0.39f);
+  CHECK(w.wallY - w.y > 0.45f && w.wallY - w.y < 0.52f);   /* ... but back to the standoff on the way down */
   CHECK(r.endZ < 0.05f);
   CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
 
@@ -1018,7 +1037,8 @@ static void testFlightRetreat(void) {
   CHECK_EQ(allMonitorBits(&f), 0);                     /* so no guarantee broke */
   CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);      /* and the mission went on */
   CHECK(NEAR(r.wallAtLandStart, 0.50f, 0.05f));        /* back on the standoff */
-  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_INCOMPLETE);
+  CHECK_EQ(ahoverHalWindBits(&f), AHOVER_WINDBIT_WALL);       /* no guarantee broke, but the gust was beyond contract W */
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
 }
 
 static void testFlightClearance(void) {
@@ -1509,6 +1529,216 @@ static void writeFlightLog(const char* path, world_t* w, const ahoverInspParams_
   }
 }
 
+/* ---- the landing and the wall -------------------------------------------- */
+
+static float landMaxVy, landVyOnGround;
+static uint32_t pushFromLandingMs;
+
+/* Push toward the wall from the moment the landing starts, and watch what the
+ * landing asks for. f->cmd is the command of the previous cycle. */
+static void hookLanding(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
+  (void)ext;
+  (void)t;
+  if (f->stepMode != INSP_MODE_LAND) {
+    return;
+  }
+  if (pushFromLandingMs == NEVER) {
+    pushFromLandingMs = w->nowMs;
+    w->gustFromMs = w->nowMs;
+  }
+  if (f->cmd.vy > landMaxVy) {
+    landMaxVy = f->cmd.vy;
+  }
+  if (w->z <= 0.0f && f->drone.down_steps > 0 && fabsf(f->cmd.vy) > landVyOnGround) {
+    landVyOnGround = fabsf(f->cmd.vy);
+  }
+}
+
+static void testFlightLandingWall(void) {
+  printf("flight: the landing keeps its distance from the wall\n");
+  /* The flight of 2026-12-12 15:43 slid toward the wall at about 0.2 m/s, from
+   * 0.41 m at the start of the landing to 0.15 m. Other flights saw the
+   * reading jump to about 1 m below 0.35 m height. */
+  for (int variant = 0; variant < 6; variant++) {
+    world_t w;
+    worldInit(&w, 1.00f);
+    w.gustVy = (variant == 0 || variant == 3) ? 0.0f : (variant == 5) ? -0.20f : 0.20f;   /* 3: the jump alone */
+    if (variant == 2 || variant == 3) {
+      w.recessBelowZ = 0.35f;
+      w.recessM = 0.50f;
+    }
+    w.vyEstBlind = (variant == 4);
+    ahoverInspParams_t u;
+    ahoverHalParamsDefault(&u);
+    u.cruise = 0.2f;
+    u.endX = 1.5f;
+    u.missionS = 25.0f;
+    ahoverHalFlight_t f;
+    flown_t r;
+    landMaxVy = landVyOnGround = 0.0f;
+    pushFromLandingMs = NEVER;
+    fly(&w, &f, &u, &r, 60.0f, hookLanding);
+    const float end = w.wallY - w.y;
+    CHECK(r.landed && f.reason == AHOVER_REASON_MISSION_COMPLETE);
+    CHECK(r.endZ < 0.05f);
+    CHECK(landMaxVy == 0.0f);                         /* never toward the wall */
+    CHECK(landVyOnGround == 0.0f);                    /* no push while standing */
+    CHECK(r.minWall > 0.37f);                         /* 0.2 m/s / gain 2 inside the standoff */
+    if (variant == 0 || variant == 3) {
+      CHECK(end > 0.47f && end < 0.56f);              /* nor wandering off: no chase after the jump */
+    }
+    CHECK(r.durationS - r.landStartS < 6.0f);         /* as long as ever */
+    CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);   /* the landing is not under contract */
+  }
+}
+
+/* ---- contract W: wind ---------------------------------------------------- */
+
+static ahoverWindIn_t windIn(float margin, float pos, float cmd) {
+  const ahoverWindIn_t in = { .judged = true,
+                              .margin = { margin, 0.5f },
+                              .valid = { true, true },
+                              .pos = { pos, 0.5f },
+                              .cmd = { cmd, 0.0f } };
+  return in;
+}
+
+/* 1 s of governed flight commanded at @p cmd, the margin closing at @p real
+ * and the position estimate seeing @p est. */
+static void windSecond(ahoverWindMon_t* m, float cmd, float real, float est, float leanDeg) {
+  memset(m, 0, sizeof(*m));
+  for (int k = 0; k <= AHOVER_WIND_WINDOW_STEPS; k++) {
+    ahoverWindIn_t in = windIn(1.0f - real * 0.1f * (float)k, est * 0.1f * (float)k, cmd);
+    m->ch[0].prevCmd = cmd;
+    in.rollDeg = leanDeg * 0.6f;
+    in.pitchDeg = -leanDeg * 0.8f;
+    ahoverWindStep(m, &in);
+  }
+}
+
+static void testWindMonitor(void) {
+  printf("contract W: ratings, movement, position estimate, lean\n");
+  ahoverWindMon_t m;
+
+  /* Movement: the bounds of the AirSim contract, over a window. */
+  windSecond(&m, 0.20f, 0.20f, 0.20f, 0.0f);
+  CHECK(m.ch[0].windows == 1 && m.ch[1].windows == 1 && ahoverWindMoveOk(&m));
+  windSecond(&m, 0.20f, 0.20f + AHOVER_WIND_TRACK_OVER_MPS - 0.01f, 0.2f, 0.0f);
+  CHECK(ahoverWindMoveOk(&m));
+  windSecond(&m, 0.20f, 0.20f + AHOVER_WIND_TRACK_OVER_MPS + 0.01f, 0.2f, 0.0f);
+  CHECK(!ahoverWindMoveOk(&m) && m.ch[0].over == 1 && m.ch[0].shortfall == 0 && m.ch[1].over == 0);
+  windSecond(&m, 0.20f, 0.20f - AHOVER_WIND_TRACK_SHORT_MPS + 0.01f, 0.2f, 0.0f);
+  CHECK(ahoverWindMoveOk(&m));
+  windSecond(&m, 0.20f, 0.20f - AHOVER_WIND_TRACK_SHORT_MPS - 0.01f, 0.2f, 0.0f);
+  CHECK(!ahoverWindMoveOk(&m) && m.ch[0].shortfall == 1 && m.ch[0].over == 0);
+
+  /* Position estimate: 0.3 m off the ranger. */
+  windSecond(&m, 0.0f, 0.0f, AHOVER_WIND_POS_ERR_M - 0.01f, 0.0f);
+  CHECK(m.ch[0].posMisses == 0);
+  windSecond(&m, 0.0f, 0.0f, AHOVER_WIND_POS_ERR_M + 0.01f, 0.0f);
+  CHECK(m.ch[0].posMisses == 1 && ahoverWindMoveOk(&m));
+
+  /* Lean, in any direction. */
+  const ahoverWind_t calm = { 0.0f, 0.0f, 0.0f };
+  windSecond(&m, 0.0f, 0.0f, 0.0f, AHOVER_WIND_LEAN_MAX_DEG - 0.1f);
+  CHECK(m.leanOver == 0 && NEAR(m.leanMaxDeg, AHOVER_WIND_LEAN_MAX_DEG - 0.1f, 0.01f) && ahoverWindKnown(&calm, &m));
+  windSecond(&m, 0.0f, 0.0f, 0.0f, AHOVER_WIND_LEAN_MAX_DEG + 0.1f);
+  CHECK(m.leanOver == 1 && !ahoverWindKnown(&calm, &m));
+
+  /* An invalid margin, or a step outside governed flight, abandons the window. */
+  memset(&m, 0, sizeof(m));
+  for (int k = 0; k < 40; k++) {
+    ahoverWindIn_t in = windIn(1.0f - 0.05f * (float)k, 0.0f, 0.0f);     /* 0.5 m/s, uncommanded */
+    in.valid[0] = (k % 8) != 7;
+    ahoverWindStep(&m, &in);
+  }
+  CHECK(m.ch[0].windows == 0 && m.ch[1].windows == 3);
+  memset(&m, 0, sizeof(m));
+  for (int k = 0; k < 40; k++) {
+    ahoverWindIn_t in = windIn(1.0f - 0.05f * (float)k, 0.0f, 0.0f);
+    in.judged = false;
+    in.rollDeg = 10.0f;
+    ahoverWindStep(&m, &in);
+  }
+  CHECK(m.ch[0].windows == 0 && m.ch[1].windows == 0 && m.leanOver == 0 && m.ch[0].posMisses == 0);
+
+  /* Ratings: horizontal (position), cross and vertical (movement). */
+  const float rated = AHOVER_WIND_RATED_CROSS_MPS;
+  ahoverWind_t wd = { 0.0f, -rated, rated };
+  CHECK(ahoverWindPosRated(&wd) && ahoverWindMoveRated(&wd));
+  wd.along = 0.1f;                                    /* each component inside, the speed not */
+  CHECK(!ahoverWindPosRated(&wd) && ahoverWindMoveRated(&wd));
+  wd = (ahoverWind_t){ 0.0f, 0.0f, -rated - 0.01f };
+  CHECK(ahoverWindPosRated(&wd) && !ahoverWindMoveRated(&wd));
+  wd = (ahoverWind_t){ 0.0f, NAN, 0.0f };
+  CHECK(!ahoverWindPosRated(&wd) && !ahoverWindMoveRated(&wd));
+
+  /* Parameters: declared wind is limited, defaults to none, and the buffers
+   * must leave room for what the movement guarantee allows. */
+  insp_params_t p;
+  ahoverPlan_t plan;
+  ahoverInspParams_t u;
+  ahoverHalParamsDefault(&u);
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), 0);
+  CHECK(plan.wind.along == 0.0f && plan.wind.cross == 0.0f && plan.wind.vert == 0.0f);
+  CHECK(p.wall.buffer > p.wall.eps + AHOVER_WIND_TRACK_OVER_MPS / p.wall.alpha);
+  u.windAlong = -100.0f;
+  u.windCross = NAN;
+  u.windVert = 1.0f;
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), 0);
+  CHECK(plan.wind.along == -AHOVER_WIND_DECLARED_MAX_MPS && plan.wind.cross == 0.0f && plan.wind.vert == 1.0f);
+  ahoverHalParamsDefault(&u);
+  u.wBuf = 0.19f;                                     /* < 0.05 + 0.15 */
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_WIND, AHOVER_CFG_WIND);
+  ahoverHalParamsDefault(&u);
+  u.alpha = 0.5f;                                     /* the same push goes twice as far in */
+  CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_WIND, AHOVER_CFG_WIND);
+}
+
+static void testFlightWind(void) {
+  printf("flight: wind: still air holds; a side wind is noticed; declared above the rating\n");
+  world_t w;
+  ahoverInspParams_t u;
+  ahoverHalFlight_t f;
+  flown_t r;
+
+  for (int variant = 0; variant < 5; variant++) {
+    worldInit(&w, 1.00f);
+    ahoverHalParamsDefault(&u);
+    u.cruise = 0.2f;
+    u.endX = 1.5f;
+    u.missionS = 25.0f;
+    uint8_t expect = 0;
+    switch (variant) {
+      case 1:                                         /* steady push toward the wall, unannounced */
+        w.gustFromMs = w.nowMs + 6000;
+        w.gustVy = 0.20f;
+        expect = AHOVER_WINDBIT_WALL;
+        break;
+      case 2:                                         /* the position holds, at the price of a lean */
+        w.leanDeg = 6.0f;
+        expect = AHOVER_WINDBIT_LEAN;
+        break;
+      case 3:                                         /* announced, above the rating; nothing happens */
+        u.windCross = 2.0f;
+        expect = AHOVER_WINDBIT_DECLARED;
+        break;
+      case 4:                                         /* announced, within it */
+        u.windCross = AHOVER_WIND_RATED_CROSS_MPS;
+        break;
+      default:
+        break;
+    }
+    fly(&w, &f, &u, &r, 60.0f, NULL);
+    CHECK(r.landed && f.reason == AHOVER_REASON_MISSION_COMPLETE);     /* counted, never acted on */
+    CHECK_EQ(ahoverHalWindBits(&f), expect);
+    CHECK_EQ(ahoverHalVerdict(&f), expect ? AHOVER_VERDICT_ASSUMPTION : AHOVER_VERDICT_PASS);
+    CHECK_EQ(allMonitorBits(&f), 0);
+    CHECK(r.minWall > 0.25f);
+    CHECK(f.contracts.wind.ch[0].windows >= 5 && f.contracts.wind.ch[1].windows >= 5);
+  }
+}
+
 static void testFlightLogs(void) {
   printf("flight logs for the offline checker\n");
   world_t w;
@@ -1524,6 +1754,18 @@ static void testFlightLogs(void) {
   u.missionS = 30.0f;
   writeFlightLog("build/sample_flight_pass.raw", &w, &u, &f, &r, NULL);
   CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
+
+  /* A steady side wind, declared above the rating: run excluded. */
+  worldInit(&w, 1.00f);
+  w.gustFromMs = w.nowMs + 5000;
+  w.gustVy = 0.20f;
+  ahoverHalParamsDefault(&u);
+  u.cruise = 0.2f;
+  u.endX = 1.5f;
+  u.missionS = 30.0f;
+  u.windCross = 2.0f;
+  writeFlightLog("build/sample_flight_wind.raw", &w, &u, &f, &r, NULL);
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_ASSUMPTION);
 
   /* Pushed into the wall: clearance latched, FAIL. */
   worldInit(&w, 1.20f);
@@ -1588,6 +1830,9 @@ int main(void) {
   testFlightEnvelope();
   testFlightTakeoffTimeout();
   testFlightLandingWithoutRanger();
+  testFlightLandingWall();
+  testWindMonitor();
+  testFlightWind();
   testFlightLogs();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? EXIT_FAILURE : EXIT_SUCCESS;

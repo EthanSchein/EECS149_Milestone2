@@ -312,6 +312,45 @@ _Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_F
  * assumes (README section 7). */
 #define AHOVER_LAT_E2E_MAX_MS          (AHOVER_SAMPLE_PERIOD_MS + AHOVER_LAT_PIPE_MAX_MS)
 
+/* Contract W, wind (from the AirSim assurance case,
+ * examples/contracts/drone_actuation.contract; mapping in README section 4.3).
+ *
+ * The wind of this flight, as measured by the OPERATOR: the drone has no wind
+ * sensor. m/s; along the wall, toward the wall (+), vertical. */
+#ifndef AHOVER_CFG_WIND_ALONG_MPS
+#define AHOVER_CFG_WIND_ALONG_MPS      0.0
+#endif
+#ifndef AHOVER_CFG_WIND_CROSS_MPS
+#define AHOVER_CFG_WIND_CROSS_MPS      0.0
+#endif
+#ifndef AHOVER_CFG_WIND_VERT_MPS
+#define AHOVER_CFG_WIND_VERT_MPS       0.0
+#endif
+#define AHOVER_WIND_DECLARED_MAX_MPS   20.0f
+/* Ratings: the wind up to which the guarantees below are claimed. The
+ * simulated drone's were 6 m/s horizontal (VIO_WIND_LIMIT), 5 m/s cross and
+ * 2 m/s vertical; they belong to a far heavier airframe. This drone has only
+ * flown in still indoor air, so that is what is claimed: 0.5 m/s. Raise them
+ * from the fan flights (HARDWARE_VALIDATION Stage 7), not by choice. */
+#define AHOVER_WIND_RATED_HORIZ_MPS    0.5f
+#define AHOVER_WIND_RATED_CROSS_MPS    0.5f
+#define AHOVER_WIND_RATED_VERT_MPS     0.5f
+/* Onboard evidence against the declared wind: the mean lean over a window. A
+ * steady wind needs a steady lean. Largest in three flights without a fan: 2.5
+ * deg. It cannot see light wind: 4 deg is very roughly 1 to 3 m/s. */
+#define AHOVER_WIND_LEAN_MAX_DEG       4.0f
+/* Guarantees, in m/s over a window (the AirSim contract's track_err_*, stated
+ * there per step: the rangers do not resolve one 0.1 s step).
+ *   OVER   closer to a surface than commanded. Safety rests on this one:
+ *          buffer > eps + OVER/alpha (AHOVER_CFG_WIND). Flown: 0.07 at most.
+ *   SHORT  less progress than commanded. Flown: 0.18 at most. */
+#define AHOVER_WIND_TRACK_OVER_MPS     0.15f
+#define AHOVER_WIND_TRACK_SHORT_MPS    0.25f
+#define AHOVER_WIND_WINDOW_STEPS       10
+/* Position estimate against the rangers since governed flight began, m (the
+ * AirSim contract's EPS). Flown: 0.23 at most. */
+#define AHOVER_WIND_POS_ERR_M          0.30f
+
 /* ------------------------------------------------------------------------ */
 /* Setpoint limits, external control and failsafe                            */
 /* ------------------------------------------------------------------------ */

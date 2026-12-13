@@ -143,18 +143,19 @@ HARDWARE_VALIDATION.md       the staged procedure on the drone: commands, expect
 
 `src/inspection/` is `controllers_shared/c_based/inspection_reallife/` of the
 simulation repository (`nilpatel-ucb/crazyflie-inspection-sim`) at commit
-`acf2cb8`, with **three changes**:
+`acf2cb8`, with **four changes**:
 
 | Change | Files | Why |
 |---|---|---|
 | A9's wall threshold is a parameter, `a9_wall_min` = **0.5 m** (the standoff). It was the wall's D_FREE, 0.85 m (standoff + max_rate/alpha + eps). The floor still needs its D_FREE, 0.73 m | `inspection_types_reallife.h`, `inspection_drone_reallife.c/.h`; the core test's refusal case moved from 0.6 m to 0.45 m, plus a check that 0.5 m now starts | the minimum initial clearance requirement was lowered to 0.5 m. 0.5 m is outside the RETREAT margin (0.25 m), so governed flight still starts in GOVERNED, and at the standoff the governor's cap is zero: it never closes in from there |
 | The height from which takeoff judges the flow quality (A6) is a parameter, `q_from` = **0.1 m**, as before. `make INSP_FLOW_FROM=0.25` raises it (at most 0.3 m). The battery half of A6 is still judged from 0.1 m | `inspection_types_reallife.h`, `inspection_drone_reallife.c` | the flow sensor is out of focus near the floor: two flights on 2026-12-12 landed at 0.11 and 0.14 m, probably for a low flow quality reading (battery 3.36 V or more). The cost: up to that height the drone climbs without a check that it can see its sideways speed |
 | A6 needs `q_steps` consecutive low flow quality readings = **1**, as before. `make INSP_FLOW_LOW_STEPS=5` raises it (at most 5, 0.5 s). The limit, 30, is unchanged | `inspection_types_reallife.h`, `inspection_drone_reallife.c/.h` | with the motors running the quality flickers: flight of 2026-12-12 14:59, above 0.1 m, typically 50 but 4 of 26 readings at 18-24, never two in a row; one of them ended the flight. The cost: a sensor that really is blind lands the drone 0.4 s later |
+| The landing keeps its distance from the wall: inside the standoff it moves **away** at `land_wall_gain` = 2 /s × the shortfall, at most 0.3 m/s; never toward the wall, and not on the ground. It was a zero sideways command. A wall reading that jumps away by more than `land_wall_jump` = 0.06 m, or is lost, is replaced by the last distance carried on with the velocity estimate | `inspection_types_reallife.h`, `inspection_drone_reallife.c/.h`; 38 more checks in the core test | flight of 2026-12-12 15:43: the drone slid from 0.41 m to 0.15 m on the way down. The jump rule: in three other flights the reading went from 0.5 m to about 1 m below 0.45 m height, where the wall has a gap. Against a 0.2 m/s push it settles 0.4 m from the wall |
 
 **Make the same changes in the simulation and re-run its runs there**: until
 then the code that flies differs from the code that passed in Webots by these
 changes. `make -C test` verifies the copy against `src/inspection/CORE.sha256`
-and runs the simulation's unit tests (78 checks with the A9 additions) on it.
+and runs the simulation's unit tests (116 checks with the additions) on it.
 
 To change the controller or a contract: change it in the simulation, run its
 tests and runs there, copy the files again, regenerate `CORE.sha256`
@@ -183,7 +184,7 @@ What one core step does (every 100 ms, `insp_step`):
 | RETREAT | a margin drops to 0.25 m (wall) or 0.23 m (floor) | backs away, still moving forward; back to GOVERNED at 0.4 m |
 | HOVER | either margin invalid for more than 3 steps | stops; backs away from a surface last seen inside the standoff; back to GOVERNED when both readings return |
 | DONE | `endX` reached | holds position |
-| LAND | HOVER for 2 s, floor lost during takeoff, A6, **or the platform asks** | descends at 0.15 m/s; motors off for good on touchdown |
+| LAND | HOVER for 2 s, floor lost during takeoff, A6, **or the platform asks** | descends at 0.15 m/s, moving away from the wall if it is inside the standoff; motors off for good on touchdown |
 
 Numbers are the defaults of `insp_default_params()`.
 
@@ -245,7 +246,7 @@ marked [check] there), now answered from the firmware source:**
 | 1, 2 | Range sensors: accuracy | A1/A2: reading in range and fresh; tilt ≤ 35°; yaw ≤ 20° (wall). AS: speed along the beam ≤ 1 m/s. **EA1: every valid reading within 5 % of the true distance**; EA2: a flat, matte, continuous target | G1c/G2c: the margin the governor uses rests on readings consistent with 5 % accuracy | A1/A2 **onboard, every step** (core); AS by the envelope; **EA1/EA2 validated experimentally** (4.1). G1c/G2c **onboard, every step** (platform), and rebuilt offline from the log |
 | 3 | Margin estimate | – | median of recent readings; invalid when older than 0.2 s | unit tests |
 | 5 | Governor (G5) | – | cap, max rate, full rate when far, prev, next | **onboard, every step**, and recomputed offline from the log |
-| 6 | Flight response (G6) | wind within rating, battery, flow quality (A6) | moves at the commanded speed within 0.15 m/s | A6 **onboard** with real values. Wind is not sensed. G6: onboard **proxy** on the Kalman velocity, counted only |
+| 6 | Flight response (G6) | wind within rating, battery, flow quality (A6) | moves at the commanded speed within 0.15 m/s | A6 **onboard** with real values. Wind: **contract W** (4.3), on the distance really moved. G6: onboard **proxy** on the Kalman velocity, counted only |
 | 9 | Whole drone | room at the start (**A9: ≥ 0.5 m to the wall**, ≥ D_FREE = 0.73 m to the floor), and the above | never within 0.2 m of wall or floor (G9) | A9 and G9 **onboard, on sensed margins**. On the true distance: **not evaluable** onboard |
 | L | End-to-end latency | AL1: a driver publishes a measurement within one of its periods of taking it (**experimental**). AL2: a reading is used for at most 2T = 0.2 s (the core's freshness rule) | GL1: acquisition → decision ≤ 50 ms. GL2: publication → decision ≤ 150 ms for every new reading | AL2 **onboard** (core). GL1, GL2 **onboard, every step** (platform). AL1 validated experimentally (4.2) |
 
@@ -271,7 +272,8 @@ platform envelope and the failsafe.
   ±0.28 m/s around a zero setpoint, against a tolerance of 0.15 m/s: expect
   misses. They are counted (`insp.trkW`, `insp.trkF`), not acted on, as in the
   simulation; use them to fit `track_err`.
-- **Wind** (assumption of contract 6). A test condition: note the fan setting.
+- **Wind** (assumption of contract 6). Measured by you and declared (4.3); the
+  drone can only contradict it, by its lean.
 - **True yaw relative to the wall** (part of A1). Yaw is gyro-integrated from
   the takeoff heading; with the Flow deck it has no absolute reference.
 - **Floor ranger status** (part of A2). The driver does not expose it.
@@ -355,8 +357,49 @@ decision takes no time: GL1 0 ms, GL2 30 ms (wall) and 15 ms (floor).
 
 Why hold and land: a late decision was computed for where the drone was a
 while ago, and a closing command is what ages badly; the core's LAND needs
-neither fresh data nor horizontal motion. GL1 is the part the app controls and
+no fresh data: it only ever moves away from the wall. GL1 is the part the app controls and
 usually trips first; GL2 is the end-to-end statement the error budget needs.
+
+### 4.3 Wind (contract W)
+
+Taken from the AirSim assurance case
+(`examples/contracts/drone_actuation.contract`, at the top of the ScenicProver
+artifact), where the simulated drone's wind is drawn per episode and the
+corridor property is split into known wind conditions (proved) and unknown
+ones (tested):
+
+| AirSim contract | On the drone | Checked by |
+|---|---|---|
+| assumptions: `windAlong² + windCross² ≤ 6²` (position), `windCross² ≤ 5²`, `windVert² ≤ 2²` (actuation) | **AW**: the same three conditions on the wind **you measured and declared** (`insp.windAlong/Cross/Vert`, `make INSP_WIND_CROSS=…`, or `--wind` afterwards). Ratings **0.5 m/s** each | the numbers: onboard. The wind: an anemometer. Onboard evidence against it: a mean lean above 4° over 1 s |
+| `RatedWindActuationAccuracy`: each step the drone closes by its commanded distance, within `track_err` below and `track_err_upper` above the larger of this and the previous command | **G6w**, wall and floor: the same inequality over **1 s** of governed flight, measured by the rangers. At most 0.15 m/s closer than commanded, 0.25 m/s short | onboard (`ahoverWindStep`), and rebuilt offline |
+| `VioPositionAccuracy`: position within 0.3 m of the truth | **GP**: the position estimate and the rangers agree within 0.3 m on the distance moved since governed flight began | the same; reported only |
+| `CorridorContainmentKnownConds`: inside every rating, never within `d_min` | G9, with AW, A1/A2, EA1 and A6 held: "Containment: kept, inside the known wind conditions" | G9 onboard on sensed margins; the combination in the checker |
+| `CorridorContainmentUnknownConds`: the same property outside a rating, tested only | the same line, "OUTSIDE the known wind conditions": nothing is claimed, the flight is one test of it | the checker |
+| the proof's condition `MARGIN_BUFFER > EPS + TRACK_ERR_UPPER/ALPHA` | wall 0.30 > 0.05 + 0.15, floor 0.30 > 0.03 + 0.15. Parameters that break it are refused (`insp.cfgBits` bit 7) | onboard, before the start |
+
+Differences, and why:
+
+* **The ratings are not the simulation's.** 6, 5 and 2 m/s belong to a far
+  heavier drone. This one has flown in still indoor air only, so nothing above
+  0.5 m/s is claimed. Stage 7 (fan and anemometer) is what can raise
+  `AHOVER_WIND_RATED_*`.
+* **1 s, not one step.** The rangers do not resolve the movement of one 0.1 s
+  step. The per-step inequality, summed, gives the one checked here; it would
+  miss an overshoot that reverses within the second.
+* **The lean test only sees strong wind**: 4° is very roughly 1 to 3 m/s for
+  an airframe this size (an estimate, not measured). Light wind that was not
+  declared goes unnoticed unless it moves the drone.
+* **GP is not part of the verdict**: here the margins come from the rangers,
+  not from the position estimate. It also grows with the distance flown if the
+  takeoff heading is not parallel to the wall.
+* **The proof was not redone.** The Lean proof covers the AirSim drone, with
+  its constants. Here the structure and the buffer condition are the same, and
+  the component guarantees are monitored instead of proved.
+
+Nothing lands because of contract W. AW or G6w not met: verdict `ASSUMPTION
+VIOLATED`. Measured in the three flights of 2026-12-12 that reached GOVERNED,
+without a fan: lean at most 2.5°; G6w at most 0.07 m/s closer and 0.18 m/s
+short; GP at most 0.23 m.
 
 ## 5. The platform around the core
 
@@ -547,6 +590,7 @@ START is accepted, again for every mission; reset on reboot.
 | `vMin` | 3.2 | 3.0–3.7 | A6 battery V |
 | `qMin` | 30 | 0–150 | A6 flow quality |
 | `psiMax` | 20 | 5–45 | A1 yaw limit, degrees |
+| `windAlong`, `windCross`, `windVert` | 0 | ±20 | the wind you measured, m/s; cross + toward the wall (4.3) |
 
 Bold defaults are the platform's, chosen small for first flights
 (`ahover_config.h`; `make INSP_CRUISE=0.3 INSP_END_X=3 INSP_MISSION_S=15`
@@ -597,7 +641,8 @@ cycle, µs), `wallAge`, `floorAge` (ms), `minWall`, `minFloor` (smallest sensed
 margin under contract, −1 = none), `accW`, `accF` (accuracy outliers),
 `latMs` (acquisition → decision of the latest step, ms; also on the ground),
 `latMax`, `e2eMaxW`, `e2eMaxF` (largest GL1 / GL2 values under contract this
-flight, ms).
+flight, ms), `windBits` (contract W, 1 = not met: 0 declared wind above a
+rating, 1 lean, 2 wall movement, 3 floor movement, 4 position estimate).
 
 `ahover` — platform status: `state`, `reason`, `pfPhase`, `startTok` (start
 token, section 10.4), `startReady` (1 = IDLE and every gate check passes), `pfFailed`
@@ -618,8 +663,8 @@ attitude; battery; and the core's view of that step: mode, flags, both margins,
 both governor commands, the setpoint sent, the monitor bits (the core's and
 the platform's) and the age of the wall and floor readings. The **parameter
 set the flight used** is stored with it, including A9's wall threshold and the
-accuracy and latency bounds (log version 3; the tools still read version 2
-logs, and judge their A9 against the 0.85 m that firmware used). 350 records =
+accuracy, latency and wind bounds (log version 4; the tools still read versions
+2 and 3, and judge them by the contracts their firmware had). 350 records =
 35 s; when full the oldest are overwritten.
 
 ```sh
@@ -1016,7 +1061,9 @@ make -j8 AHOVER_FLIGHT=1 INSP_CRUISE=0.2 INSP_END_X=2.0 INSP_MISSION_S=25 INSP_W
 # Flown on 2026-12-12 (1.5 m at 0.5 m from the wall, verdict PASS on sensed data):
 #   INSP_CRUISE=0.2 INSP_END_X=1.5 INSP_MISSION_S=25 INSP_WALL=0.5 INSP_FLOW_FROM=0.25 INSP_FLOW_LOW_STEPS=5 INSP_NO_BATTERY=1
 # Seen in that flight: the battery fell to 2.71 V (charge it, leave INSP_NO_BATTERY out), and while holding position and
-# landing the drone slid about 0.35 m toward the wall, touching down 0.15 m from it (the wall governor is off in LAND).
+# landing the drone slid about 0.35 m toward the wall, touching down 0.15 m from it. The landing has since been changed
+# to keep its distance (section 2); that change has not flown yet.
+# INSP_WIND_ALONG=, INSP_WIND_CROSS=, INSP_WIND_VERT= : the wind measured at the flight line, m/s (section 4.3)
 ```
 
 Prerequisites: Arm GNU toolchain, `dfu-util`, GNU `coreutils`/`gnu-sed`
@@ -1183,10 +1230,10 @@ the Webots model in the simulation repository, together with the A9 change
 
 Done here, without hardware:
 
-* **The core is the simulation's plus the three changes** (section 2): checksums
-  match `CORE.sha256`; the simulation's unit tests, with the A9 additions,
-  pass on the copy (78 checks).
-* **Platform modules**: 554 checks (gesture, the START decision (token,
+* **The core is the simulation's plus the four changes** (section 2): checksums
+  match `CORE.sha256`; the simulation's unit tests, with the additions,
+  pass on the copy (116 checks).
+* **Platform modules**: 559 checks (gesture, the START decision (token,
   repeats, state, checks, age, token sequence), preflight incl. parameter
   consistency, envelope monitor, failsafe lander, clearance hold, range
   statistics, convergence, ring log incl. the parameter block and the
@@ -1196,7 +1243,7 @@ Done here, without hardware:
   of bench run 2n, gaps,
   judged and not; the latency monitor: bounds, new vs held readings, clock
   wrap).
-* **Adapter and whole flights**: 599 checks. A model drone (velocity follows
+* **Adapter and whole flights**: 727 checks. A model drone (velocity follows
   the setpoint with a lag; the same sensor snapshots, units, publish rates and
   ages as the firmware's) is flown by the real core through the real flight
   cycle (`ahoverHalFlightCycle`, the function the flight task calls). Covered:
@@ -1209,7 +1256,9 @@ Done here, without hardware:
   error (not detectable); a decision 80 ms late (held, landed), 40 ms late
   (within), late during takeoff (not judged); operator land; obstacle, end
   wall, estimator switch; takeoff timeout; landing without the ranger; landing
-  backstop. Every nominal flight also checks that no accuracy or latency
+  backstop; landing pushed toward the wall at 0.2 m/s, with and without a gap
+  low in the wall, and with the flow sensor blind to it; wind: still air, a
+  side push, a lean, declared inside and above the rating. Every nominal flight also checks that no accuracy or latency
   monitor fires.
 * **The real flight and link tasks** (`test_flight.c`, 670 checks, and
   86 with the options `INSP_FLOW_FROM=0.25 INSP_FLOW_LOW_STEPS=5
@@ -1243,9 +1292,9 @@ Done here, without hardware:
   2 s, and never without the ToF.
 * **Tools against the C code**: the BLE decoders, the log decoder and
   `insp_check_flight.py` run on packets and log images written by the C tests;
-  the checker reaches the onboard verdict on all five sample flights (pass,
+  the checker reaches the onboard verdict on all six sample flights (pass, wind,
   clearance, lost reading, accuracy, latency; its rebuilt accuracy check
-  agrees with the onboard monitor) and on a version 2 log, and
+  agrees with the onboard monitor) and on version 2 and 3 logs, and
   `insp_plot_flight.py` draws them (its self-test checks the page against
   the checker's judgements; the pages were looked at in light and dark mode
   before the accuracy and latency lanes were added).

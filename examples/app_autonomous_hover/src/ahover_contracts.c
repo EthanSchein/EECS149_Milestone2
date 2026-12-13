@@ -1,6 +1,6 @@
 /**
  * ahover_contracts.c - The platform's own contracts: sensor accuracy and
- * end-to-end latency. See ahover_contracts.h.
+ * end-to-end latency, wind. See ahover_contracts.h.
  *
  * Comparisons are written so that a NaN counts as a violation.
  */
@@ -149,7 +149,119 @@ void ahoverLatencyStep(ahoverLatencyMon_t* m, uint32_t acqMs, const uint32_t pub
 }
 
 /* ------------------------------------------------------------------------ */
-/* Both                                                                      */
+/* Wind (AW, G6w, GP)                                                        */
+/* ------------------------------------------------------------------------ */
+
+#define WINDOW_S ((float)(AHOVER_WIND_WINDOW_STEPS * AHOVER_SAMPLE_PERIOD_MS) * 0.001f)
+
+static bool insideRating(float sumOfSquares, float rated) {
+  return sumOfSquares <= rated * rated;
+}
+
+bool ahoverWindPosRated(const ahoverWind_t* wind) {
+  return insideRating(wind->along * wind->along + wind->cross * wind->cross, AHOVER_WIND_RATED_HORIZ_MPS);
+}
+
+bool ahoverWindMoveRated(const ahoverWind_t* wind) {
+  return insideRating(wind->cross * wind->cross, AHOVER_WIND_RATED_CROSS_MPS) &&
+         insideRating(wind->vert * wind->vert, AHOVER_WIND_RATED_VERT_MPS);
+}
+
+bool ahoverWindKnown(const ahoverWind_t* wind, const ahoverWindMon_t* m) {
+  return ahoverWindPosRated(wind) && ahoverWindMoveRated(wind) && m->leanOver == 0;
+}
+
+bool ahoverWindMoveOk(const ahoverWindMon_t* m) {
+  for (int ch = 0; ch < AHOVER_CH_COUNT; ch++) {
+    if (m->ch[ch].over != 0 || m->ch[ch].shortfall != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static void moveStep(ahoverMoveMon_t* m, bool judged, bool valid, float margin, float pos, float cmd) {
+  /* The margin now is the result of the commands up to the previous step. */
+  if (!valid) {
+    m->steps = 0;
+  } else if (m->steps == AHOVER_WIND_WINDOW_STEPS) {
+    const float dt = (float)AHOVER_SAMPLE_PERIOD_MS * 0.001f;
+    const float moved = m->startMargin - margin;
+    const float over = (moved - m->capSum * dt) / WINDOW_S;
+    const float shortfall = (m->cmdSum * dt - moved) / WINDOW_S;
+    m->steps = 0;
+    m->windows++;
+    if (over > m->overMax) {
+      m->overMax = over;
+    }
+    if (shortfall > m->shortMax) {
+      m->shortMax = shortfall;
+    }
+    if (!(over <= AHOVER_WIND_TRACK_OVER_MPS)) {
+      m->over++;
+    }
+    if (!(shortfall <= AHOVER_WIND_TRACK_SHORT_MPS)) {
+      m->shortfall++;
+    }
+  }
+
+  if (judged && valid) {
+    if (m->steps == 0) {
+      m->startMargin = margin;
+      m->cmdSum = 0.0f;
+      m->capSum = 0.0f;
+    }
+    m->cmdSum += cmd;
+    m->capSum += (cmd > m->prevCmd) ? cmd : m->prevCmd;
+    m->steps++;
+
+    if (!m->haveRef) {
+      m->haveRef = true;
+      m->refMargin = margin;
+      m->refPos = pos;
+    }
+    const float err = fabsf((pos - m->refPos) - (m->refMargin - margin));
+    if (err > m->posErrMax) {
+      m->posErrMax = err;
+    }
+    if (!(err <= AHOVER_WIND_POS_ERR_M)) {
+      m->posMisses++;
+    }
+  } else {
+    m->steps = 0;
+  }
+  m->prevCmd = cmd;
+}
+
+void ahoverWindStep(ahoverWindMon_t* m, const ahoverWindIn_t* in) {
+  for (int ch = 0; ch < AHOVER_CH_COUNT; ch++) {
+    moveStep(&m->ch[ch], in->judged, in->valid[ch], in->margin[ch], in->pos[ch], in->cmd[ch]);
+  }
+
+  if (!in->judged) {
+    m->leanSteps = 0;
+    return;
+  }
+  if (m->leanSteps == 0) {
+    m->rollSum = 0.0f;
+    m->pitchSum = 0.0f;
+  }
+  m->rollSum += in->rollDeg;
+  m->pitchSum += in->pitchDeg;
+  if (++m->leanSteps == AHOVER_WIND_WINDOW_STEPS) {
+    const float lean = sqrtf(m->rollSum * m->rollSum + m->pitchSum * m->pitchSum) / (float)AHOVER_WIND_WINDOW_STEPS;
+    m->leanSteps = 0;
+    if (lean > m->leanMaxDeg) {
+      m->leanMaxDeg = lean;
+    }
+    if (!(lean <= AHOVER_WIND_LEAN_MAX_DEG)) {
+      m->leanOver++;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* All                                                                       */
 /* ------------------------------------------------------------------------ */
 
 void ahoverContractsReset(ahoverContracts_t* c) {
@@ -157,6 +269,7 @@ void ahoverContractsReset(ahoverContracts_t* c) {
     ahoverAccuracyReset(&c->acc[ch]);
   }
   ahoverLatencyReset(&c->lat);
+  memset(&c->wind, 0, sizeof(c->wind));
 }
 
 void ahoverContractsStep(ahoverContracts_t* c, const insp_drone_t* d, const insp_hal_in_t* in,

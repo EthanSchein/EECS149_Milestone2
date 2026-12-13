@@ -50,6 +50,9 @@ void ahoverHalParamsDefault(ahoverInspParams_t* u) {
   u->vMin      = p.v_min;
   u->qMin      = p.q_min;
   u->psiMaxDeg = p.psi_max * RAD_TO_DEG;
+  u->windAlong = (float)(AHOVER_CFG_WIND_ALONG_MPS);
+  u->windCross = (float)(AHOVER_CFG_WIND_CROSS_MPS);
+  u->windVert  = (float)(AHOVER_CFG_WIND_VERT_MPS);
 }
 
 static void buildChannel(insp_channel_params_t* c, float alpha, float dMin, float buffer, float rate) {
@@ -105,6 +108,11 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   plan->endXM      = p->end_x;
   plan->doneHoldS  = ahoverClampOr(u->doneHoldS, 0.0f, AHOVER_DONE_HOLD_MAX_S, d.doneHoldS);
 
+  const float windMax = AHOVER_WIND_DECLARED_MAX_MPS;
+  plan->wind.along = ahoverClampOr(u->windAlong, -windMax, windMax, d.windAlong);
+  plan->wind.cross = ahoverClampOr(u->windCross, -windMax, windMax, d.windCross);
+  plan->wind.vert  = ahoverClampOr(u->windVert, -windMax, windMax, d.windVert);
+
   uint8_t bad = 0;
   /* A9 is checked once, when the floor margin first reaches the takeoff
    * height, and needs valid readings with the floor margin beyond its D_FREE
@@ -140,6 +148,12 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   const float k = AHOVER_ACC_REL_ERR / (1.0f - AHOVER_ACC_REL_ERR);
   if (!(k * wallEntry <= p->wall.eps) || !(k * floorEntry <= p->floor.eps)) {
     bad |= AHOVER_CFG_ACCURACY;
+  }
+  /* The AirSim proof's condition on the buffer: sensing error plus what the
+   * movement guarantee allows beyond the command, in both channels. */
+  const float overshoot = AHOVER_WIND_TRACK_OVER_MPS / alpha;
+  if (!(p->wall.buffer > p->wall.eps + overshoot) || !(p->floor.buffer > p->floor.eps + overshoot)) {
+    bad |= AHOVER_CFG_WIND;
   }
   return bad;
 }
@@ -326,7 +340,9 @@ ahoverVerdict_t ahoverHalVerdict(const ahoverHalFlight_t* f) {
   /* An accuracy outlier is a reading that broke the 5 % assumption (EA1/EA2),
    * even when the median kept it out of the margin. */
   const bool assumptionsOk = d->a9_ok && !d->a6_violated && d->mon_wall.inconclusive_steps == 0 &&
-                             d->mon_floor.inconclusive_steps == 0 && ahoverContractsOutliers(&f->contracts) == 0;
+                             d->mon_floor.inconclusive_steps == 0 && ahoverContractsOutliers(&f->contracts) == 0 &&
+                             ahoverWindKnown(&f->plan.wind, &f->contracts.wind) &&
+                             ahoverWindMoveOk(&f->contracts.wind);
   if (!guaranteesOk) {
     return AHOVER_VERDICT_FAIL;
   }
@@ -458,6 +474,19 @@ void ahoverHalFlightCycle(ahoverHalFlight_t* f, const ahoverSnapshot_t* s, uint3
     f->landingSafety = true;
     f->cmd.motorsOff = true;
   }
+
+  /* ---- 5. Contract W: what the drone did with the commands it was sent ---- */
+  const insp_drone_t* d = &f->drone;
+  const ahoverWindIn_t wind = {
+    .judged = (f->stepMode == INSP_MODE_GOVERNED) || (f->stepMode == INSP_MODE_RETREAT),
+    .rollDeg = s->roll,
+    .pitchDeg = s->pitch,
+    .margin = { d->wall.margin, d->floor.margin },
+    .valid = { d->wall.valid, d->floor.valid },
+    .pos = { s->y, -s->z },
+    .cmd = { f->cmd.vy, -f->cmd.vz },
+  };
+  ahoverWindStep(&f->contracts.wind, &wind);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -478,6 +507,19 @@ uint8_t ahoverHalMonitorBits(const insp_monitor_t* m) {
 uint8_t ahoverHalChannelBits(const ahoverHalFlight_t* f, ahoverChannel_t ch) {
   const insp_monitor_t* m = (ch == AHOVER_CH_WALL) ? &f->drone.mon_wall : &f->drone.mon_floor;
   return (uint8_t)(ahoverHalMonitorBits(m) | ahoverContractsBits(&f->contracts, ch));
+}
+
+uint8_t ahoverHalWindBits(const ahoverHalFlight_t* f) {
+  const ahoverWindMon_t* m = &f->contracts.wind;
+  const ahoverMoveMon_t* w = &m->ch[AHOVER_CH_WALL];
+  const ahoverMoveMon_t* fl = &m->ch[AHOVER_CH_FLOOR];
+  uint8_t b = 0;
+  if (!ahoverWindPosRated(&f->plan.wind) || !ahoverWindMoveRated(&f->plan.wind)) { b |= AHOVER_WINDBIT_DECLARED; }
+  if (m->leanOver != 0)                     { b |= AHOVER_WINDBIT_LEAN; }
+  if (w->over != 0 || w->shortfall != 0)    { b |= AHOVER_WINDBIT_WALL; }
+  if (fl->over != 0 || fl->shortfall != 0)  { b |= AHOVER_WINDBIT_FLOOR; }
+  if (w->posMisses != 0 || fl->posMisses != 0) { b |= AHOVER_WINDBIT_POS; }
+  return b;
 }
 
 uint8_t ahoverHalFlags(const insp_drone_t* d, bool motorsOff, bool landRequested, bool preview) {
@@ -552,6 +594,16 @@ void ahoverHalLogParams(const insp_params_t* p, const ahoverPlan_t* plan, ahover
   v[AHOVER_LOG_PARAM_ACC_SLACK]         = AHOVER_ACC_SLACK_M;
   v[AHOVER_LOG_PARAM_LAT_PIPE_MAX]      = (float)AHOVER_LAT_PIPE_MAX_MS * 0.001f;
   v[AHOVER_LOG_PARAM_LAT_E2E_MAX]       = (float)AHOVER_LAT_E2E_MAX_MS * 0.001f;
+  v[AHOVER_LOG_PARAM_WIND_ALONG]        = plan->wind.along;
+  v[AHOVER_LOG_PARAM_WIND_CROSS]        = plan->wind.cross;
+  v[AHOVER_LOG_PARAM_WIND_VERT]         = plan->wind.vert;
+  v[AHOVER_LOG_PARAM_WIND_RATED_HORIZ]  = AHOVER_WIND_RATED_HORIZ_MPS;
+  v[AHOVER_LOG_PARAM_WIND_RATED_CROSS]  = AHOVER_WIND_RATED_CROSS_MPS;
+  v[AHOVER_LOG_PARAM_WIND_RATED_VERT]   = AHOVER_WIND_RATED_VERT_MPS;
+  v[AHOVER_LOG_PARAM_WIND_LEAN_MAX]     = AHOVER_WIND_LEAN_MAX_DEG;
+  v[AHOVER_LOG_PARAM_WIND_TRACK_OVER]   = AHOVER_WIND_TRACK_OVER_MPS;
+  v[AHOVER_LOG_PARAM_WIND_TRACK_SHORT]  = AHOVER_WIND_TRACK_SHORT_MPS;
+  v[AHOVER_LOG_PARAM_WIND_POS_ERR]      = AHOVER_WIND_POS_ERR_M;
 }
 
 void ahoverHalRecordSnapshot(ahoverRecord_t* r, const ahoverSnapshot_t* s, uint8_t state, uint8_t reason) {

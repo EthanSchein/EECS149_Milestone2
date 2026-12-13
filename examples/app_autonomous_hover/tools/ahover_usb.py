@@ -40,7 +40,8 @@ CFG_NAMES = ['takeoff height below the floor D_FREE (A9 could never hold)',
              'floor buffer below 2 x eps (RETREAT would start at the standoff)',
              'RETREAT exit margin not above both RETREAT entry margins',
              'core step period differs from the sample period',
-             '5 % sensor accuracy coarser than eps at the RETREAT entry margin']                       # AHOVER_CFG_* in src/ahover_hal.h
+             '5 % sensor accuracy coarser than eps at the RETREAT entry margin',
+             'a buffer too small for the wind contract (buffer > eps + 0.15/alpha)']                   # AHOVER_CFG_* in src/ahover_hal.h
 
 STATUS_VARS = ['ahover.state', 'ahover.reason', 'ahover.pfFailed', 'ahover.pfAdvisory', 'ahover.recCount',
                'insp.cfgBits', 'insp.verdict', 'insp.stepUsMax', 'pm.vbat', 'motion.squal']
@@ -339,7 +340,7 @@ def selftest():
     assert pack_blocks([]) == [] and pack_blocks([('x', 40)]) == [['x']]
     assert same_value('<f', '0.3', '0.30000001192092896') and not same_value('<f', '0.3', '0.5')
     assert same_value('<B', '1', '1') and not same_value('<B', '1', '0')
-    assert cfg_list(0) == [] and cfg_list(0x11) == [CFG_NAMES[0], CFG_NAMES[4]] and cfg_list(0x80) == ['bit 7']
+    assert cfg_list(0) == [] and cfg_list(0x11) == [CFG_NAMES[0], CFG_NAMES[4]] and cfg_list(0x80) == [CFG_NAMES[7]]
     line = format_watch({'ahover.state': 1, 'insp.mode': 255, 'insp.flags': 0x81, 'insp.wallM': 1.203,
                          'insp.floorM': 0.031, 'insp.wallAge': 43, 'insp.floorAge': 12, 'pm.vbat': 3.92,
                          'motion.squal': 110, 'insp.stepUs': 80, 'insp.stepUsMax': 412, 'insp.cfgBits': 4,

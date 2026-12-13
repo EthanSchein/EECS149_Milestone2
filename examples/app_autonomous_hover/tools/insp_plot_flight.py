@@ -525,6 +525,34 @@ def build(rows, p, session, source):
     else:
         lat_sum = ('none', 'never judged')
     contract.append(('GL latency', lat, LANE_STYLE, lat_sum))
+    # Contract W: wind.
+    judged = bool(res.get('contract_steps'))
+    if not judged:
+        wind_sum = ('none', 'never judged')
+    elif not res['wind_rated']:
+        wind_sum = ('warn', 'declared wind above the rating: nothing claimed')
+    elif res['lean_bad']:
+        wind_sum = ('warn', 'leaned %.1f deg: more wind than declared?' % res['lean_max'])
+    else:
+        wind_sum = ('good', 'declared %.1f m/s, lean %s deg' % (math.hypot(p['wind_along'], p['wind_cross']),
+                                                              chk.fmt(res['lean_max'], '%.1f')))
+    contract.append(('AW wind', lane_of('aw', 'miss'), LANE_STYLE, wind_sum))
+    for ch, key in (('wall', 'w'), ('floor', 'f')):
+        bad = res.get(ch + '_move_bad', 0)
+        if not res.get(ch + '_move_windows'):
+            summary = ('none', 'never judged')
+        elif bad:
+            summary = ('warn', 'not met in %d of %d s' % (bad, res[ch + '_move_windows']))
+        else:
+            summary = ('good', 'held: within %.2f m/s of the command' % max(res[ch + '_over_max'], res[ch + '_short_max'], 0.0))
+        contract.append(('G6w %s movement' % ch, lane_of('g6w' + key, 'miss'), LANE_STYLE, summary))
+    pos = [None if i not in step_at or (step_at[i]['gpw'] is None and step_at[i]['gpf'] is None) else
+           'miss' if max(step_at[i]['gpw'] or 0.0, step_at[i]['gpf'] or 0.0) > p['wind_pos_err'] + chk.TOL else 'within'
+           for i in range(n)]
+    contract.append(('GP position estimate', pos, LANE_STYLE,
+                     ('none', 'never judged') if res.get('wall_pos_max') is None else
+                     ('warn' if 'miss' in pos else 'good', 'off the rangers by at most %.2f m'
+                      % max(res['wall_pos_max'], res['floor_pos_max'] or 0.0))))
     for name, key, ch in (('sideways', 'g6w', 'wall'), ('vertical', 'g6f', 'floor')):
         values = tracking(key)
         judged = sum(1 for v in values if v is not None)
@@ -532,7 +560,7 @@ def build(rows, p, session, source):
         contract.append(('G6 %s tracking' % name, values, LANE_STYLE,
                          ('warn' if miss else 'none', '%d of %d steps over %.2f m/s'
                           % (miss, judged, p['track_err'])) if judged else ('none', 'never judged')))
-    fig.lanes('Contracts', 'on sensed data; thin = held, block = not; G6 is counted, not judged', contract)
+    fig.lanes('Contracts', 'on sensed data; thin = held, block = not; G6 and GP are counted, not judged', contract)
 
     # ---- the two governed channels ----
     for ch, raw_key, raw_label in (('wall', 'left_m', 'raw left range'), ('floor', 'z_m', 'height estimate')):
@@ -687,7 +715,7 @@ def selftest(sample_dir):
 
     page, s, rows = page_for('sample_flight_pass.raw')
     doc = xml.dom.minidom.parseString(s['svg'])                     # well-formed
-    assert s['verdict'] == 'PASS' and len(s['lanes']) == 13
+    assert s['verdict'] == 'PASS' and len(s['lanes']) == 17
     assert all(v in (None, 'ok', 'within', 'miss') for vals in s['lane_values'].values() for v in vals)
     assert set(s['modes']) == {'TAKEOFF', 'GOVERNED', 'DONE', 'LAND'}
     assert len(doc.getElementsByTagName('path')) >= 17             # two per channel and velocity panel, one per small one
@@ -698,6 +726,14 @@ def selftest(sample_dir):
         assert text in page, text
     assert json.loads(page.split('id="flight-data">')[1].split('</script>')[0].replace('<\\/', '</'))['rows'][0]['t'] == 0.0
     assert 'class="crit"' not in s['svg'] and 'class="warn"' in s['svg']    # only G6 misses, which are counted
+
+    assert 'declared 0.0 m/s' in page and set(s['lane_values']['G6w wall movement']) == {None, 'ok'}
+
+    page, s, rows = page_for('sample_flight_wind.raw')
+    xml.dom.minidom.parseString(s['svg'])
+    assert s['verdict'] == 'ASSUMPTION VIOLATED' and 'declared wind above the rating' in page
+    assert 'miss' in s['lane_values']['G6w wall movement'] and 'ok' not in s['lane_values']['AW wind']
+    assert 'class="crit"' not in s['svg']
 
     page, s, rows = page_for('sample_flight_clearance.raw')
     xml.dom.minidom.parseString(s['svg'])
@@ -745,6 +781,8 @@ def main():
     parser.add_argument('csv', nargs='?', help='flight log CSV from ahover_ble.py log or ahover_download_log.py')
     parser.add_argument('--params', help='session JSON written next to the CSV (default: <csv name>.json)')
     parser.add_argument('--out', help='output page (default: <csv name>.html)')
+    parser.add_argument('--wind', metavar='ALONG,CROSS,VERT', help='the wind measured at this flight, m/s (cross: + '
+                        'toward the wall); replaces the one declared before it')
     parser.add_argument('--open', action='store_true', help='open the page in the default browser')
     parser.add_argument('--selftest', action='store_true', help='check this tool against the C tests\' sample logs')
     parser.add_argument('--sample-dir', default=os.path.join(HERE, '..', 'test', 'build'))
@@ -755,6 +793,7 @@ def main():
     if not args.csv:
         parser.error('give a flight log CSV, or --selftest')
     rows, p, session = load(args.csv, args.params)
+    chk.declare_wind(p, args.wind)
     if not rows:
         raise ValueError('no records in %s' % args.csv)
     page, summary = build(rows, p, session, args.csv)

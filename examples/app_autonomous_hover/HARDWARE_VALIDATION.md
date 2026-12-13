@@ -311,6 +311,21 @@ note the wind speed, the smallest margins, the G6 misses and whether RETREAT
 was entered. Watch the tilt, the height and the ceiling after the drone leaves
 the jet.
 
+This is also where contract W (README 4.3) gets its numbers; until then its
+ratings are 0.5 m/s, the still air flown so far.
+
+1. Measure along, across and vertical at the flight line, at 0.5 m height, and
+   judge the log with it:
+   `python3 tools/insp_check_flight.py f1.csv --wind ALONG,CROSS,VERT`
+   (or declare it before the flight: `insp.windCross`, `INSP_WIND_CROSS=`).
+2. Note the `AW` lean and the `G6w` and `GP` values the checker prints.
+3. A rating is the largest wind measured at which G6w and GP held and the
+   margins stayed above 0.25 m, in every one of several flights. Change
+   `AHOVER_WIND_RATED_*` in `src/ahover_config.h` to it, and
+   `AHOVER_WIND_LEAN_MAX_DEG` to the lean seen there.
+4. Above the rating nothing is claimed: such flights test containment in
+   unknown conditions. Keep away from the drone.
+
 ## Record sheet
 
 One row per run. The verdict and reason come from the checker; the last

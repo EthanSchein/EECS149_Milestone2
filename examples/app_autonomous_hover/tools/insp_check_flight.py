@@ -70,7 +70,12 @@ DEFAULT_PARAMS = {
     # version 3 on: A9's wall threshold, the platform contracts' bounds (src/ahover_config.h)
     'a9_wall': 0.5, 'acc_rel_err': 0.05, 'acc_speed': 1.0, 'acc_slack': 0.01, 'lat_pipe_max': 0.05,
     'lat_e2e_max': 0.15,
+    # version 4 on: contract W, the wind the operator declared and its bounds
+    'wind_along': 0.0, 'wind_cross': 0.0, 'wind_vert': 0.0, 'wind_rated_horiz': 0.5, 'wind_rated_cross': 0.5,
+    'wind_rated_vert': 0.5, 'wind_lean_max': 4.0, 'wind_track_over': 0.15, 'wind_track_short': 0.25,
+    'wind_pos_err': 0.3,
 }
+WIND_WINDOW = 10                       # AHOVER_WIND_WINDOW_STEPS
 # insp_default_params(), not logged
 R_MIN = {'wall': 0.02, 'floor': 0.0}
 INVALID_M = 32.767                     # INSP_RANGE_INVALID_M
@@ -108,7 +113,68 @@ def contract_params(logged):
         if 'a9_wall' not in logged:
             p['a9_wall'] = d_free(p, 'wall')
         p['platform_monitors'] = 'acc_rel_err' in logged
+        p['wind_monitors'] = 'wind_rated_horiz' in logged
     return p
+
+
+def wind_rated(p):
+    """Contract W's assumption on the declared wind: (position estimate, movement)."""
+    return (math.hypot(p['wind_along'], p['wind_cross']) <= p['wind_rated_horiz'] + 1e-6,
+            abs(p['wind_cross']) <= p['wind_rated_cross'] + 1e-6 and abs(p['wind_vert']) <= p['wind_rated_vert'] + 1e-6)
+
+
+def annotate_wind(flight, steps, p):
+    """Contract W, rebuilt as ahoverWindStep() does it. Adds to each step
+      aw         None outside the contract modes, else 'ok' / 'bad': declared
+                 wind above a rating, or a window whose mean lean contradicts it
+      g6ww,g6wf  None outside a finished window, else 'ok' / 'bad' for the
+                 window the step belongs to
+      gpw,gpf    position estimate against the ranger since governed flight
+                 began, m; None when not judged
+    and to the window's first step lean (deg), ovw/ovf and shw/shf (m/s)."""
+    rated = all(wind_rated(p))
+    window_s = WIND_WINDOW * p['t']
+    for st in steps:
+        st['aw'] = ('ok' if rated else 'bad') if st['gov'] else None
+        st.update({k: None for k in ('g6ww', 'g6wf', 'gpw', 'gpf', 'lean', 'ovw', 'ovf', 'shw', 'shf')})
+
+    for ch, key, pos_key, out, sign in (('wall', 'w', 'y_m', 'vy_out', 1.0), ('floor', 'f', 'z_m', 'vz_out', -1.0)):
+        n, prev, ref = 0, 0.0, None
+        for i, (r, st) in enumerate(zip(flight, steps)):
+            m, pos, cmd = num(r, ch + '_margin'), num(r, pos_key), sign * (num(r, out) or 0.0)
+            valid = flag(r, ch + '_valid') and m is not None
+            if not valid:
+                n = 0
+            elif n == WIND_WINDOW:
+                moved = start - m
+                over, short = (moved - caps * p['t']) / window_s, (cmds * p['t'] - moved) / window_s
+                bad = over > p['wind_track_over'] + TOL or short > p['wind_track_short'] + TOL
+                for s in steps[i - n:i]:
+                    s['g6w' + key] = 'bad' if bad else 'ok'
+                steps[i - n]['ov' + key], steps[i - n]['sh' + key] = over, short
+                n = 0
+            if st['gov'] and valid:
+                if n == 0:
+                    start, cmds, caps = m, 0.0, 0.0
+                cmds, caps, n = cmds + cmd, caps + max(cmd, prev), n + 1
+                if pos is not None:
+                    ref = ref or (m, sign * pos)
+                    st['gp' + key] = abs((sign * pos - ref[1]) - (ref[0] - m))
+            else:
+                n = 0
+            prev = cmd
+
+    n = 0
+    for i, st in enumerate(steps):
+        n = n + 1 if st['gov'] else 0
+        if n == WIND_WINDOW:
+            w = flight[i + 1 - n:i + 1]
+            lean = math.hypot(sum(num(r, 'roll_deg') or 0.0 for r in w), sum(num(r, 'pitch_deg') or 0.0 for r in w)) / n
+            steps[i + 1 - n]['lean'] = lean
+            if lean > p['wind_lean_max'] + 0.01:
+                for s in steps[i + 1 - n:i + 1]:
+                    s['aw'] = 'bad'
+            n = 0
 
 
 def agree(a, b, dt, p):
@@ -206,6 +272,7 @@ def annotate(rows, p):
       outw,outf  an outlier joined the window at this judged step
       e2ew,e2ef  latency: publication-to-step age (ms) of a reading new at this
                judged step, None otherwise. A lower bound of the onboard GL2
+      aw, g6ww, g6wf, gpw, gpf   contract W, see annotate_wind()
       onb_w, onb_f   what the onboard monitors had latched by this step (bits)
 
     Two views of "under contract", because of the order inside a core step
@@ -285,6 +352,7 @@ def annotate(rows, p):
             st['acc' + key], st['out' + key] = acc, bool(judged and outlier)
             st['e2e' + key] = age if (judged and fresh and age is not None) else None
         steps.append(st)
+    annotate_wind(flight, steps, p)
     return flight, steps
 
 
@@ -353,6 +421,25 @@ def analyse(rows, p):
         res[name + '_track_mean'] = sum(errs) / len(errs) if errs else 0.0
         res[name + '_track_miss'] = sum(1 for e in errs if e > p['track_err'])
 
+    # ---- contract W: wind ----
+    def largest(key):
+        return max((s[key] for s in steps if s[key] is not None), default=None)
+    res['wind_rated'] = all(wind_rated(p))
+    res['lean_max'] = largest('lean')
+    res['lean_bad'] = sum(1 for s in steps if s['lean'] is not None and s['lean'] > p['wind_lean_max'] + 0.01)
+    res['wind_known'] = res['wind_rated'] and res['lean_bad'] == 0
+    for ch, key in (('wall', 'w'), ('floor', 'f')):
+        res[ch + '_over_max'], res[ch + '_short_max'] = largest('ov' + key), largest('sh' + key)
+        res[ch + '_move_windows'] = sum(1 for s in steps if s['ov' + key] is not None)
+        res[ch + '_move_bad'] = sum(1 for s in steps if s['ov' + key] is not None and s['g6w' + key] == 'bad')
+        res[ch + '_pos_max'] = largest('gp' + key)
+        res[ch + '_pos_bad'] = sum(1 for s in steps if s['gp' + key] is not None and s['gp' + key] > p['wind_pos_err'] + TOL)
+
+    # ---- the landing: outside the contracts, but the wall is still there ----
+    landing = [num(r, 'wall_margin') for r in flight if r['mode'] in LANDING_MODES and flag(r, 'wall_valid')
+               and (num(r, 'floor_margin') or 0.0) > 0.06]
+    res['landing_wall_min'] = min(landing, default=None)
+
     # ---- wiring: is the setpoint what the mode says? ----
     wiring = held = 0
     prev_bits = 0
@@ -371,7 +458,8 @@ def analyse(rows, p):
         elif r['mode'] == 'TAKEOFF':
             ok = abs(vx) <= TOL and abs(vy) <= TOL and abs(vz - p['takeoff_rate']) <= TOL
         elif r['mode'] in LANDING_MODES:
-            ok = abs(vx) <= TOL and abs(vy) <= TOL and abs(vz + p['land_rate']) <= TOL
+            # Sideways: away from the wall or zero, never toward it.
+            ok = (abs(vx) <= TOL and -p['wall_max_retreat'] - TOL <= vy <= TOL and abs(vz + p['land_rate']) <= TOL)
         elif r['mode'] == 'RETREAT':
             ok = abs(vx - p['cruise_speed']) <= TOL and vy <= TOL and vz >= -TOL    # never toward a surface
         elif r['mode'] == 'HOVER':
@@ -398,6 +486,10 @@ def analyse(rows, p):
     # A single accuracy outlier: the 5 % assumption (EA1/EA2) failed for one reading.
     assumptions_ok = (res['a9_ok'] and not res['a6_violated'] and res['inc_wall'] == 0 and res['inc_floor'] == 0
                       and res['wall_outliers'] == 0 and res['floor_outliers'] == 0)
+    # Contract W counts from the firmware that monitors it.
+    if p.get('wind_monitors', True):
+        assumptions_ok = (assumptions_ok and res['wind_known'] and res['wall_move_bad'] == 0
+                          and res['floor_move_bad'] == 0)
     if not res['guarantees_ok']:
         res['verdict'] = 'FAIL'
     elif not assumptions_ok:
@@ -450,7 +542,14 @@ def report(res, p, session, params_from_log):
     print('  A6 battery, flow     : %s (lowest %s V, limit %.2f; lowest squal %s, limit %.0f)'
           % ('VIOLATED' if res['a6_violated'] else 'ok', fmt(res['vbat_min'], '%.2f'), p['v_min'],
              fmt(res['squal_min'], '%.0f'), p['q_min']))
-    print('  wind                 : not sensed. Note the fan setting with the flight.')
+    print('  AW wind              : %s (declared along %.1f, cross %.1f, vertical %.1f m/s; rated %.1f horizontal, '
+          '%.1f cross, %.1f vertical)'
+          % ('ok' if res['wind_known'] else 'NOT MET', p['wind_along'], p['wind_cross'], p['wind_vert'],
+             p['wind_rated_horiz'], p['wind_rated_cross'], p['wind_rated_vert']))
+    print('                         largest lean over 1 s %s deg, limit %.1f%s'
+          % (fmt(res['lean_max'], '%.1f'), p['wind_lean_max'],
+             '' if res['lean_bad'] == 0 else '  <- more wind than declared?'))
+    print('                         (the drone cannot sense wind: declare what you measured, --wind or INSP_WIND_*)')
     outliers = res['wall_outliers'] + res['floor_outliers']
     print('  EA1 5 %% accuracy     : %s' % ('no reading contradicted it' if not outliers else
           '%d reading(s) could not be within %.0f %% of the truth (wall %d, floor %d)  <- run excluded'
@@ -497,7 +596,26 @@ def report(res, p, session, params_from_log):
              p['track_err'], res['wall_track_miss'], res['floor_track_miss']))
     print('                         (counted only, as in the simulation; use it to fit track_err)')
 
+    for ch in ('wall', 'floor'):
+        print('  G6w %-5s movement    : over 1 s at most %s m/s closer than commanded (<= %.2f), %s m/s short (<= %.2f)%s'
+              % (ch, fmt(res[ch + '_over_max'], '%.2f'), p['wind_track_over'], fmt(res[ch + '_short_max'], '%.2f'),
+                 p['wind_track_short'], '' if res[ch + '_move_bad'] == 0 else
+                 '  <- NOT MET in %d of %d windows' % (res[ch + '_move_bad'], res[ch + '_move_windows'])))
+    print('  GP position estimate : off the rangers by at most %s m sideways, %s m in height (<= %.2f, reported only)%s'
+          % (fmt(res['wall_pos_max'], '%.2f'), fmt(res['floor_pos_max'], '%.2f'), p['wind_pos_err'],
+             '' if res['wall_pos_bad'] + res['floor_pos_bad'] == 0 else '  <- NOT MET'))
+    if not p.get('wind_monitors', True):
+        print('                         (this firmware did not monitor the wind contract: not part of the verdict)')
+    clear = res['wall_clearance_bad'] + res['floor_clearance_bad'] == 0
+    if res['contract_steps']:
+        print('  Containment          : %s, %s the known wind conditions%s'
+              % ('kept' if clear else 'BROKEN', 'inside' if res['wind_known'] else 'OUTSIDE',
+                 '' if res['wind_known'] else ' (nothing is claimed there: this flight is a test of it)'))
+
     print('\nPlatform')
+    if res['landing_wall_min'] is not None:
+        print('  landing              : closest to the wall %.2f m (the landing is outside the contracts)'
+              % res['landing_wall_min'])
     held = ' (%d held by a contract response)' % res['held'] if res['held'] else ''
     print('  setpoint wiring      : %s' % ('ok: every setpoint matches its mode' + held if res['wiring_bad'] == 0 else
                                            '%d steps where the setpoint is not what the mode asks for (held or '
@@ -525,6 +643,17 @@ def load(csv_path, params_path):
     elif params_path:
         raise OSError('no such file: %s' % params_path)
     return rows, session
+
+
+def declare_wind(p, text):
+    """--wind: the wind measured at the flight, if it was not declared before it."""
+    if text is None:
+        return
+    values = [float(v) for v in text.split(',')]
+    if len(values) != 3 or not all(math.isfinite(v) for v in values):
+        raise ValueError('--wind needs three numbers: along,cross,vertical')
+    p['wind_along'], p['wind_cross'], p['wind_vert'] = values
+    p['wind_monitors'] = True           # judge the flight by it, whatever its firmware did
 
 
 def selftest(sample_dir):
@@ -579,6 +708,17 @@ def selftest(sample_dir):
     assert res['wall_latency_bad'] == 0 and res['wall_outliers'] == 0 and not res['monitor_disagrees']
     assert res['wiring_bad'] == 0 and res['held'] == 1
 
+    # Contract W: still air holds; a push toward the wall breaks the movement
+    # guarantee, a declared wind above the rating the assumption.
+    res, p = run('sample_flight_pass.raw')
+    assert res['wind_known'] and res['wall_move_bad'] == res['floor_move_bad'] == 0, res
+    assert res['wall_move_windows'] >= 5 and res['wall_pos_bad'] == 0 and res['landing_wall_min'] > 0.45
+    res, p = run('sample_flight_wind.raw')
+    assert res['verdict'] == 'ASSUMPTION VIOLATED' and res['guarantees_ok'], res['verdict']
+    assert abs(p['wind_cross'] - 2.0) < 1e-6 and not res['wind_rated'] and not res['wind_known']
+    assert res['wall_move_bad'] >= 1 and res['floor_move_bad'] == 0 and res['wall_over_max'] > 0.15
+    assert res['wiring_bad'] == 0
+
     # A version 2 log (before the A9 change): same records, 28 parameters, and
     # A9 judged against the threshold that firmware used, the wall's D_FREE.
     with open(os.path.join(sample_dir, 'sample_flight_pass.raw'), 'rb') as f:
@@ -593,6 +733,17 @@ def selftest(sample_dir):
     res = analyse([{k: ('' if v == '' else str(v)) for k, v in r.items()} for r in rows], p)
     assert res['verdict'] == 'PASS' and not res['accuracy_disagrees'], res['verdict']
 
+    # A version 3 log (before contract W): 34 parameters, wind not in the verdict.
+    with open(os.path.join(sample_dir, 'sample_flight_wind.raw'), 'rb') as f:
+        v4 = f.read()
+    v3_prefix = dl.HEADER_SIZE + 4 * dl.PARAM_COUNT_V3
+    old = bytearray(v4[:v3_prefix] + v4[dl.PREFIX_SIZE:])
+    old[4], old[5] = 3, v3_prefix
+    h, rows = dl.decode_image(bytes(old))
+    p = contract_params(h['params'])
+    assert h['version'] == 3 and 'a9_wall' in h['params'] and p['platform_monitors'] and not p['wind_monitors']
+    assert analyse([{k: ('' if v == '' else str(v)) for k, v in r.items()} for r in rows], p)['verdict'] == 'PASS'
+
     # A log with no flight in it.
     assert analyse([{'mode': '', 't_s': '0.0'}], dict(DEFAULT_PARAMS)).get('steps') == 0
     assert dl.MODE_NAMES[:2] == ['TAKEOFF', 'GOVERNED'] and len(dl.MODE_NAMES) == 7, dl.MODE_NAMES
@@ -604,6 +755,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('csv', nargs='?', help='flight log CSV from ahover_download_log.py')
     parser.add_argument('--params', help='session JSON written next to the CSV (default: <csv name>.json)')
+    parser.add_argument('--wind', metavar='ALONG,CROSS,VERT', help='the wind measured at this flight, m/s (cross: + '
+                        'toward the wall); replaces the one declared before it')
     parser.add_argument('--selftest', action='store_true', help='check this tool against the C tests\' sample logs')
     parser.add_argument('--sample-dir', default=os.path.join(HERE, '..', 'test', 'build'))
     args = parser.parse_args()
@@ -615,6 +768,7 @@ def main():
 
     rows, session = load(args.csv, args.params)
     p = contract_params(session.get('params') if session else None)
+    declare_wind(p, args.wind)
     res = analyse(rows, p)
     return report(res, p, session, bool(session and session.get('params')))
 

@@ -38,14 +38,16 @@ import sys
 import threading
 
 HEADER_FMT = '<IBBBBHHHHIIBBB5x'               # ahoverLogHeader_t, 32 bytes
-RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (versions 2 and 3), 60 bytes
+RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (versions 2 to 4), 60 bytes
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 RECORD_SIZE = struct.calcsize(RECORD_FMT)
-LOG_VERSION = 3
+LOG_VERSION = 4
 # Version 2 (before the A9 change and the platform's accuracy and latency
 # contracts) has the same records and the first 28 parameters; still decoded,
 # so earlier flights can be checked again.
 PARAM_COUNT_V2 = 28
+# Version 3 (before contract W, wind): likewise, with the first 34.
+PARAM_COUNT_V3 = 34
 MAGIC = 0x31564841                     # "AHV1"
 NO_TARGET_MM = 32767
 INT16_MIN = -32768
@@ -116,7 +118,7 @@ PREFIX_SIZE = HEADER_SIZE + 4 * len(PARAM_NAMES)      # offset of the first reco
 
 def param_names_for(version):
     """The logged parameters of a log of @version, in order."""
-    return PARAM_NAMES[:PARAM_COUNT_V2] if version == 2 else PARAM_NAMES
+    return PARAM_NAMES[:{2: PARAM_COUNT_V2, 3: PARAM_COUNT_V3}.get(version)]
 
 
 def mode_name(code):
@@ -148,10 +150,10 @@ def parse_header(blob):
     if not PARAM_NAMES:
         raise ValueError('cannot read the parameter names from ../src/ahover_ringlog.h')
     names = param_names_for(h['version'])
-    if (h['version'] not in (2, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
+    if (h['version'] not in (2, 3, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
             or h['record_size'] != RECORD_SIZE):
         raise ValueError('unsupported log format (version %d, header %d, record %d): this tool reads '
-                         'versions 2 and %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
+                         'versions 2 to %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
                          'with that revision of the tool.'
                          % (h['version'], h['header_size'], h['record_size'], LOG_VERSION))
     h['param_names'] = names

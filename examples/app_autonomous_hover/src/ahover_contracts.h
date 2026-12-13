@@ -45,7 +45,25 @@
  *     GL2  publication -> decision <= AHOVER_LAT_E2E_MAX_MS on every judged step
  *          on which the channel's reading is new
  *
- * Both are judged like the core's monitors: on steps that START in GOVERNED or
+ * Contract W: wind, after the AirSim case's VioPositionAccuracy,
+ * RatedWindActuationAccuracy and CorridorContainmentKnownConds.
+ *   AW   assumption: the wind the operator measured is within the ratings
+ *        (position: along^2 + cross^2; movement: cross, vertical).
+ *        The drone cannot measure wind. It can only contradict the operator:
+ *        a mean lean above AHOVER_WIND_LEAN_MAX_DEG over a window.
+ *   G6w  guarantee, per channel and window of AHOVER_WIND_WINDOW_STEPS: the
+ *        margin shrinks by the commanded distance, at most SHORT less and at
+ *        most OVER more (against the larger of each command and the one
+ *        before it).
+ *   GP   guarantee, per channel: the position estimate and the ranger agree
+ *        on the distance moved since governed flight began.
+ *   Judged on the steps whose command came from GOVERNED or RETREAT, with a
+ *   valid margin. Counted, never acted on: the governors already answer what
+ *   the rangers see. AW or G6w not met: verdict ASSUMPTION VIOLATED, as the
+ *   containment argument rests on both. GP is reported only: on this drone
+ *   the margins do not come from the position estimate.
+ *
+ * Accuracy and latency are judged like the core's monitors: on steps that START in GOVERNED or
  * RETREAT. A violation is latched for the rest of the flight. The response
  * (ahover_hal.c): this step's output is not sent (zero-velocity hold), then
  * the core's LAND. Verdict FAIL. Outliers alone: verdict ASSUMPTION VIOLATED.
@@ -94,9 +112,45 @@ typedef struct {
   uint32_t e2eMaxMs[AHOVER_CH_COUNT];
 } ahoverLatencyMon_t;
 
+/* Wind (G6w, GP), one channel. Distances toward the surface are positive. */
+typedef struct {
+  /* The open window */
+  float startMargin, cmdSum, capSum;    /* capSum: of max(command, previous command) */
+  float prevCmd;
+  /* GP's reference: the first judged step */
+  float refMargin, refPos;
+  uint8_t steps;                        /* commands in the window, 0 = none open */
+  bool haveRef;
+  /* Results */
+  uint16_t windows;
+  uint16_t over, shortfall;             /* windows that broke G6w              */
+  uint16_t posMisses;                   /* steps that broke GP                 */
+  float overMax, shortMax;              /* m/s, worst window                   */
+  float posErrMax;                      /* m                                   */
+} ahoverMoveMon_t;
+
+typedef struct {
+  ahoverMoveMon_t ch[AHOVER_CH_COUNT];
+  float rollSum, pitchSum;              /* deg */
+  uint8_t leanSteps;
+  uint16_t leanOver;                    /* windows whose mean lean contradicts AW */
+  float leanMaxDeg;
+} ahoverWindMon_t;
+
+/* One step, as the wind monitor sees it. */
+typedef struct {
+  bool  judged;                         /* the command came from GOVERNED or RETREAT */
+  float rollDeg, pitchDeg;
+  float margin[AHOVER_CH_COUNT];
+  bool  valid[AHOVER_CH_COUNT];
+  float pos[AHOVER_CH_COUNT];           /* position estimate, + toward the surface */
+  float cmd[AHOVER_CH_COUNT];           /* velocity sent, + toward the surface */
+} ahoverWindIn_t;
+
 typedef struct {
   ahoverAccuracyMon_t acc[AHOVER_CH_COUNT];
   ahoverLatencyMon_t lat;
+  ahoverWindMon_t wind;
 } ahoverContracts_t;
 
 void ahoverContractsReset(ahoverContracts_t* c);
@@ -118,6 +172,20 @@ bool ahoverContractsViolated(const ahoverContracts_t* c);
 
 /** Outliers on judged steps, both channels. */
 int ahoverContractsOutliers(const ahoverContracts_t* c);
+
+/** AW for the declared wind: within the rating of the position estimate /
+ *  of the movement. Non-finite values are not. */
+bool ahoverWindPosRated(const ahoverWind_t* wind);
+bool ahoverWindMoveRated(const ahoverWind_t* wind);
+
+/** AW as a whole: declared within every rating, and not contradicted in flight. */
+bool ahoverWindKnown(const ahoverWind_t* wind, const ahoverWindMon_t* m);
+
+/** G6w held in every window of both channels. */
+bool ahoverWindMoveOk(const ahoverWindMon_t* m);
+
+/** Call once per flight cycle, after the command to send is final. */
+void ahoverWindStep(ahoverWindMon_t* m, const ahoverWindIn_t* in);
 
 /* ------------------------------------------------------------------------ */
 /* The pieces, exposed for the unit tests                                    */
