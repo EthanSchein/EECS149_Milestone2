@@ -395,13 +395,22 @@ static void emergencyStop(void) {
 }
 
 /* Parameters the flight task resolves. */
-enum { PID_DECK_FLOW = 1, PID_DECK_MR, PID_KALMAN_RESET, PID_LAND };
+enum { PID_DECK_FLOW = 1, PID_DECK_MR, PID_KALMAN_RESET, PID_LAND,
+       PID_VX_KP, PID_VY_KP, PID_VX_KI, PID_VY_KI, PID_VZ_KI, PID_THRUST_BASE, PID_COUNT };
+/* Controller tuning the flight task writes at start-up, by parameter ID. */
+static float tuned[PID_COUNT];
 paramVarId_t paramGetVarId(const char* group, const char* name) {
   paramVarId_t v = { 0xffffu, 0 };
   if (!strcmp(group, "deck") && !strcmp(name, "bcFlow2"))          { v.id = PID_DECK_FLOW; }
   if (!strcmp(group, "deck") && !strcmp(name, "bcMultiranger"))    { v.id = PID_DECK_MR; }
   if (!strcmp(group, "kalman") && !strcmp(name, "resetEstimation")) { v.id = PID_KALMAN_RESET; }
   if (!strcmp(group, "ahover") && !strcmp(name, "land"))           { v.id = PID_LAND; }
+  if (!strcmp(group, "velCtlPid") && !strcmp(name, "vxKp"))        { v.id = PID_VX_KP; }
+  if (!strcmp(group, "velCtlPid") && !strcmp(name, "vyKp"))        { v.id = PID_VY_KP; }
+  if (!strcmp(group, "velCtlPid") && !strcmp(name, "vxKi"))        { v.id = PID_VX_KI; }
+  if (!strcmp(group, "velCtlPid") && !strcmp(name, "vyKi"))        { v.id = PID_VY_KI; }
+  if (!strcmp(group, "velCtlPid") && !strcmp(name, "vzKi"))        { v.id = PID_VZ_KI; }
+  if (!strcmp(group, "posCtlPid") && !strcmp(name, "thrustBase"))  { v.id = PID_THRUST_BASE; }
   return v;
 }
 unsigned int paramGetUint(paramVarId_t id) {
@@ -417,6 +426,13 @@ void paramSetInt(paramVarId_t id, int value) {
     }
   } else if (id.id == PID_LAND) {
     ahoverParams.land = (uint8_t)value;
+  } else if (id.id == PID_THRUST_BASE) {
+    tuned[PID_THRUST_BASE] = (float)value;
+  }
+}
+void paramSetFloat(paramVarId_t id, float value) {
+  if (id.id < PID_COUNT) {
+    tuned[id.id] = value;
   }
 }
 
@@ -1274,6 +1290,11 @@ int main(void) {
   verbose = getenv("AHOVER_TEST_VERBOSE") != NULL;
   boot();
   testBootToIdle();
+  /* The controller tuning in ahover_config.h reached the firmware. */
+  CHECK(tuned[PID_THRUST_BASE] == (float)AHOVER_TUNE_THRUST_BASE);
+  CHECK(tuned[PID_VX_KP] == AHOVER_TUNE_VXY_KP && tuned[PID_VY_KP] == AHOVER_TUNE_VXY_KP);
+  CHECK(tuned[PID_VX_KI] == AHOVER_TUNE_VXY_KI && tuned[PID_VY_KI] == AHOVER_TUNE_VXY_KI);
+  CHECK(tuned[PID_VZ_KI] == AHOVER_TUNE_VZ_KI);
   if (!AHOVER_BATTERY_CHECKS) {                              /* build/test_flight_options */
     isolated(testNoBatteryChecks);
     isolated(testFlowJudgedFrom);

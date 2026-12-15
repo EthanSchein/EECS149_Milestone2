@@ -1218,9 +1218,42 @@ static void stepTouchdown(uint32_t now, const ahoverSystemStatus_t* sys) {
 /* Task                                                                      */
 /* ------------------------------------------------------------------------ */
 
+/* Writes the velocity controller gains in ahover_config.h through the param
+ * API, so a connected cfclient shows them and can still change them. A
+ * parameter the firmware lacks is reported and left alone. */
+static void tuneController(void) {
+#if AHOVER_TUNE_CONTROLLER
+  static const struct { const char* name; float value; } gains[] = {
+    {"vxKp", AHOVER_TUNE_VXY_KP}, {"vyKp", AHOVER_TUNE_VXY_KP},
+    {"vxKi", AHOVER_TUNE_VXY_KI}, {"vyKi", AHOVER_TUNE_VXY_KI},
+    {"vzKi", AHOVER_TUNE_VZ_KI},
+  };
+  paramVarId_t id;
+  for (unsigned i = 0; i < sizeof(gains) / sizeof(gains[0]); i++) {
+    if (resolveParam(&id, "velCtlPid", gains[i].name)) {
+      paramSetFloat(id, gains[i].value);
+    }
+  }
+  if (resolveParam(&id, "posCtlPid", "thrustBase")) {
+    paramSetInt(id, AHOVER_TUNE_THRUST_BASE);
+  }
+  if (resolveParam(&id, "pid_attitude", "yaw_kp")) {
+    paramSetFloat(id, AHOVER_TUNE_YAW_KP);
+  }
+  if (resolveParam(&id, "pid_rate", "yaw_kp")) {
+    paramSetFloat(id, AHOVER_TUNE_YAW_RATE_KP);
+  }
+  DEBUG_PRINT("controller: thrustBase %d, vxy kp %.1f ki %.1f, vz ki %.1f, yaw kp %.1f rate kp %.1f\n",
+              AHOVER_TUNE_THRUST_BASE, (double)AHOVER_TUNE_VXY_KP,
+              (double)AHOVER_TUNE_VXY_KI, (double)AHOVER_TUNE_VZ_KI,
+              (double)AHOVER_TUNE_YAW_KP, (double)AHOVER_TUNE_YAW_RATE_KP);
+#endif
+}
+
 /* Once, before the first cycle. */
 static void flightTaskSetup(void) {
   paramIdsOk = resolveParams();
+  tuneController();
   ahoverSummaryLoad();
   ahoverLimitsDefault(&limits);
   ahoverTriggerDefaultConfig(&trigCfg);

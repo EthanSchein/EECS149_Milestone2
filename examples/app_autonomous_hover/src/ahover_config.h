@@ -366,6 +366,32 @@ _Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_F
 #define AHOVER_WIND_POS_ERR_M          0.30f
 
 /* ------------------------------------------------------------------------ */
+/* Firmware velocity controller tuning (written once at start-up)            */
+/* ------------------------------------------------------------------------ */
+
+/* The stock PID velocity gains are tuned for a 29 g drone in still air. In
+ * the 12 Dec fan flight the drone made no headway for 1.8 s against ~2 m/s
+ * (vxKi 1 leans into a steady push only over seconds) and sank 0.6 m after
+ * the jet's lift unwound the vertical integrator, which was carrying the gap
+ * between thrustBase and the real hover thrust.
+ * These act below the contracts: G6w and the other guarantees are checked on
+ * the movement the drone actually makes, so no contract bound changes.
+ * Firmware defaults in brackets; set a value back to its default to undo one
+ * change. Tune one at a time, still air first, then the fan. */
+#ifndef AHOVER_TUNE_CONTROLLER
+#define AHOVER_TUNE_CONTROLLER         1
+#endif
+/* Hover thrust at 32.5 g: 0.0797 N per motor / THRUST_MAX 0.12 N * 65535. */
+#define AHOVER_TUNE_THRUST_BASE        43500   /* [36000] posCtlPid.thrustBase */
+#define AHOVER_TUNE_VXY_KP             30.0f   /* [25] velCtlPid.vxKp, vyKp    */
+#define AHOVER_TUNE_VXY_KI             3.0f    /* [1]  velCtlPid.vxKi, vyKi    */
+#define AHOVER_TUNE_VZ_KI              20.0f   /* [15] velCtlPid.vzKi          */
+/* Yaw: a side jet twisted the drone past the A1 limit (20 deg) with no motor
+ * saturated, so stiffer yaw loops use torque that was left unused. */
+#define AHOVER_TUNE_YAW_KP             10.0f   /* [6]   pid_attitude.yaw_kp    */
+#define AHOVER_TUNE_YAW_RATE_KP        160.0f  /* [120] pid_rate.yaw_kp        */
+
+/* ------------------------------------------------------------------------ */
 /* Setpoint limits, external control and failsafe                            */
 /* ------------------------------------------------------------------------ */
 

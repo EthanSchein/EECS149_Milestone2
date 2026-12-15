@@ -9,3 +9,4 @@ typedef struct paramVarId_s {
 paramVarId_t paramGetVarId(const char* group, const char* name);
 unsigned int paramGetUint(paramVarId_t varid);
 void paramSetInt(paramVarId_t varid, int valuei);
+void paramSetFloat(paramVarId_t varid, float valuef);
