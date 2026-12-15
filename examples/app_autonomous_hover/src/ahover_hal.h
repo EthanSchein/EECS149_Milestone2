@@ -77,7 +77,7 @@ typedef struct {
 #define AHOVER_CFG_BUFFER_FLOOR  (1u << 3)  /* same for the floor                                          */
 #define AHOVER_CFG_RETREAT_EXIT  (1u << 4)  /* RETREAT exit margin not above both RETREAT entry margins    */
 #define AHOVER_CFG_PERIOD        (1u << 5)  /* core step period differs from the platform's sample period  */
-#define AHOVER_CFG_ACCURACY      (1u << 6)  /* 5 % accuracy does not imply the core's eps at the RETREAT
+#define AHOVER_CFG_ACCURACY      (1u << 6)  /* 10 % accuracy does not imply the core's eps at the RETREAT
                                                entry margin (d_min + eps), on either channel              */
 #define AHOVER_CFG_WIND          (1u << 7)  /* a buffer not above eps + AHOVER_WIND_TRACK_OVER_MPS/alpha: the
                                                containment argument (contract W) does not close            */

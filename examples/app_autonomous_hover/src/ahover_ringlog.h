@@ -5,11 +5,12 @@
  * (see ahover_datalog.c and tools/ahover_download_log.py):
  *
  *   offset 0                : ahoverLogHeader_t (32 bytes)
- *   offset 32               : ahoverLogParams_t (136 bytes): the parameter set
+ *   offset 32               : ahoverLogParams_t (176 bytes): the parameter set
  *                             the session flew with
- *   offset 168 + i*60       : ring slot i (raw ring order)
+ *   offset 208 + i*72       : ring slot i (raw ring order)
  *
- * header.headerSize is the offset of slot 0 (168).
+ * header.headerSize is the offset of slot 0 (208), header.recordSize the size
+ * of a slot (72; 60 up to version 4).
  *
  * The oldest record is in slot header.oldestIndex; header.count records are
  * valid, wrapping around at header.capacity. All fields are little-endian.
@@ -29,8 +30,18 @@
  * accuracy and latency contracts, and the parameter block grew by their
  * bounds and A9's wall threshold (appended: a version 2 block is a prefix).
  * Version 4: the same records; the parameter block grew by contract W, the
- * declared wind and its bounds (a version 3 block is a prefix). */
-#define AHOVER_LOG_VERSION 4
+ * declared wind and its bounds (a version 3 block is a prefix).
+ * Version 5: the same parameters; each record grew by 12 bytes at its end:
+ * the controller's thrust command and the four motor outputs (a version 4
+ * record is a prefix). */
+#define AHOVER_LOG_VERSION 5
+
+/* ahoverRecord_t.thrustBits */
+#define AHOVER_THRUST_CMD_VALID    0x01u  /* thrustCmd was read              */
+#define AHOVER_THRUST_PWM_VALID    0x02u  /* motorPwm[] were read            */
+#define AHOVER_THRUST_REQ_VALID    0x04u  /* the SAT bits below were read    */
+#define AHOVER_THRUST_SAT_SHIFT    4      /* bit 4+i: motor i+1 asked for more
+                                             than full PWM (battery or cap)  */
 
 typedef struct __attribute__((packed)) {
   /* Platform */
@@ -57,6 +68,14 @@ typedef struct __attribute__((packed)) {
                              bits 0-5 the core's, 6-7 the platform's        */
   uint8_t  ageMs[2];      /* wall, floor: age of the reading used, ms
                              (255 = older)                                   */
+  /* Thrust (version 5 on). With battery compensation (the firmware default)
+   * thrustCmd / 65535 is the fraction of 4 * THRUST_MAX newtons the controller
+   * asked for; motorPwm[i] / 65535 is the duty cycle motor i got, so its
+   * voltage is that times the battery voltage. */
+  uint16_t thrustCmd;     /* stabilizer.thrust, clamped to 0..65535          */
+  uint16_t motorPwm[4];   /* motor.m1..m4                                    */
+  uint8_t  thrustBits;    /* AHOVER_THRUST_*                                 */
+  uint8_t  reserved;
 } ahoverRecord_t;
 
 /* The parameters latched for the session, so that a log can be checked
@@ -139,7 +158,7 @@ typedef struct __attribute__((packed)) {
   uint8_t  reserved[5];
 } ahoverLogHeader_t;
 
-_Static_assert(sizeof(ahoverRecord_t) == 60, "record layout is part of the download format");
+_Static_assert(sizeof(ahoverRecord_t) == 72, "record layout is part of the download format");
 _Static_assert(sizeof(ahoverLogHeader_t) == 32, "header layout is part of the download format");
 _Static_assert(sizeof(ahoverLogParams_t) == 176, "parameter block layout is part of the download format");
 

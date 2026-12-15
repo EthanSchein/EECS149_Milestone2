@@ -95,7 +95,7 @@ typedef struct {
   float    minWallM;     /* smallest sensed margin under contract this flight */
   float    minFloorM;
   /* Platform contracts (ahover_contracts.h) */
-  uint16_t accW;         /* G1c: wall readings inconsistent with 5 % accuracy (outliers), judged steps */
+  uint16_t accW;         /* G1c: wall readings inconsistent with 10 % accuracy (outliers), judged steps */
   uint16_t accF;         /* G2c: same, floor                    */
   uint16_t latMs;        /* acquisition -> decision of the latest step, ms (GL1) */
   uint16_t latMaxMs;     /* largest on a judged step this flight */

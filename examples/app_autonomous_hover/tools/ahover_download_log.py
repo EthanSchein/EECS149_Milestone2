@@ -18,8 +18,9 @@ Then check the flight against the contracts:
 The app exposes the log as a read-only MEM_TYPE_APP memory (type 0x18); this
 script reads it with cflib's memory API. The binary layout is defined in
 src/ahover_ringlog.h: a 32-byte header, the parameter set the flight used, and
-a ring of 60-byte records, one per core step (the sensors, the state estimate,
-and the core's view of that step). The parameters are written next to the CSV
+a ring of 72-byte records, one per core step (the sensors, the state estimate,
+the core's view of that step, and from version 5 the thrust command and the
+four motor outputs; versions 2 to 4 have 60-byte records without them). The parameters are written next to the CSV
 as <name>.json, where insp_check_flight.py picks them up.
 
 Requires cflib for downloading (pip install cflib); decoding a raw file does
@@ -38,16 +39,25 @@ import sys
 import threading
 
 HEADER_FMT = '<IBBBBHHHHIIBBB5x'               # ahoverLogHeader_t, 32 bytes
-RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (versions 2 to 4), 60 bytes
+RECORD_FMT_V4 = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'  # ahoverRecord_t, versions 2 to 4: 60 bytes
+RECORD_FMT = RECORD_FMT_V4 + 'H4HBB'           # version 5 on: + thrust, 72 bytes
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 RECORD_SIZE = struct.calcsize(RECORD_FMT)
-LOG_VERSION = 4
+RECORD_SIZE_V4 = struct.calcsize(RECORD_FMT_V4)
+LOG_VERSION = 5
 # Version 2 (before the A9 change and the platform's accuracy and latency
 # contracts) has the same records and the first 28 parameters; still decoded,
 # so earlier flights can be checked again.
 PARAM_COUNT_V2 = 28
 # Version 3 (before contract W, wind): likewise, with the first 34.
 PARAM_COUNT_V3 = 34
+# Thrust, from the firmware's platform_defaults_cf2.h for the Crazyflie 2.1+
+# propellers with battery compensation (its defaults, and what this app is
+# flown with). THRUST_MAX is per motor; the cubic gives the thrust of one motor,
+# in N, from the voltage across it.
+THRUST_MAX_N = 0.12
+VMOTOR2THRUST = (-0.02476537915958403, 0.06523793527519485, -0.026792504967750107, 0.006776789303971145)
+THRUST_CMD_VALID, THRUST_PWM_VALID, THRUST_REQ_VALID, THRUST_SAT_SHIFT = 0x01, 0x02, 0x04, 4
 MAGIC = 0x31564841                     # "AHV1"
 NO_TARGET_MM = 32767
 INT16_MIN = -32768
@@ -61,7 +71,17 @@ INSP_FLAG_NAMES = ['wall_valid', 'floor_valid', 'a9_checked', 'a9_ok', 'a6_viola
 # monitors, 6-7 the platform's contracts (sensor accuracy G1c/G2c, latency GL).
 MONITOR_NAMES = ['cap', 'rate', 'full', 'prev', 'next', 'clearance', 'accuracy', 'latency']
 
-assert HEADER_SIZE == 32 and RECORD_SIZE == 60
+assert HEADER_SIZE == 32 and RECORD_SIZE == 72 and RECORD_SIZE_V4 == 60
+
+
+def record_size_for(version):
+    return RECORD_SIZE if version >= 5 else RECORD_SIZE_V4
+
+
+def motor_thrust_n(volts):
+    """Thrust of one motor at @volts across it, by the firmware's own fit."""
+    c0, c1, c2, c3 = VMOTOR2THRUST
+    return max(0.0, c0 + c1 * volts + c2 * volts ** 2 + c3 * volts ** 3)
 
 
 def load_names():
@@ -150,8 +170,8 @@ def parse_header(blob):
     if not PARAM_NAMES:
         raise ValueError('cannot read the parameter names from ../src/ahover_ringlog.h')
     names = param_names_for(h['version'])
-    if (h['version'] not in (2, 3, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
-            or h['record_size'] != RECORD_SIZE):
+    if (h['version'] not in (2, 3, 4, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
+            or h['record_size'] != record_size_for(h['version'])):
         raise ValueError('unsupported log format (version %d, header %d, record %d): this tool reads '
                          'versions 2 to %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
                          'with that revision of the tool.'
@@ -163,9 +183,11 @@ def parse_header(blob):
 def decode_records(h, record_area):
     """Unroll the ring into chronological order and convert units."""
     rows = []
+    version = h.get('version', LOG_VERSION)
+    fmt, size = (RECORD_FMT, RECORD_SIZE) if version >= 5 else (RECORD_FMT_V4, RECORD_SIZE_V4)
     for k in range(h['count']):
         slot = (h['oldest_index'] + k) % h['capacity']
-        f = struct.unpack_from(RECORD_FMT, record_area, slot * RECORD_SIZE)
+        f = struct.unpack_from(fmt, record_area, slot * size)
         time_ms, state, reason, insp_mode, insp_flags = f[0:5]
         ranges_mm = f[5:11]
         valid_bits, squal = f[11], f[12]
@@ -223,6 +245,7 @@ def decode_records(h, record_area):
             row['vy_body_mps'] = round(-row['vx_mps'] * math.sin(yaw) + row['vy_mps'] * math.cos(yaw), 4)
         else:
             row['vy_body_mps'] = ''
+        row.update(decode_thrust(f[34:] if version >= 5 else None, row['vbat_v']))
         rows.append(row)
 
     if rows:
@@ -232,21 +255,46 @@ def decode_records(h, record_area):
     return rows
 
 
+def decode_thrust(f, vbat):
+    """The thrust columns of one record; blank where not logged (before version 5,
+    or a firmware without the variable). thrust_cmd_n is what the controller
+    asked for; thrust_est_n what the motors made by the firmware's thrust curve,
+    from the duty cycles and the battery voltage. motors_saturated counts the
+    motors that asked for more than full duty: the thrust asked for was not
+    there (flat battery, or the cap that keeps attitude control)."""
+    row = {k: '' for k in ('thrust_cmd', 'thrust_cmd_n', 'thrust_est_n', 'motors_saturated',
+                           'm1_pwm', 'm2_pwm', 'm3_pwm', 'm4_pwm')}
+    if f is None:
+        return row
+    cmd, pwm, bits = f[0], f[1:5], f[5]
+    if bits & THRUST_CMD_VALID:
+        row['thrust_cmd'] = cmd
+        row['thrust_cmd_n'] = round(cmd / 65535.0 * 4 * THRUST_MAX_N, 4)
+    if bits & THRUST_PWM_VALID:
+        for i in range(4):
+            row['m%d_pwm' % (i + 1)] = round(pwm[i] / 65535.0, 4)
+        if vbat:
+            row['thrust_est_n'] = round(sum(motor_thrust_n(p / 65535.0 * vbat) for p in pwm), 4)
+    if bits & THRUST_REQ_VALID:
+        row['motors_saturated'] = sum((bits >> (THRUST_SAT_SHIFT + i)) & 1 for i in range(4))
+    return row
+
+
 def decode_single_record(raw):
-    """Decode one 60-byte record on its own (the live view over Bluetooth)."""
-    return decode_records({'count': 1, 'capacity': 1, 'oldest_index': 0}, raw)[0]
+    """Decode one record of this version on its own (the live view over Bluetooth)."""
+    return decode_records({'count': 1, 'capacity': 1, 'oldest_index': 0, 'version': LOG_VERSION}, raw)[0]
 
 
 def used_record_bytes(h):
     """Bytes of the record area that hold records. A ring that has not wrapped
     yet is filled from slot 0, so a download can stop after the last one."""
-    return min(h['count'], h['capacity']) * RECORD_SIZE
+    return min(h['count'], h['capacity']) * h['record_size']
 
 
 def decode_image(image):
     h = parse_header(image)
     prefix = h['header_size']
-    need = prefix + h['capacity'] * RECORD_SIZE
+    need = prefix + h['capacity'] * h['record_size']
     if len(image) < need:
         raise ValueError('image truncated: %d bytes, expected %d' % (len(image), need))
     values = struct.unpack_from('<%df' % len(h['param_names']), image, HEADER_SIZE)
@@ -318,7 +366,9 @@ CSV_COLUMNS = (['t_s', 'time_ms', 'state', 'reason', 'mode']
                + ['flow_squal', 'x_m', 'y_m', 'z_m', 'vx_mps', 'vy_mps', 'vz_mps', 'vy_body_mps',
                   'roll_deg', 'pitch_deg', 'yaw_deg', 'vbat_v']
                + ['%s_raw_mm' % n for n in RANGE_NAMES]
-               + ['mon_wall_bits', 'mon_floor_bits'])
+               + ['mon_wall_bits', 'mon_floor_bits']
+               + ['thrust_cmd', 'thrust_cmd_n', 'thrust_est_n', 'motors_saturated',
+                  'm1_pwm', 'm2_pwm', 'm3_pwm', 'm4_pwm'])
 
 
 def write_csv(path, rows):
@@ -385,7 +435,7 @@ def download(uri):
 
         image = bytearray(read_memory(cf, mem, 0, HEADER_SIZE))
         h = parse_header(image)
-        total = h['header_size'] + h['capacity'] * RECORD_SIZE
+        total = h['header_size'] + h['capacity'] * h['record_size']
         chunk = 2048
         addr = HEADER_SIZE
         while addr < total:

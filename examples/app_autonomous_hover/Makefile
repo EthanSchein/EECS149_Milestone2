@@ -19,8 +19,8 @@
 #                       (wind measured at the flight line, m/s, cross + toward the wall; default 0. The drone
 #                       cannot sense wind: this is contract W's assumption, README section 4.3)
 #   INSP_NO_BATTERY=1   (testing only: ignore the battery voltage altogether)
-# Onboard log size in 60-byte records (see src/ahover_config.h):
-#   AHOVER_LOG_CCM=150  AHOVER_LOG_RAM=200
+# Onboard log size in 72-byte records (see src/ahover_config.h):
+#   AHOVER_LOG_CCM=130  AHOVER_LOG_RAM=200
 #
 # Flash the image just built over USB DFU (README section 17 says how to enter
 # DFU mode). The address is fixed here: 0x08004000, after the bootloader.

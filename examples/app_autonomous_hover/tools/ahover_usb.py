@@ -40,7 +40,7 @@ CFG_NAMES = ['takeoff height below the floor D_FREE (A9 could never hold)',
              'floor buffer below 2 x eps (RETREAT would start at the standoff)',
              'RETREAT exit margin not above both RETREAT entry margins',
              'core step period differs from the sample period',
-             '5 % sensor accuracy coarser than eps at the RETREAT entry margin',
+             'sensor accuracy (AHOVER_ACC_REL_ERR) coarser than eps at the RETREAT entry margin',
              'a buffer too small for the wind contract (buffer > eps + 0.15/alpha)']                   # AHOVER_CFG_* in src/ahover_hal.h
 
 STATUS_VARS = ['ahover.state', 'ahover.reason', 'ahover.pfFailed', 'ahover.pfAdvisory', 'ahover.recCount',
@@ -51,7 +51,7 @@ LAST_VARS = ['ahvLast.valid', 'ahvLast.state', 'ahvLast.reason', 'ahvLast.flight
 WATCH_VARS = ['ahover.state', 'insp.mode', 'insp.flags', 'insp.wallM', 'insp.floorM', 'insp.wallAge',
               'insp.floorAge', 'insp.latMs', 'insp.stepUs', 'insp.stepUsMax', 'insp.cfgBits',
               'stateEstimate.roll', 'stateEstimate.pitch', 'stateEstimate.yaw', 'pm.vbat', 'motion.squal',
-              'range.left', 'range.zrange']
+              'range.left', 'range.zrange', 'range.right']
 PARAM_GROUPS = ('ahover', 'insp')
 
 

@@ -4,7 +4,7 @@
  * inputs (ground truth; when its input was acquired and its output used).
  *
  * Contracts 1/2: range sensor accuracy, per channel (wall = left Multi-ranger
- * beam, floor = Flow deck ToF). Requirement: |r - d| <= rho * d, rho = 5 %,
+ * beam, floor = Flow deck ToF). Requirement: |r - d| <= rho * d, rho = 10 % (AHOVER_ACC_REL_ERR),
  * for every valid reading r of a surface at true distance d.
  *
  *   Assumptions validated EXPERIMENTALLY (need ground truth; nothing onboard

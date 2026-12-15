@@ -597,6 +597,13 @@ def build(rows, p, session, source):
     # ---- the A6 inputs, and data age ----
     fig.lines('Battery', 'V', [('s1', 'battery', col('vbat_v'))],
               [(p['v_min'], 'A6 limit %.2f V' % p['v_min'], 'refcrit', True)], height=70)
+    # Thrust (logs of version 5 on; no panel for older ones). Asked: the
+    # controller's command. Made: from the duty cycles and the battery voltage,
+    # by the firmware's thrust curve. Made below asked = the battery ran out.
+    full = 4 * dl.THRUST_MAX_N
+    fig.lines('Thrust', 'N, all four motors; asked for and made',
+              [('ctx', 'asked', col('thrust_cmd_n')), ('s1', 'made', col('thrust_est_n'))],
+              [(full, 'full thrust %.2f N' % full, 'ref', True)], height=80, floor_zero=True)
     fig.lines('Flow quality', 'motion.squal', [('s1', 'squal', col('flow_squal'))],
               [(p['q_min'], 'A6 limit %.0f' % p['q_min'], 'refcrit', True)], height=70)
     stale = 2000.0 * p['t']
@@ -614,12 +621,13 @@ def build(rows, p, session, source):
               ['vzo', 'vertical setpoint (m/s)', 2, ''], ['vz', 'vertical estimate (m/s)', 2, 'ctx'],
               ['vxo', 'forward setpoint (m/s)', 2, 'none'], ['x', 'x (m)', 2, ''],
               ['roll', 'roll (deg)', 1, ''], ['pitch', 'pitch (deg)', 1, ''], ['yaw', 'yaw (deg)', 1, ''],
-              ['vb', 'battery (V)', 2, ''], ['sq', 'flow quality', 0, ''],
+              ['vb', 'battery (V)', 2, ''], ['ta', 'thrust asked (N)', 3, 'ctx'], ['tm', 'thrust made (N)', 3, ''],
+              ['sq', 'flow quality', 0, ''],
               ['wa', 'wall age (ms)', 0, ''], ['fa', 'floor age (ms)', 0, 'ctx']]
     source_key = {'wm': 'wall_margin', 'fm': 'floor_margin', 'lr': 'left_m', 'z': 'z_m', 'wc': 'wall_cmd',
                   'fc': 'floor_cmd', 'vyo': 'vy_out', 'vyb': 'vy_body_mps', 'vzo': 'vz_out', 'vz': 'vz_mps',
                   'vxo': 'vx_out', 'x': 'x_m', 'roll': 'roll_deg', 'pitch': 'pitch_deg', 'yaw': 'yaw_deg',
-                  'vb': 'vbat_v', 'sq': 'flow_squal', 'wa': 'wall_age_ms', 'fa': 'floor_age_ms'}
+                  'vb': 'vbat_v', 'ta': 'thrust_cmd_n', 'tm': 'thrust_est_n', 'sq': 'flow_squal', 'wa': 'wall_age_ms', 'fa': 'floor_age_ms'}
     note_text = {'a1': 'wall reading invalid', 'a2': 'floor reading invalid'}
     data_rows = []
     for i, r in enumerate(rows):
@@ -720,9 +728,9 @@ def selftest(sample_dir):
     assert set(s['modes']) == {'TAKEOFF', 'GOVERNED', 'DONE', 'LAND'}
     assert len(doc.getElementsByTagName('path')) >= 17             # two per channel and velocity panel, one per small one
     for text in ('Controller mode', 'Contracts', 'Wall margin', 'Floor margin', 'd_min 0.20 m: never reach',
-                 'standoff 0.50 m', 'start beyond 0.50 m (A9)', 'start beyond 0.73 m (A9)', 'held: smallest',
+                 'standoff 0.50 m', 'start beyond 0.50 m (A9)', 'start beyond 0.74 m (A9)', 'held: smallest',
                  'G9 wall clearance', 'G1c wall accuracy', 'G2c floor accuracy', 'GL latency',
-                 'readings consistent with 5 %', 'held: new readings at most 30 / 15 ms old'):
+                 'readings consistent with 10 %', 'held: new readings at most 30 / 15 ms old'):
         assert text in page, text
     assert json.loads(page.split('id="flight-data">')[1].split('</script>')[0].replace('<\\/', '</'))['rows'][0]['t'] == 0.0
     assert 'class="crit"' not in s['svg'] and 'class="warn"' in s['svg']    # only G6 misses, which are counted

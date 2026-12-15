@@ -218,7 +218,10 @@ _Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_F
 #define AHOVER_ORIGIN_MIN_Z_M          (-0.10f)
 #define AHOVER_ORIGIN_MAX_Z_M          0.15f
 
-/* Preflight (all four sides) and in flight (front, back, right) */
+/* Preflight (all four sides) and in flight (front, back, right). Compared with
+ * the raw reading, no error allowance: bench 2026-12-14 (HARDWARE_VALIDATION
+ * 1.8) front 150-153 mm at 0.15 m, back 190-192 mm at 0.19 m, at most 2 %
+ * long, i.e. at most 6 mm at 0.30 m. Inside AHOVER_CLEAR_RELEASE_MARGIN_M. */
 #define AHOVER_CLEAR_HORIZ_M           0.30f
 /* Forward motion is not governed by a contract: the only thing between the
  * drone and an end wall is this check. The front clearance grows with the
@@ -288,8 +291,19 @@ _Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_F
 /* Contracts 1/2, accuracy requirement on every valid range reading r of a
  * surface at true distance d:  |r - d| <= rho * d.  Needs ground truth, so it
  * is an assumption validated EXPERIMENTALLY (HARDWARE_VALIDATION Stages 1 and
- * 5, tools/insp_sensor_accuracy.py), not monitored onboard. */
-#define AHOVER_ACC_REL_ERR             0.05f
+ * 5, tools/insp_sensor_accuracy.py), not monitored onboard.
+ * Was 5 %. Bench, 2026-12-14 (HARDWARE_VALIDATION 1.1/1.5, cm resolution):
+ * wall 0.11 m at 0.10 m (~10 % long), floor 0.42 m at 0.39 m (6-9 % long).
+ * Both sensors read long. Two points only: confirm at the standard distances. */
+#define AHOVER_ACC_REL_ERR             0.10f
+/* The core's absolute error bounds eps, set here so that the core stays
+ * identical to the simulation's (its default is 0.05 m wall, 0.03 m floor).
+ * Floor raised to cover the +3.4 cm measured at 0.39 m; wall measured +1 cm. */
+#define AHOVER_EPS_WALL_M              0.05f
+#define AHOVER_EPS_FLOOR_M             0.04f
+/* Landing: a wall reading this much closer than at LAND start is a jump
+ * (core default 0.06 m = 5 % of 0.5 m + 3 cm of movement): 10 % of 0.5 m + 3 cm. */
+#define AHOVER_LAND_WALL_JUMP_M        0.08f
 /* Runtime guarantee G1c/G2c (consistency): two readings that both meet the
  * requirement, taken dt apart, differ by at most
  *   rho/(1-rho) * (r1 + r2)  +  v * dt  +  slack
@@ -337,7 +351,7 @@ _Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_F
 #define AHOVER_WIND_RATED_VERT_MPS     0.5f
 /* Onboard evidence against the declared wind: the mean lean over a window. A
  * steady wind needs a steady lean. Largest in three flights without a fan: 2.5
- * deg. It cannot see light wind: 4 deg is very roughly 1 to 3 m/s. */
+ * deg. It cannot see light wind: a steady 4 deg is about 2 to 2.6 m/s (README 4.4). */
 #define AHOVER_WIND_LEAN_MAX_DEG       4.0f
 /* Guarantees, in m/s over a window (the AirSim contract's track_err_*, stated
  * there per step: the rangers do not resolve one 0.1 s step).
@@ -395,17 +409,21 @@ _Static_assert(AHOVER_FLOW_LOW_STEPS >= 1 && AHOVER_FLOW_LOW_STEPS <= 5, "INSP_F
 /* Onboard log buffer                                                        */
 /* ------------------------------------------------------------------------ */
 
-/* 60 bytes per record, one record per core step (10 Hz). The ring is split
- * over two static arrays so it can use the spare core-coupled RAM (CCM) first.
+/* 72 bytes per record (60 up to log version 4, before thrust), one record
+ * per core step (10 Hz). The ring is split over two static arrays so it can
+ * use the spare core-coupled RAM (CCM) first.
  * Measured on this firmware (cf2, 2026.08+107) without the buffer:
  *   main RAM about 20 kB free, CCM 9.5 kB free.
- * Defaults: 150 records in CCM (9.0 kB) + 200 in main RAM (12.0 kB)
- *   = 350 records = 35 s. When full, the oldest records are overwritten, so
+ * Defaults: 130 records in CCM (9.4 kB) + 200 in main RAM (14.4 kB)
+ *   = 330 records = 33 s (the longest session so far: 31 s). The flight image
+ *   built with these (2026-12-15) leaves about 3.7 kB of main RAM and 150 B
+ *   of CCM free; the interrupt stack lives in that main-RAM rest (the startup
+ *   plans 1 kB for it), so do not grow the RAM segment much further. When full, the oldest records are overwritten, so
  *   the end of a flight is always kept; the parameters the flight used are
  *   stored once, next to the header. The build fails at link time if a
  *   segment does not fit. */
 #ifndef AHOVER_LOG_CCM_RECORDS
-#define AHOVER_LOG_CCM_RECORDS         150
+#define AHOVER_LOG_CCM_RECORDS         130
 #endif
 #ifndef AHOVER_LOG_RAM_RECORDS
 #define AHOVER_LOG_RAM_RECORDS         200

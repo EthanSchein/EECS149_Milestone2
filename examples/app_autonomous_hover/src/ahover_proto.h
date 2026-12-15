@@ -25,7 +25,7 @@
  *
  * LIVE returns the newest ahoverRecord_t (ahover_ringlog.h: all sensors, the
  * state estimate and the core's view of the step) in pieces, since one record
- * (60 bytes) is larger than a packet. A request with offset 0 takes a snapshot
+ * (72 bytes) is larger than a packet. A request with offset 0 takes a snapshot
  * of the latest record and increments seq; requests with other offsets read
  * from that snapshot. Every reply carries seq and offset, so a client can put
  * the pieces of one snapshot together and discard any that arrive late.

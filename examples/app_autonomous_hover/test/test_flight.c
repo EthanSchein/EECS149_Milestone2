@@ -806,7 +806,9 @@ static void testContractsAcrossMissions(void) {
   CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
   CHECK(runUntilMode(INSP_MODE_GOVERNED, 20.0f));
   runFor(1.0f);
-  w.leftErrM = 0.6f;
+  /* 0.9 m: at about 0.9 m from the wall and 0.3 m/s, 0.6 m is inside what 10 %
+   * accuracy plus 1 m/s between readings allows (README 4.1); 0.9 m is not. */
+  w.leftErrM = 0.9f;
   CHECK(runUntilState(AHOVER_STATE_DONE, 25.0f));
   CHECK_EQ(reason, AHOVER_REASON_CONTRACT_ACCURACY);
   CHECK_EQ(ahoverInsp.verdict, AHOVER_VERDICT_FAIL);

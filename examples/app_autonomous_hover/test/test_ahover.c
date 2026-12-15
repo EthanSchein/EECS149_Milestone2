@@ -948,6 +948,12 @@ static ahoverRecord_t makeRecord(uint32_t i) {
   r.rpyCdeg[1] = -250;
   r.rpyCdeg[2] = (int16_t)(1000 + i);
   r.vbatMv = (uint16_t)(3900 - i);
+  r.thrustCmd = (uint16_t)(43000 + 100 * i);
+  for (int k = 0; k < 4; k++) {
+    r.motorPwm[k] = (uint16_t)(50000 + 1000 * k + i);
+  }
+  r.thrustBits = (uint8_t)(AHOVER_THRUST_CMD_VALID | AHOVER_THRUST_PWM_VALID | AHOVER_THRUST_REQ_VALID |
+                           ((i % 3 == 0) ? (1u << AHOVER_THRUST_SAT_SHIFT) : 0u));
   return r;
 }
 
@@ -979,7 +985,7 @@ static void testRing(void) {
   CHECK_EQ(AHOVER_LOG_PARAM_COUNT, 44);           /* version 4: 28 of version 2, 34 of version 3, then the wind contract's */
 
   CHECK_EQ(r.capacity, CAP);
-  CHECK_EQ(ahoverRingImageSize(&r), PREFIX + CAP * 60);
+  CHECK_EQ(ahoverRingImageSize(&r), PREFIX + CAP * 72);
 
   for (uint32_t i = 0; i < 5; i++) {
     ahoverRecord_t rec = makeRecord(i);
@@ -1000,7 +1006,7 @@ static void testRing(void) {
 
   /* Read the whole image in odd-sized chunks (like 24-byte CRTP reads) and
    * check header + chronological order of the unrolled records. */
-  uint8_t image[PREFIX + CAP * 60];
+  uint8_t image[PREFIX + CAP * 72];
   const uint32_t size = ahoverRingImageSize(&r);
   for (uint32_t addr = 0; addr < size; addr += 23) {
     const uint32_t len = (size - addr < 23) ? size - addr : 23;
@@ -1026,9 +1032,9 @@ static void testRing(void) {
   ahoverLogHeader_t h;
   memcpy(&h, image, sizeof(h));
   CHECK_EQ(h.magic, AHOVER_LOG_MAGIC);
-  CHECK_EQ(h.version, 4);
+  CHECK_EQ(h.version, 5);
   CHECK_EQ(h.headerSize, PREFIX);
-  CHECK_EQ(h.recordSize, 60);
+  CHECK_EQ(h.recordSize, 72);
   ahoverLogParams_t lp;
   memcpy(&lp, &image[32], sizeof(lp));
   CHECK(memcmp(&lp, &meta.params, sizeof(lp)) == 0);
@@ -1052,7 +1058,7 @@ static void testRing(void) {
   for (uint32_t k = 0; k < CAP; k++) {
     const uint32_t slotIdx = (h.oldestIndex + k) % CAP;
     ahoverRecord_t rec;
-    memcpy(&rec, &image[PREFIX + slotIdx * 60], sizeof(rec));
+    memcpy(&rec, &image[PREFIX + slotIdx * 72], sizeof(rec));
     const ahoverRecord_t expected = makeRecord(30 - CAP + k);
     CHECK(memcmp(&rec, &expected, sizeof(rec)) == 0);
   }
@@ -1210,8 +1216,8 @@ static void testProto(void) {
   }
   /* The last piece is short; beyond the end there is no data; a client cannot
    * ask for more than a packet holds. */
-  CHECK_EQ(ahoverProtoEncodeLive(1, 52, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER + 8);
-  CHECK_EQ(ahoverProtoEncodeLive(1, 60, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER);
+  CHECK_EQ(ahoverProtoEncodeLive(1, 64, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER + 8);
+  CHECK_EQ(ahoverProtoEncodeLive(1, 72, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER);
   CHECK_EQ(ahoverProtoEncodeLive(1, 200, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER);
   CHECK_EQ(ahoverProtoEncodeLive(1, 0, raw, sizeof(live), 255, &lbuf[1]),
            AHOVER_PROTO_LIVE_HEADER + AHOVER_PROTO_LIVE_MAX_DATA);
@@ -1255,14 +1261,15 @@ static void testContracts(void) {
   CHECK(AHOVER_LAT_PIPE_MAX_MS < AHOVER_SAMPLE_PERIOD_MS && AHOVER_LAT_PIPE_MAX_MS < AHOVER_WATCHDOG_STALL_MS);
   CHECK(AHOVER_LAT_E2E_MAX_MS < 2 * AHOVER_SAMPLE_PERIOD_MS);      /* inside the core's 2T freshness budget */
 
-  /* Two readings that can both be within 5 % of the truth. */
+  /* Two readings that can both be within 10 % of the truth (rho/(1-rho) = 0.111). */
+  CHECK(AHOVER_ACC_REL_ERR == 0.10f);
   CHECK(ahoverAccuracyAgree(0.50f, 0.50f, 0.0f));
-  CHECK(ahoverAccuracyAgree(0.50f, 0.60f, 0.1f));    /* 0.10 <= 0.058 + 0.10 + 0.01 */
-  CHECK(!ahoverAccuracyAgree(0.50f, 0.70f, 0.1f));   /* 0.20 >  0.063 + 0.10 + 0.01 */
-  CHECK(ahoverAccuracyAgree(0.50f, 0.70f, 0.2f));    /* time to move there at 1 m/s */
-  CHECK(ahoverAccuracyAgree(0.70f, 0.50f, -0.2f));   /* symmetric */
-  CHECK(ahoverAccuracyAgree(2.00f, 2.20f, 0.0f));    /* both within 5 % of 2.1 m */
-  CHECK(!ahoverAccuracyAgree(2.00f, 2.25f, 0.0f));   /* no distance is within 5 % of both */
+  CHECK(ahoverAccuracyAgree(0.50f, 0.70f, 0.1f));    /* 0.20 <= 0.133 + 0.10 + 0.01 */
+  CHECK(!ahoverAccuracyAgree(0.50f, 0.80f, 0.1f));   /* 0.30 >  0.144 + 0.10 + 0.01 */
+  CHECK(ahoverAccuracyAgree(0.50f, 0.80f, 0.2f));    /* time to move there at 1 m/s */
+  CHECK(ahoverAccuracyAgree(0.80f, 0.50f, -0.2f));   /* symmetric */
+  CHECK(ahoverAccuracyAgree(2.00f, 2.40f, 0.0f));    /* both within 10 % of 2.2 m */
+  CHECK(!ahoverAccuracyAgree(2.00f, 2.60f, 0.0f));   /* no distance is within 10 % of both */
   CHECK(!ahoverAccuracyAgree(NAN, 0.5f, 0.1f) && !ahoverAccuracyAgree(0.5f, 0.5f, NAN));
 
   insp_params_t p = insp_default_params();

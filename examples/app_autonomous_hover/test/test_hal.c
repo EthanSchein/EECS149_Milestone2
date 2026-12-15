@@ -66,12 +66,17 @@ static void testParams(void) {
   ahoverPlan_t plan;
 
   /* With the simulation's mission values the result is the simulation's
-   * parameter set, field for field: the adapter changes nothing by itself. */
+   * parameter set, field for field, except the measured sensor error
+   * (AHOVER_EPS_*, AHOVER_LAND_WALL_JUMP_M): nothing else changes by itself. */
   u.cruise = 0.5f;
   u.endX = 9.0f;
   CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan), 0);
   const insp_params_t sim = insp_default_params();
-  CHECK(memcmp(&p, &sim, sizeof(p)) == 0);
+  insp_params_t simMeasured = sim;
+  simMeasured.wall.eps = AHOVER_EPS_WALL_M;
+  simMeasured.floor.eps = AHOVER_EPS_FLOOR_M;
+  simMeasured.land_wall_jump = AHOVER_LAND_WALL_JUMP_M;
+  CHECK(memcmp(&p, &simMeasured, sizeof(p)) == 0);
 
   /* The platform's own defaults only make the mission smaller. */
   ahoverHalParamsDefault(&u);
@@ -119,16 +124,17 @@ static void testParams(void) {
   ahoverHalParamsDefault(&u);
   u.wDMin = 0.45f;
   CHECK(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_A9_WALL);
-  /* The 5 % sensor contract is stricter than eps where RETREAT is decided by
-   * default (0.25 m: 1.3 cm against 5 cm; floor 0.23 m: 1.2 cm against 3 cm),
-   * but not for a floor d_min of 0.6 m (3.3 cm > 3 cm). */
+  /* The 10 % sensor contract is stricter than eps where RETREAT is decided by
+   * default (0.25 m: 2.8 cm against 5 cm; floor 0.24 m: 2.7 cm against 4 cm),
+   * but not for a floor d_min of 0.6 m (7.1 cm > 4 cm). */
+  CHECK(p.wall.eps == AHOVER_EPS_WALL_M && p.floor.eps == AHOVER_EPS_FLOOR_M);
   ahoverHalParamsDefault(&u);
   CHECK_EQ(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_ACCURACY, 0);
   u.fDMin = 0.6f;
   CHECK(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_ACCURACY);
   /* A buffer the sensor error eats up. */
   ahoverHalParamsDefault(&u);
-  u.fBuf = 0.05f;                        /* eps 0.03 */
+  u.fBuf = 0.05f;                        /* eps 0.04 */
   CHECK(ahoverHalBuildParams(&u, &p, &plan) & AHOVER_CFG_BUFFER_FLOOR);
 
   /* A smaller standoff brings the RETREAT exit margin down with it, so that
@@ -176,6 +182,12 @@ static ahoverSnapshot_t flyingSnapshot(uint32_t nowMs) {
   s.estimateFinite = true;
   s.vbat = 3.71f;
   s.flowSqual = 96;
+  s.thrustCmd = 43210.4f;
+  for (int i = 0; i < 4; i++) {
+    s.motorPwm[i] = (uint16_t)(48000 + 500 * i);
+  }
+  s.thrustBits = AHOVER_THRUST_CMD_VALID | AHOVER_THRUST_PWM_VALID | AHOVER_THRUST_REQ_VALID |
+                 (uint8_t)(1u << (AHOVER_THRUST_SAT_SHIFT + 2));
   return s;
 }
 
@@ -311,6 +323,25 @@ static void testInputOutput(void) {
   CHECK_EQ(r.rpyCdeg[2], -321);
   CHECK_EQ(r.rangeMm[AHOVER_RANGE_LEFT], 912);
   CHECK_EQ(r.vbatMv, 3710);
+  CHECK_EQ(r.thrustCmd, 43210);
+  CHECK_EQ(r.motorPwm[0], 48000);
+  CHECK_EQ(r.motorPwm[3], 49500);
+  CHECK_EQ(r.thrustBits, s.thrustBits);
+  /* The command is clamped into its field; not read means not valid. */
+  s.thrustCmd = 70000.0f;
+  ahoverHalRecordSnapshot(&r, &s, AHOVER_STATE_FLIGHT, AHOVER_REASON_NONE);
+  CHECK_EQ(r.thrustCmd, 65535);
+  s.thrustCmd = -5.0f;
+  ahoverHalRecordSnapshot(&r, &s, AHOVER_STATE_FLIGHT, AHOVER_REASON_NONE);
+  CHECK_EQ(r.thrustCmd, 0);
+  s.thrustCmd = NAN;
+  ahoverHalRecordSnapshot(&r, &s, AHOVER_STATE_FLIGHT, AHOVER_REASON_NONE);
+  CHECK_EQ(r.thrustCmd, 0);
+  s.thrustBits = 0;
+  s.thrustCmd = 40000.0f;
+  ahoverHalRecordSnapshot(&r, &s, AHOVER_STATE_FLIGHT, AHOVER_REASON_NONE);
+  CHECK_EQ(r.thrustCmd, 0);
+  CHECK_EQ(r.thrustBits, 0);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -539,6 +570,13 @@ static ahoverSnapshot_t worldSnapshot(world_t* w) {
   s.estimateFinite = true;
   s.flowSqual = w->squal;
   s.vbat = within(w->nowMs, w->vbatLowFromMs, NEVER) ? 3.10f : w->vbat;
+  /* Hover thrust of a 32.5 g drone (0.0797 N per motor of THRUST_MAX 0.12),
+   * and the duty cycle that gives it at this voltage. */
+  s.thrustCmd = 43530.0f;
+  for (int i = 0; i < 4; i++) {
+    s.motorPwm[i] = (uint16_t)(65535.0f * 2.55f / s.vbat);
+  }
+  s.thrustBits = AHOVER_THRUST_CMD_VALID | AHOVER_THRUST_PWM_VALID | AHOVER_THRUST_REQ_VALID;
   return s;
 }
 
@@ -1516,7 +1554,7 @@ static void writeFlightLog(const char* path, world_t* w, const ahoverInspParams_
   meta.sampleHz = AHOVER_SAMPLE_HZ;
   ahoverHalLogParams(&f->params, &f->plan, &meta.params);
 
-  static uint8_t image[32 + sizeof(ahoverLogParams_t) + (N0 + N1) * 60];
+  static uint8_t image[32 + sizeof(ahoverLogParams_t) + (N0 + N1) * sizeof(ahoverRecord_t)];
   const uint32_t size = ahoverRingImageSize(&ring);
   CHECK_EQ(size, sizeof(image));
   CHECK(ahoverRingReadImage(&ring, &meta, 0, size, image));

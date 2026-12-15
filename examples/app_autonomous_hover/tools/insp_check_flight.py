@@ -551,7 +551,7 @@ def report(res, p, session, params_from_log):
              '' if res['lean_bad'] == 0 else '  <- more wind than declared?'))
     print('                         (the drone cannot sense wind: declare what you measured, --wind or INSP_WIND_*)')
     outliers = res['wall_outliers'] + res['floor_outliers']
-    print('  EA1 5 %% accuracy     : %s' % ('no reading contradicted it' if not outliers else
+    print('  EA1 %2.0f %% accuracy    : %s' % (100 * p['acc_rel_err'], 'no reading contradicted it' if not outliers else
           '%d reading(s) could not be within %.0f %% of the truth (wall %d, floor %d)  <- run excluded'
           % (outliers, 100 * p['acc_rel_err'], res['wall_outliers'], res['floor_outliers'])))
     print('                         (the requirement itself needs the truth: insp_sensor_accuracy.py)')
@@ -675,7 +675,7 @@ def selftest(sample_dir):
     assert 0.45 < res['wall_min'] < 0.52 and 0.45 < res['floor_min'] < 0.52, (res['wall_min'], res['floor_min'])
     assert abs(p['cruise_speed'] - 0.3) < 1e-6 and abs(p['end_x'] - 2.0) < 1e-6, p
     assert 25 <= res['wall_age_max'] <= 35 and res['floor_age_max'] <= 20, (res['wall_age_max'], res['floor_age_max'])
-    assert abs(p['a9_wall'] - 0.5) < 1e-6 and abs(p['acc_rel_err'] - 0.05) < 1e-6 and abs(p['lat_e2e_max'] - 0.15) < 1e-6
+    assert abs(p['a9_wall'] - 0.5) < 1e-6 and abs(p['acc_rel_err'] - 0.10) < 1e-6 and abs(p['lat_e2e_max'] - 0.15) < 1e-6
     assert res['wall_outliers'] == res['floor_outliers'] == 0 and not res['accuracy_disagrees']
     assert res['wall_e2e_max'] == 30 and res['floor_e2e_max'] == 15 and res['held'] == 0
 
@@ -719,14 +719,32 @@ def selftest(sample_dir):
     assert res['wall_move_bad'] >= 1 and res['floor_move_bad'] == 0 and res['wall_over_max'] > 0.15
     assert res['wiring_bad'] == 0
 
+    def older(image, version, param_count):
+        """@image as a log of an earlier @version wrote it: its first
+        @param_count parameters, and records without the thrust (version 5)."""
+        prefix = dl.HEADER_SIZE + 4 * param_count if param_count else dl.PREFIX_SIZE
+        out = bytearray(image[:prefix])
+        for k in range((len(image) - dl.PREFIX_SIZE) // dl.RECORD_SIZE):
+            at = dl.PREFIX_SIZE + k * dl.RECORD_SIZE
+            out += image[at:at + dl.RECORD_SIZE_V4]
+        out[4], out[5], out[6] = version, prefix, dl.RECORD_SIZE_V4  # version, headerSize, recordSize
+        return bytes(out)
+
+    # This version: the thrust is logged. The model hovers on 0.0797 N a motor.
+    with open(os.path.join(sample_dir, 'sample_flight_pass.raw'), 'rb') as f:
+        v5 = f.read()
+    h, rows = dl.decode_image(v5)
+    flying = [r for r in rows if r['mode']]
+    assert h['version'] == 5 and flying and all(r['motors_saturated'] == 0 for r in flying)
+    assert all(abs(r['thrust_cmd_n'] - 0.3188) < 1e-3 and abs(r['thrust_est_n'] - 0.3188) < 3e-3
+               for r in flying), flying[0]
+    # A version 4 log: 60-byte records, the same columns but no thrust.
+    h, rows = dl.decode_image(older(v5, 4, None))
+    assert h['version'] == 4 and len(rows) > 100 and all(r['thrust_cmd'] == r['m1_pwm'] == '' for r in rows)
+
     # A version 2 log (before the A9 change): same records, 28 parameters, and
     # A9 judged against the threshold that firmware used, the wall's D_FREE.
-    with open(os.path.join(sample_dir, 'sample_flight_pass.raw'), 'rb') as f:
-        v3 = f.read()
-    v2_prefix = dl.HEADER_SIZE + 4 * dl.PARAM_COUNT_V2
-    v2 = bytearray(v3[:v2_prefix] + v3[dl.PREFIX_SIZE:])
-    v2[4], v2[5] = 2, v2_prefix                                     # version, headerSize
-    h, rows = dl.decode_image(bytes(v2))
+    h, rows = dl.decode_image(older(v5, 2, dl.PARAM_COUNT_V2))
     assert h['version'] == 2 and 'a9_wall' not in h['params'] and len(rows) > 100
     p = contract_params(h['params'])
     assert abs(a9_threshold(p, 'wall') - 0.85) < 1e-6 and not p['platform_monitors']
@@ -735,11 +753,7 @@ def selftest(sample_dir):
 
     # A version 3 log (before contract W): 34 parameters, wind not in the verdict.
     with open(os.path.join(sample_dir, 'sample_flight_wind.raw'), 'rb') as f:
-        v4 = f.read()
-    v3_prefix = dl.HEADER_SIZE + 4 * dl.PARAM_COUNT_V3
-    old = bytearray(v4[:v3_prefix] + v4[dl.PREFIX_SIZE:])
-    old[4], old[5] = 3, v3_prefix
-    h, rows = dl.decode_image(bytes(old))
+        h, rows = dl.decode_image(older(f.read(), 3, dl.PARAM_COUNT_V3))
     p = contract_params(h['params'])
     assert h['version'] == 3 and 'a9_wall' in h['params'] and p['platform_monitors'] and not p['wind_monitors']
     assert analyse([{k: ('' if v == '' else str(v)) for k, v in r.items()} for r in rows], p)['verdict'] == 'PASS'

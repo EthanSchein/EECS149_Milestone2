@@ -29,9 +29,22 @@
  *                                   flow deck that works can still leave the filter without
  *                                   flow; these counters show it, motion.* alone does not.
  *   pm.vbat                         float V     battery voltage from the nRF51
+ *   stabilizer.thrust               float       the controller's collective thrust
+ *                                   command, 0..65535 = 0..4*THRUST_MAX N
+ *   motor.m1..m4                    uint16      duty cycle each motor got, after
+ *                                   battery compensation and capping
+ *   motor.m1req..m4req              int32       what each motor asked for after
+ *                                   battery compensation, before capping: above
+ *                                   65535 the battery cannot deliver the thrust
  *
- * range.*, stateEstimate.* and pm.vbat are "CORE" log variables, which
- * Bitcraze treats as a stable API (docs/development/apis_versions_deprecation.md).
+ * range.*, stateEstimate.*, pm.vbat and motor.m1..m4 are "CORE" log variables,
+ * which Bitcraze treats as a stable API
+ * (docs/development/apis_versions_deprecation.md).
+ *
+ * The thrust variables are only logged, never used to decide anything, so
+ * they are optional: if this firmware lacks one, its record fields are marked
+ * invalid and the drone still flies. tools/check_vars.py still checks the
+ * names against the firmware the app is built with.
  *
  * The C function rangeGet() in range.h is NOT used: its comment says it
  * returns meters, but range.c returns the stored millimetre value.
@@ -65,6 +78,7 @@
 #include "ahover_config.h"
 #include "ahover_flight.h"
 #include "ahover_main.h"
+#include "ahover_ringlog.h"
 #include "ahover_safety.h"
 #include "ahover_watchdog.h"
 
@@ -83,6 +97,8 @@ typedef struct {
   logVarId_t varPX, varPY, varPZ, varZ;
   logVarId_t kfResets, kfResetsOob, kfFlow, kfTof;
   logVarId_t vbat;
+  logVarId_t thrust, motor[4], motorReq[4];
+  bool haveThrust, haveMotor, haveMotorReq;
 } sensorIds_t;
 
 static sensorIds_t ids;
@@ -106,6 +122,29 @@ static bool resolve(logVarId_t* id, const char* group, const char* name) {
     return false;
   }
   return true;
+}
+
+/* Optional: written out so check_vars.py finds every name. */
+static void resolveThrustIds(void) {
+  ids.thrust      = logGetVarId("stabilizer", "thrust");
+  ids.motor[0]    = logGetVarId("motor", "m1");
+  ids.motor[1]    = logGetVarId("motor", "m2");
+  ids.motor[2]    = logGetVarId("motor", "m3");
+  ids.motor[3]    = logGetVarId("motor", "m4");
+  ids.motorReq[0] = logGetVarId("motor", "m1req");
+  ids.motorReq[1] = logGetVarId("motor", "m2req");
+  ids.motorReq[2] = logGetVarId("motor", "m3req");
+  ids.motorReq[3] = logGetVarId("motor", "m4req");
+  ids.haveThrust = logVarIdIsValid(ids.thrust);
+  ids.haveMotor = ids.haveMotorReq = true;
+  for (int i = 0; i < 4; i++) {
+    ids.haveMotor &= logVarIdIsValid(ids.motor[i]);
+    ids.haveMotorReq &= logVarIdIsValid(ids.motorReq[i]);
+  }
+  if (!(ids.haveThrust && ids.haveMotor && ids.haveMotorReq)) {
+    DEBUG_PRINT("thrust not logged:%s%s%s\n", ids.haveThrust ? "" : " stabilizer.thrust",
+                ids.haveMotor ? "" : " motor.m1-m4", ids.haveMotorReq ? "" : " motor.m1req-m4req");
+  }
 }
 
 static bool resolveIds(void) {
@@ -141,6 +180,7 @@ static bool resolveIds(void) {
   ok &= resolve(&ids.kfFlow,      "kalman", "nFlow");
   ok &= resolve(&ids.kfTof,       "kalman", "nTof");
   ok &= resolve(&ids.vbat,  "pm", "vbat");
+  resolveThrustIds();
   return ok;
 }
 
@@ -201,6 +241,25 @@ static void acquire(ahoverSnapshot_t* s, uint32_t seq) {
   s->vbat       = logGetFloat(ids.vbat);
   s->usbPower   = pmIsChargerConnected();
   s->batteryLow = pmIsBatteryLow();
+
+  if (ids.haveThrust) {
+    s->thrustCmd = logGetFloat(ids.thrust);
+    s->thrustBits |= AHOVER_THRUST_CMD_VALID;
+  }
+  if (ids.haveMotor) {
+    for (int i = 0; i < 4; i++) {
+      s->motorPwm[i] = (uint16_t)logGetUint(ids.motor[i]);
+    }
+    s->thrustBits |= AHOVER_THRUST_PWM_VALID;
+  }
+  if (ids.haveMotorReq) {
+    for (int i = 0; i < 4; i++) {
+      if (logGetInt(ids.motorReq[i]) > (int)UINT16_MAX) {
+        s->thrustBits |= (uint8_t)(1u << (AHOVER_THRUST_SAT_SHIFT + i));
+      }
+    }
+    s->thrustBits |= AHOVER_THRUST_REQ_VALID;
+  }
 }
 
 static void ahoverSensorTask(void* param) {

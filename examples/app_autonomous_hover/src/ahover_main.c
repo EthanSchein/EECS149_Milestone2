@@ -242,7 +242,7 @@ LOG_ADD(LOG_UINT8, monW, &ahoverInsp.monW)
 LOG_ADD(LOG_UINT8, monF, &ahoverInsp.monF)
 /** @brief Verdict of the last finished flight, on sensed data: 0 none, 1 PASS, 2 INCOMPLETE, 3 ASSUMPTION VIOLATED, 4 FAIL */
 LOG_ADD(LOG_UINT8, verdict, &ahoverInsp.verdict)
-/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall A9 threshold or standoff does not fit, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period, 6 5 % accuracy coarser than eps, 7 a buffer too small for contract W */
+/** @brief Parameter problems (AHOVER_CFG_* in ahover_hal.h): bit 0 takeoff height below floor D_FREE, 1 wall A9 threshold or standoff does not fit, 2/3 wall/floor buffer below 2 eps, 4 RETREAT exit margin, 5 step period, 6 10 % accuracy coarser than eps, 7 a buffer too small for contract W */
 LOG_ADD(LOG_UINT8, cfgBits, &ahoverInsp.cfgBits)
 /** @brief Steps under contract with an invalid wall margin */
 LOG_ADD(LOG_UINT16, incW, &ahoverInsp.incW)
@@ -268,9 +268,9 @@ LOG_ADD(LOG_UINT8, floorAge, &ahoverInsp.floorAgeMs)
 LOG_ADD(LOG_FLOAT, minWall, &ahoverInsp.minWallM)
 /** @brief Smallest sensed floor margin under contract this flight [m] */
 LOG_ADD(LOG_FLOAT, minFloor, &ahoverInsp.minFloorM)
-/** @brief G1c: wall readings inconsistent with 5 % accuracy (single outliers, counted) */
+/** @brief G1c: wall readings inconsistent with 10 % accuracy (single outliers, counted) */
 LOG_ADD(LOG_UINT16, accW, &ahoverInsp.accW)
-/** @brief G2c: floor readings inconsistent with 5 % accuracy (single outliers, counted) */
+/** @brief G2c: floor readings inconsistent with 10 % accuracy (single outliers, counted) */
 LOG_ADD(LOG_UINT16, accF, &ahoverInsp.accF)
 /** @brief GL1: sensor data acquisition to the controller's decision, latest step [ms] */
 LOG_ADD(LOG_UINT16, latMs, &ahoverInsp.latMs)

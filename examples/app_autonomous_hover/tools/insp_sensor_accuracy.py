@@ -2,7 +2,7 @@
 """Experimental validation of the sensor accuracy assumption EA1 (contracts 1/2):
 
     every valid range reading r of a surface at true distance d has
-    |r - d| <= 5 % of d
+    |r - d| <= rho * d   (rho = AHOVER_ACC_REL_ERR, 10 % since the 2026-12-14 bench points)
 
 The drone cannot check this in flight: it needs the true distance. Its
 onboard monitor (G1c/G2c) only catches readings that contradict each other; a
@@ -39,9 +39,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Which column holds a channel's raw reading (mm), per CSV kind.
-COLUMNS = {'wall': ('range.left', 'left_raw_mm'), 'floor': ('range.zrange', 'down_raw_mm')}
+COLUMNS = {'wall': ('range.left', 'left_raw_mm', 'left_mm'), 'floor': ('range.zrange', 'down_raw_mm', 'down_mm'),
+           'right': ('range.right', 'right_mm'),  # right, front, back: bench checks only, not used by the contracts
+           'front': ('range.front', 'front_mm'), 'back': ('range.back', 'back_mm')}
 RANGE_MAX_VALID_MM = 4000               # AHOVER_RANGE_MAX_VALID_MM: above it, "no target"
-TRUSTED_M = {'wall': 1.9, 'floor': 2.5}  # the core's r_max_used: longer readings are never used
+TRUSTED_M = {'wall': 1.9, 'floor': 2.5, 'right': 1.9, 'front': 1.9, 'back': 1.9}  # the core's r_max_used: longer readings are never used
 DEFAULT_REL_ERR = 0.05
 
 
@@ -116,8 +118,8 @@ def report(channel, results, rel_err):
         return 2
     failed = [r for r in results if r[2]['n'] and not r[2]['pass']]
     if failed:
-        print('Verdict: FAIL. On this surface the %s sensor does not meet the 5 %% the contracts assume: their '
-              'clearance argument does not apply. Do not fly here (README section 4).' % channel)
+        print('Verdict: FAIL. On this surface the %s sensor does not meet the %.0f %% the contracts assume: their '
+              'clearance argument does not apply. Do not fly here (README section 4).' % (channel, 100 * rel_err))
         return 1
     print('Verdict: PASS at %d distance(s). Write the worst error into the record sheet.' % len(results))
     return 0
@@ -143,8 +145,8 @@ def quiet(fn, *args):
 
 
 def selftest(sample_dir):
-    rel = bound_from_config()
-    assert abs(rel - 0.05) < 1e-9, rel
+    assert abs(bound_from_config() - 0.10) < 1e-9, bound_from_config()
+    rel = 0.05  # the cases below are written for a 5 % bound
     # A watch recording: 4 % long at most, two "no target" readings, which do not count.
     rows = [{'t_s': '%.1f' % (0.1 * k), 'range.left': str(v), 'range.zrange': '503'}
             for k, v in enumerate([500, 510, 520, 32767, 495, 32766, 505])]
@@ -191,12 +193,12 @@ def selftest(sample_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('channel', nargs='?', choices=('wall', 'floor'),
+    parser.add_argument('channel', nargs='?', choices=('wall', 'floor', 'right', 'front', 'back'),
                         help='wall = left Multi-ranger beam, floor = Flow deck ToF')
     parser.add_argument('points', nargs='*', metavar='CSV=TRUTH', help='a recording and its true distance in m')
     parser.add_argument('--from', dest='t_from', type=float, help='use readings from this time on (s, column t_s)')
     parser.add_argument('--to', dest='t_to', type=float, help='use readings up to this time (s)')
-    parser.add_argument('--bound', type=float, help='relative error bound (default: AHOVER_ACC_REL_ERR, 0.05)')
+    parser.add_argument('--bound', type=float, help='relative error bound (default: AHOVER_ACC_REL_ERR, 0.10)')
     parser.add_argument('--selftest', action='store_true', help='check this tool without a drone')
     parser.add_argument('--sample-dir', default=os.path.join(HERE, '..', 'test', 'build'))
     args = parser.parse_args()

@@ -71,6 +71,10 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   ahoverHalParamsDefault(&d);
   *p = insp_default_params();
   const float defaultExit = p->retreat_exit_margin;
+  /* The measured sensor error (ahover_config.h), in place of the core's. */
+  p->wall.eps       = AHOVER_EPS_WALL_M;
+  p->floor.eps      = AHOVER_EPS_FLOOR_M;
+  p->land_wall_jump = AHOVER_LAND_WALL_JUMP_M;
 
   p->cruise_speed   = ahoverClampOr(u->cruise, 0.0f, AHOVER_CRUISE_MAX_MPS, d.cruise);
   p->end_x          = ahoverClampOr(u->endX, AHOVER_END_X_MIN_M, AHOVER_END_X_MAX_M, d.endX);
@@ -141,7 +145,7 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   if (!(fabsf(p->T * 1000.0f - (float)AHOVER_SAMPLE_PERIOD_MS) < 0.5f)) {
     bad |= AHOVER_CFG_PERIOD;
   }
-  /* The sensor contract (5 % of the true distance) must be at least as strict
+  /* The sensor contract (AHOVER_ACC_REL_ERR of the true distance) must be at least as strict
    * as the core's absolute error bound eps where the core decides on
    * clearance: at a sensed margin of d_min + eps (RETREAT entry) the error
    * can be rho/(1-rho) of the reading. */
@@ -315,7 +319,7 @@ void ahoverHalAfterStep(ahoverHalWatch_t* w, const insp_drone_t* d, uint8_t plat
       out->landReason = AHOVER_REASON_CONTRACT_CLEARANCE;
     }
   } else if (bits & AHOVER_MONBIT_ACCURACY) {
-    /* The margin rests on readings that cannot all be within 5 % of the truth:
+    /* The margin rests on readings that cannot all be within 10 % of the truth:
      * this step's command was computed from it and is not sent. */
     out->landReason = AHOVER_REASON_CONTRACT_ACCURACY;
     out->holdOutput = true;
@@ -337,7 +341,7 @@ ahoverVerdict_t ahoverHalVerdict(const ahoverHalFlight_t* f) {
   const insp_drone_t* d = &f->drone;
   const bool guaranteesOk = insp_monitor_guarantees_ok(&d->mon_wall) && insp_monitor_guarantees_ok(&d->mon_floor) &&
                             !ahoverContractsViolated(&f->contracts);
-  /* An accuracy outlier is a reading that broke the 5 % assumption (EA1/EA2),
+  /* An accuracy outlier is a reading that broke the 10 % assumption (EA1/EA2),
    * even when the median kept it out of the margin. */
   const bool assumptionsOk = d->a9_ok && !d->a6_violated && d->mon_wall.inconclusive_steps == 0 &&
                              d->mon_floor.inconclusive_steps == 0 && ahoverContractsOutliers(&f->contracts) == 0 &&
@@ -628,6 +632,14 @@ void ahoverHalRecordSnapshot(ahoverRecord_t* r, const ahoverSnapshot_t* s, uint8
   r->rpyCdeg[2] = toI16(s->yaw, 100.0f);
   const float mv = isfinite(s->vbat) ? s->vbat * 1000.0f : 0.0f;
   r->vbatMv = (mv > 0.0f && mv < 65535.0f) ? (uint16_t)mv : 0;
+  r->thrustBits = s->thrustBits;
+  if (s->thrustBits & AHOVER_THRUST_CMD_VALID) {
+    const float t = s->thrustCmd;
+    r->thrustCmd = !(t > 0.0f) ? 0 : (t >= 65535.0f ? 65535 : (uint16_t)(t + 0.5f));
+  }
+  for (int i = 0; i < 4; i++) {
+    r->motorPwm[i] = s->motorPwm[i];
+  }
 }
 
 void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, const ahoverContracts_t* pc, insp_mode_t stepMode,

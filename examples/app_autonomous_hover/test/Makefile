@@ -55,6 +55,9 @@ tools:
 	$(PYTHON) ../tools/insp_plot_flight.py --selftest --sample-dir build
 	$(PYTHON) ../tools/insp_sensor_accuracy.py --selftest --sample-dir build
 	$(PYTHON) ../tools/ahover_usb.py selftest
+	$(PYTHON) ../tools/wind_envelope.py --vbat 2.95 > build/wind_envelope.txt; st=$$?; head -1 build/wind_envelope.txt; exit $$st
+	$(PYTHON) ../tools/ahover_download_log.py --from-file build/sample_flight_pass.raw --csv build/sample_flight_pass.csv > /dev/null
+	$(PYTHON) ../tools/insp_wind_forces.py build/sample_flight_pass.csv > build/wind_forces.txt; st=$$?; head -1 build/wind_forces.txt; exit $$st
 
 # The core must be the vendored code exactly: the simulation's, plus the
 # changes listed in README section 2 (to be made in the simulation as well).

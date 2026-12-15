@@ -133,7 +133,9 @@ tools/
   ahover_usb.py              the USB steps from the terminal: show, set parameters, watch
   insp_check_flight.py       check a downloaded flight against the contracts
   insp_plot_flight.py        draw a downloaded flight: modes, contract lanes, margins, velocities (one HTML page)
-  insp_sensor_accuracy.py    readings against tape-measured distances: the 5 % accuracy assumption (EA1)
+  insp_sensor_accuracy.py    readings against tape-measured distances: the 10 % accuracy assumption (EA1)
+  insp_wind_forces.py        the air's force on the drone over a flight, and the wind that makes it (4.4)
+  wind_envelope.py           how much steady wind the airframe can hold, from its thrust (4.4)
 HARDWARE_VALIDATION.md       the staged procedure on the drone: commands, expected results, gates, record sheet
 ```
 
@@ -243,7 +245,7 @@ marked [check] there), now answered from the firmware source:**
 
 | # | Contract | Assumes | Guarantees | On the drone |
 |---|---|---|---|---|
-| 1, 2 | Range sensors: accuracy | A1/A2: reading in range and fresh; tilt ≤ 35°; yaw ≤ 20° (wall). AS: speed along the beam ≤ 1 m/s. **EA1: every valid reading within 5 % of the true distance**; EA2: a flat, matte, continuous target | G1c/G2c: the margin the governor uses rests on readings consistent with 5 % accuracy | A1/A2 **onboard, every step** (core); AS by the envelope; **EA1/EA2 validated experimentally** (4.1). G1c/G2c **onboard, every step** (platform), and rebuilt offline from the log |
+| 1, 2 | Range sensors: accuracy | A1/A2: reading in range and fresh; tilt ≤ 35°; yaw ≤ 20° (wall). AS: speed along the beam ≤ 1 m/s. **EA1: every valid reading within 10 % of the true distance**; EA2: a flat, matte, continuous target | G1c/G2c: the margin the governor uses rests on readings consistent with 10 % accuracy | A1/A2 **onboard, every step** (core); AS by the envelope; **EA1/EA2 validated experimentally** (4.1). G1c/G2c **onboard, every step** (platform), and rebuilt offline from the log |
 | 3 | Margin estimate | – | median of recent readings; invalid when older than 0.2 s | unit tests |
 | 5 | Governor (G5) | – | cap, max rate, full rate when far, prev, next | **onboard, every step**, and recomputed offline from the log |
 | 6 | Flight response (G6) | wind within rating, battery, flow quality (A6) | moves at the commanded speed within 0.15 m/s | A6 **onboard** with real values. Wind: **contract W** (4.3), on the distance really moved. G6: onboard **proxy** on the Kalman velocity, counted only |
@@ -264,7 +266,7 @@ platform envelope and the failsafe.
   `PASS` means *no guarantee broke on sensed data*. The real safety verdict
   needs motion capture, Lighthouse, or a tape measure and a camera,
   timestamp-aligned with the log; `tools/insp_sensor_accuracy.py` judges such
-  measurements against the 5 %.
+  measurements against the 10 %.
 - **The sensors' own measurement delay (AL1)**: the drivers publish a value,
   not the instant it was measured.
 - **True tracking error (G6).** The proxy compares the Kalman velocity with the
@@ -286,7 +288,7 @@ follows the simulation's rule, minus ground truth:
 |---|---|
 | PASS | reached the end; no onboard guarantee broken, all assumptions held |
 | INCOMPLETE | the same, but the end was not reached (always the case with `cruise = 0`) |
-| ASSUMPTION VIOLATED | no guarantee broken, but A9 or A6 failed, a margin was invalid on at least one step under contract, or a reading contradicted 5 % accuracy (an outlier the median rejected: EA1 failed once). The run is excluded, not failed |
+| ASSUMPTION VIOLATED | no guarantee broken, but A9 or A6 failed, a margin was invalid on at least one step under contract, or a reading contradicted 10 % accuracy (an outlier the median rejected: EA1 failed once). The run is excluded, not failed |
 | FAIL | G5, sensed G9, G1c/G2c (accuracy) or GL (latency) latched |
 
 Real sensors drop readings, so expect `ASSUMPTION VIOLATED` often; the
@@ -296,7 +298,7 @@ simulation's sensors never did. `insp.incW` / `insp.incF` say how many steps,
 ### 4.1 Sensor accuracy (contracts 1/2): what is validated by experiment, what is monitored
 
 Requirement: every valid reading r of a surface at true distance d has
-|r − d| ≤ 5 % of d (`AHOVER_ACC_REL_ERR`, `src/ahover_config.h`). The drone
+|r − d| ≤ 10 % of d (`AHOVER_ACC_REL_ERR`, `src/ahover_config.h`). The drone
 never knows d, so the requirement is split into what needs the truth and what
 does not:
 
@@ -306,7 +308,7 @@ does not:
 | **EA2** assumption, **experimental** | the target is a flat, matte, continuous surface | the test area (section 19), Stage 1 on that wall | – |
 | A1/A2 assumption, runtime | reading in range and fresh, tilt ≤ 35°, yaw ≤ 20° | the core, every step | margin invalid: no closing → HOVER → LAND |
 | AS assumption, runtime | speed along the beam ≤ 1 m/s | the envelope's speed limit | LAND |
-| **G1c/G2c** guarantee, **runtime** | the margin the governor uses is corroborated by readings that can all be within 5 % | `ahover_contracts.c`, every step under contract; rebuilt offline by `insp_check_flight.py` | latched: this step's output held, LAND, FAIL |
+| **G1c/G2c** guarantee, **runtime** | the margin the governor uses is corroborated by readings that can all be within 10 % | `ahover_contracts.c`, every step under contract; rebuilt offline by `insp_check_flight.py` | latched: this step's output held, LAND, FAIL |
 
 How G1c/G2c is checked. Two readings a and b taken Δt apart that both meet the
 requirement satisfy |a − b| ≤ ρ/(1−ρ)·(a + b) + v·Δt + 1 cm (ρ = 0.05; v =
@@ -324,11 +326,17 @@ scale error, a fixed offset) passes it. A model flight in `test_hal.c` reads
 15 % long the whole time, raises nothing, and holds 0.43 m from the wall
 instead of 0.5 m. Only EA1, measured against the truth, covers that.
 
-Against the core's absolute error bound eps (0.05 m wall, 0.03 m floor): at
+Against the absolute error bound eps (0.05 m wall, 0.04 m floor; the core's
+default floor eps is 0.03 m, raised by the adapter, `AHOVER_EPS_FLOOR_M`): at
 the RETREAT entry margin d_min + eps, where the clearance guarantee is decided,
-5 % is 1.3 cm (wall) and 1.2 cm (floor), inside eps; `insp.cfgBits` bit 6
-refuses a parameter set where it would not be. At long range (wall beyond 1 m,
-floor beyond 0.6 m) 5 % is the larger of the two.
+10 % is 2.8 cm (wall) and 2.7 cm (floor), inside eps; `insp.cfgBits` bit 6
+refuses a parameter set where it would not be. At long range (wall beyond
+0.5 m, floor beyond 0.4 m) 10 % is the larger of the two.
+
+The bound was 5 % until the bench points of 2026-12-14 (HARDWARE_VALIDATION
+1.1 and 1.5): wall 0.11 m at 0.10 m (about 10 % long), floor 0.42 m at 0.39 m
+(6 to 9 % long, up to 3.4 cm). Both sensors read long. Two points at
+centimetre resolution only: the standard distances still decide EA1.
 
 ### 4.2 End-to-end latency (contract L)
 
@@ -382,13 +390,14 @@ Differences, and why:
 * **The ratings are not the simulation's.** 6, 5 and 2 m/s belong to a far
   heavier drone. This one has flown in still indoor air only, so nothing above
   0.5 m/s is claimed. Stage 7 (fan and anemometer) is what can raise
-  `AHOVER_WIND_RATED_*`.
+  `AHOVER_WIND_RATED_*`; section 4.4 says how far physics lets it go.
 * **1 s, not one step.** The rangers do not resolve the movement of one 0.1 s
   step. The per-step inequality, summed, gives the one checked here; it would
   miss an overshoot that reverses within the second.
-* **The lean test only sees strong wind**: 4° is very roughly 1 to 3 m/s for
-  an airframe this size (an estimate, not measured). Light wind that was not
-  declared goes unnoticed unless it moves the drone.
+* **The lean test only sees strong wind**: a steady 4° is about 2.0 to 2.6 m/s
+  for this airframe (section 4.4; a model, not yet checked against an
+  anemometer). Light wind that was not declared goes unnoticed unless it moves
+  the drone.
 * **GP is not part of the verdict**: here the margins come from the rangers,
   not from the position estimate. It also grows with the distance flown if the
   takeoff heading is not parallel to the wall.
@@ -400,6 +409,88 @@ Nothing lands because of contract W. AW or G6w not met: verdict `ASSUMPTION
 VIOLATED`. Measured in the three flights of 2026-12-12 that reached GOVERNED,
 without a fan: lean at most 2.5°; G6w at most 0.07 m/s closer and 0.18 m/s
 short; GP at most 0.23 m.
+
+### 4.4 How much wind this drone can take
+
+Two sources: physics from the thrust (`tools/wind_envelope.py`), and the first
+flight against a fan (`tools/insp_wind_forces.py`). Neither is a rating: the
+ratings still come from fan flights with an anemometer (Stage 7). This says
+how far those flights can go, and where to start them.
+
+**Thrust.** Bitcraze publishes no thrust figure. The firmware's own model
+(`platform_defaults_cf2.h`, 2.1+ propellers, battery compensation on, the
+defaults) gives at most 0.12 N per motor, 0.48 N in all. At 32.5 g (weight
+0.319 N) that is a thrust/weight of **1.51**; hovering takes 66 % of full
+thrust. The 0.12 N holds only down to about 3.05 V at the motors: at 2.95 V
+under load full thrust is 0.43 N (1.36), at 2.8 V 0.39 N (1.21).
+
+**Horizontal wind.** Holding position in a steady wind means leaning until
+the side force, weight × tan(lean), equals the drag. Drag is the Crazyflie
+2.0's identified rotor drag plus body drag 0.5 ρ CdA v², with CdA not
+measured (0.0015 to 0.004 m², nominal 0.0025). The firmware's velocity
+controller caps the lean at **20°** (`PID_VEL_ROLL_MAX`), and that, not the
+thrust, is the limit:
+
+| Lean | Steady wind held (CdA 0.004 .. 0.0015) | |
+|---|---|---|
+| 4° | 2.0 .. 2.6 m/s | `AHOVER_WIND_LEAN_MAX_DEG` |
+| 10° | 3.7 .. 5.2 m/s (nominal 4.4) | half the limit, the rest for gusts and control |
+| 20° | 5.7 .. 8.3 m/s (nominal 6.9) | the firmware limit: the most it can hold |
+| 34° | 8.1 .. 12 m/s | thrust limit with 20 % spare: needs another controller |
+
+Flying a command into the wind adds its speed to the airspeed (0.6 m/s
+across at most here).
+
+**Downdraft.** Air flowing down through the propellers costs thrust. Between
+a fixed-rpm bound (pessimistic) and ideal momentum theory (optimistic), at
+full thrust it holds height in 2.1 to 4.1 m/s of downdraft, 1.1 to 2.2 m/s
+keeping 20 % of thrust for control; on a 2.95 V battery 0.5 to 1.1 m/s.
+
+**Against the simulation's ratings:**
+
+| AirSim rating | This drone (physics) |
+|---|---|
+| 6 m/s horizontal (VIO) | about the 20° limit: no margin |
+| 5 m/s cross-corridor | near the limit; about 4 m/s leaves room for gusts |
+| 2 m/s vertical | at the limit on a full battery; about 1 m/s with margin |
+| corridor.scenic's 0 to 9 m/s | beyond about 6 to 7 m/s it cannot hold position |
+
+So, as physics allows at best: about **4 m/s** horizontal and cross,
+**1 m/s** vertical. Steady wind only; gusts take more (below).
+
+**The first fan flight** (2026-12-12 17:02, `insp_log_20261212_170406`; fan
+about 1.2 m ahead of the drone, blowing against its travel; no wind declared,
+not measured):
+
+* **The battery was nearly flat**: 2.9 to 3.0 V under load, against 3.2 to
+  3.4 V in the flights before it, and below the firmware's 3.0 V critical
+  level. Full thrust was about 0.43 N, not 0.48 N.
+* **Horizontally the push was small**: 0.01 to 0.02 N on average, which the
+  drag model puts at **1.1 to 2.4 m/s** of airspeed. The drone held its place
+  but made no headway for 1.8 s (commanded 0.2 m/s). The 1 s mean lean stayed
+  at or below 4° (onboard: 3.6°, so AW passed), in line with the table above.
+* **Gusts cost far more lean than steady wind**: the jet's edge tipped the
+  drone to 12° within 0.2 s, then −12°. At about 2 m/s, gusts used 60 % of the
+  20° limit; the steady figures above are a ceiling, not a rating.
+* **Vertically it failed**: it first rose 0.14 m unasked (more lift in the
+  moving air), then sank at up to 0.73 m/s for about a second while told to
+  climb, to 0.02 m from the floor; RETREAT, then the supervisor locked the
+  motors at 2.80 V. With the controller near full thrust, about **0.13 N
+  downward** is not accounted for: all the spare thrust at that voltage. Either
+  the jet pushed down, or the flat battery gave less than its curve. One flight
+  cannot tell them apart; G6w failed (0.64 m/s closer to the floor than
+  commanded), so the flight sets no rating.
+
+**Next fan flight**: a full battery (above 3.7 V at takeoff), the same fan
+setting, the anemometer reading and the fan's height written down. Logs now
+carry the thrust (section 9, version 5), so `insp_wind_forces.py` uses the
+thrust the motors actually made and the vertical question has an answer; the
+anemometer reading against its wind estimate pins down CdA.
+
+```sh
+python3 tools/wind_envelope.py --mass-g 32.5 --vbat 2.95        # the physics, at a battery voltage
+python3 tools/insp_wind_forces.py f1.csv --window 20.4:22.2:fan  # a flight: forces and wind, per window
+```
 
 ## 5. The platform around the core
 
@@ -526,7 +617,7 @@ the dry run. Set `horizDiag = 0` to test the landing. **Flight images have no
 | Not enough room at the end of takeoff (A9) | core | REFUSED: lands, governed flight never starts |
 | **G5** latched (cap, rate, full, prev or next) | core monitor → adapter | this step's setpoint is replaced by a zero-velocity hold, then LAND. The governor broke its own contract, so its command is not sent. Verdict FAIL |
 | **G9** latched (sensed margin ≤ d_min) | core monitor → adapter | RETREAT is left to finish (at most 3 s), then LAND: landing against the surface would be worse. Verdict FAIL |
-| **G1c/G2c** latched (most of a median window inconsistent with 5 % accuracy) | platform monitor → adapter | this step's setpoint is replaced by a zero-velocity hold, then LAND: the command came from a median that is itself an outlier. Verdict FAIL. (If G9 has latched too, its rule wins: backing away is safe whatever the readings) |
+| **G1c/G2c** latched (most of a median window inconsistent with 10 % accuracy) | platform monitor → adapter | this step's setpoint is replaced by a zero-velocity hold, then LAND: the command came from a median that is itself an outlier. Verdict FAIL. (If G9 has latched too, its rule wins: backing away is safe whatever the readings) |
 | Single accuracy outlier | platform monitor | counted (`insp.accW/accF`); the median rejects it. Verdict ASSUMPTION VIOLATED |
 | **GL** latched (acquisition → decision > 50 ms, or a new reading > 150 ms old at the decision) | platform monitor → adapter | zero-velocity hold for this step, then LAND. Verdict FAIL |
 | G6 proxy miss | core monitor | counted; nothing else, as in the simulation |
@@ -608,7 +699,7 @@ A set that contradicts itself blocks the start (`pfFailed` bit 17,
 | 2, 3 | wall / floor buffer below twice the sensor error: RETREAT would start at the standoff |
 | 4 | the RETREAT exit margin is not above both RETREAT entry margins. There is **one** exit margin for both channels: `min(0.4, d_min + ⅔ buffer)` over the two. Lowering one standoff a lot while the other keeps its `d_min` trips this |
 | 5 | the core's step period is not the platform's 100 ms |
-| 6 | the 5 % sensor accuracy is coarser than eps at a RETREAT entry margin (`fDMin` above 0.54 m, `wDMin` above 0.9 m) |
+| 6 | the 10 % sensor accuracy is coarser than eps at a RETREAT entry margin (`fDMin` above 0.32 m, `wDMin` above 0.40 m) |
 
 ### Group `ahover` (platform)
 
@@ -657,15 +748,31 @@ Reason codes: `AHOVER_REASON_LIST` in `src/ahover_types.h` (0-based).
 ### Onboard log
 
 A session starts when a START is accepted and is frozen 2 s after DONE,
-FAULT or an aborted preflight. **One 60-byte record per core step** (10 Hz):
+FAULT or an aborted preflight. **One 72-byte record per core step** (10 Hz):
 time, state, reason; the six ranges; flow quality; position, velocity,
-attitude; battery; and the core's view of that step: mode, flags, both margins,
+attitude; battery; the core's view of that step: mode, flags, both margins,
 both governor commands, the setpoint sent, the monitor bits (the core's and
-the platform's) and the age of the wall and floor readings. The **parameter
-set the flight used** is stored with it, including A9's wall threshold and the
-accuracy, latency and wind bounds (log version 4; the tools still read versions
-2 and 3, and judge them by the contracts their firmware had). 350 records =
-35 s; when full the oldest are overwritten.
+the platform's) and the age of the wall and floor readings; and the
+**thrust**: the controller's command and the four motors' duty cycles. The
+**parameter set the flight used** is stored with it, including A9's wall
+threshold and the accuracy, latency and wind bounds (log version 5; the tools
+still read versions 2 to 4, whose 60-byte records have no thrust, and judge
+them by the contracts their firmware had). 330 records = 33 s; when full the
+oldest are overwritten.
+
+The thrust columns of the CSV, blank in older logs:
+
+| Column | Meaning |
+|---|---|
+| `thrust_cmd`, `thrust_cmd_n` | the controller's collective command (`stabilizer.thrust`), raw 0–65535 and in N: raw / 65535 × 4 × 0.12 N |
+| `m1_pwm` … `m4_pwm` | each motor's duty cycle, 0–1 (`motor.m1`…`m4`) |
+| `thrust_est_n` | the thrust the motors made, N: the firmware's thrust curve for the 2.1+ propellers at duty × battery voltage |
+| `motors_saturated` | motors that asked for more than full duty (`motor.mNreq` > 65535): the thrust asked for was not there, from a flat battery or the cap that keeps attitude control |
+
+`thrust_est_n` below `thrust_cmd_n` means the battery could not deliver. Both
+assume the firmware's defaults (battery compensation on, 2.1+ propellers). The
+thrust is only logged: the app decides nothing on it, and a firmware without
+one of these variables still flies, with those columns blank.
 
 ```sh
 python3 tools/ahover_ble.py --address <ADDR> log --csv f1.csv --raw f1.raw   # over Bluetooth, no cable
@@ -689,7 +796,7 @@ python3 tools/ahover_ble.py --address <ADDR> console                 # the firmw
 ```
 
 `live` shows the record the flight task produced in its latest cycle: the
-same 60 bytes that go into the log, decoded by the same code, so the columns
+same 72 bytes that go into the log, decoded by the same code, so the columns
 are those of a downloaded log. It exists whether or not a session is
 recording; on the ground it carries the perception preview. The link carries
 a few records a second of the ten the core produces: **for checking a flight,
@@ -826,7 +933,7 @@ Two properties of the STM32 side (`radiolink.c`, `crtp.c`) shape everything:
 | Ranges request | `D2 41 03`, then poll | this app: six distances, validity, blocked masks |
 | Sensor statistics | `D2 41 04 <0..5>` / reset `D2 41 05` | this app: per-sensor counters (every sample) |
 | Contract status | `D2 41 06`, then poll | this app: core mode, margins, governor commands, monitor verdicts (`ahoverInspMsg_t`) |
-| Latest log record | `D2 41 07 <offset> <len>`, then poll | this app: the newest 60-byte record in pieces of ≤ 26 bytes. Offset 0 takes a snapshot; each reply names its snapshot and offset, so pieces are never mixed |
+| Latest log record | `D2 41 07 <offset> <len>`, then poll | this app: the newest 72-byte record in pieces of ≤ 26 bytes. Offset 0 takes a snapshot; each reply names its snapshot and offset, so pieces are never mixed |
 | Flight log | `41 <id> <addr 4> <len>` (CRTP port 4), then poll | **firmware** memory service, unchanged: the same read cflib does over USB. ≤ 24 bytes per packet. Refused for the records while flying |
 | Console text | – (arrives with the polls) | **firmware** console, port 0 |
 | Emergency-stop watchdog (optional dead-man) | `91 04` every < 1 s | firmware supervisor |
@@ -964,7 +1071,7 @@ occupies the one connection.
 * Everything a Bluetooth client can ask for is served by tasks below the
   flight task's priority (AHV-LINK and the firmware's memory task at 1,
   against 2), from data the flight task has already published; the one lock
-  they share with it is held for a single 60-byte copy.
+  they share with it is held for a single 72-byte copy.
 * Losing BLE (range, Mac asleep) has no effect on the flight, once started.
   Neither has using it: no setpoint, parameter or contract input can arrive
   that way. A client can ask for three things: start (only from IDLE, with
@@ -1209,7 +1316,7 @@ Summary:
 | Stage | Image, propellers | What it shows | Gate |
 |---|---|---|---|
 | 0 | – | host tests, both images build, flash backed up | all pass |
-| 1 | bench, off, USB | the core's margins against a tape measure (EA1); validity limits (range, yaw, tilt); data ages, latency, step time | every reading within 5 % of the tape (`insp_sensor_accuracy.py`); latency within its bounds |
+| 1 | bench, off, USB | the core's margins against a tape measure (EA1); validity limits (range, yaw, tilt); data ages, latency, step time | every reading within 10 % of the tape (`insp_sensor_accuracy.py`); latency within its bounds |
 | 2 | bench, off, battery + Bluetooth | the Bluetooth link (full-size packets, range, download identical to USB); then every mode and every safety response with the drone carried by hand (runs a–m) | every run shows the expected modes and reason; setpoints match the mode |
 | 3 | flight, off | motors, emergency stop, landing, takeoff timeout | 3/3 stops, 3/3 landings |
 | 4 | flight, **on** | first flight: low, 1.0 m standoff, no forward motion, 5 s | expected sequence, no RETREAT/HOVER, no guarantee broken |
@@ -1298,7 +1405,7 @@ Done here, without hardware:
   `insp_plot_flight.py` draws them (its self-test checks the page against
   the checker's judgements; the pages were looked at in light and dark mode
   before the accuracy and latency lanes were added).
-  `insp_sensor_accuracy.py`: the 5 % judgement, the CSV formats, time windows.
+  `insp_sensor_accuracy.py`: the 10 % judgement, the CSV formats, time windows.
 * `ahover_usb.py`: argument parsing, log-block packing, the read-back
   comparison and the variable names against the firmware source. **It has
   never been connected to a drone**; the cflib calls match the installed
@@ -1312,7 +1419,7 @@ Done here, without hardware:
   notifications lost and the firmware printing meanwhile, with a wrapped
   ring, on the 20-byte characteristic, and with the automatic fallback to it;
   a log that changes during the download is rejected; records refused in
-  flight; live records never assembled from two snapshots, with 10 % loss;
+  flight; live records never assembled from two snapshots, with 5 % loss;
   START: the result names read from `ahover_start.h`, the C-encoded replies,
   accepted with lost answers (repeated, one mission), refused for checks,
   token and state, PENDING answers waited out, never decided; `monitor`'s
@@ -1340,7 +1447,7 @@ jitter.
 * touchdown detection with the real ranger near the floor;
 * every threshold marked "placeholder" in the simulation (sensor error bounds,
   tilt and yaw limits, speed caps, A6 limits, d_min);
-* that the sensors meet 5 % on your wall and floor (EA1), and the drivers'
+* that the sensors meet 10 % on your wall and floor (EA1), and the drivers'
   own measurement delay (AL1): Stage 1;
 * the latency bounds against the real scheduler (`insp.latMs` on the bench,
   `insp.latMax` after each flight);

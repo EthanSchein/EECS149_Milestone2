@@ -792,7 +792,7 @@ class CrazyflieLink:
             await asyncio.sleep(0.02)
 
     async def live_record(self, timeout=1.0):
-        """The latest log record as one consistent snapshot (60 bytes), or None."""
+        """The latest log record as one consistent snapshot (72 bytes), or None."""
         size, chunk = dl.RECORD_SIZE, LIVE_CHUNK[self.mode]
         async with self._req_lock:
             self._discard()
@@ -906,7 +906,7 @@ async def download_log(link, progress=None, wait_recording_s=6.0):
         await asyncio.sleep(0.5)
 
     prefix = prefix[:h['header_size']]                # an older (version 2) log has a shorter prefix
-    total = h['header_size'] + h['capacity'] * dl.RECORD_SIZE
+    total = h['header_size'] + h['capacity'] * h['record_size']
     if size < total:
         raise RuntimeError('the app memory is %d bytes, its header describes %d' % (size, total))
     used = dl.used_record_bytes(h)
@@ -1257,7 +1257,7 @@ async def cmd_insp(args):
 
 async def cmd_live(args):
     """Every record the core produces that the link can carry: the same
-    60 bytes as a row of the flight log, decoded the same way."""
+    72 bytes as a row of the flight log, decoded the same way."""
     async def body(link):
         writer, fh = None, None
         columns = ['host_s'] + dl.CSV_COLUMNS

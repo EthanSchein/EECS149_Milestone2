@@ -94,7 +94,7 @@ typedef enum {
   X(CONTRACT_SENSING,         "A1/A2 range readings lost for too long")             \
   X(CONTRACT_GOVERNOR,        "G5 governor guarantee violated")                     \
   X(CONTRACT_CLEARANCE,       "G9 sensed clearance reached d_min")                  \
-  X(CONTRACT_ACCURACY,        "G1c/G2c range readings inconsistent with 5% accuracy") \
+  X(CONTRACT_ACCURACY,        "G1c/G2c range readings inconsistent with 10% accuracy") \
   X(CONTRACT_LATENCY,         "GL sensor-to-decision latency above its bound")
 
 typedef enum {
@@ -159,6 +159,11 @@ typedef struct {
   float vbat;               /* pm.vbat, V                               */
   bool  usbPower;           /* USB cable providing power                */
   bool  batteryLow;         /* power manager in low-power state         */
+
+  /* Thrust, for the log only: nothing decides on it. */
+  float    thrustCmd;       /* stabilizer.thrust, 0..65535 = 0..4*THRUST_MAX */
+  uint16_t motorPwm[4];     /* motor.m1..m4, duty cycle 0..65535        */
+  uint8_t  thrustBits;      /* AHOVER_THRUST_* (ahover_ringlog.h)       */
 } ahoverSnapshot_t;
 
 /* ------------------------------------------------------------------------ */
