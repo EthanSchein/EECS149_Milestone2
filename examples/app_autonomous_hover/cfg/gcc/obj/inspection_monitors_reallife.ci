@@ -1,0 +1,7 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c"
+node: { title: "insp_monitor_init" label: "insp_monitor_init\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:7:6\n0 bytes (static)" }
+node: { title: "insp_monitor_pause" label: "insp_monitor_pause\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:16:6\n0 bytes (static)" }
+node: { title: "insp_monitor_track" label: "insp_monitor_track\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:18:6\n0 bytes (static)" }
+node: { title: "insp_monitor_step" label: "insp_monitor_step\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:23:6\n0 bytes (static)" }
+node: { title: "insp_monitor_guarantees_ok" label: "insp_monitor_guarantees_ok\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:56:6\n0 bytes (static)" }
+}

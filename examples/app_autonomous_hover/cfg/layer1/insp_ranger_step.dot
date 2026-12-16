@@ -1,0 +1,36 @@
+digraph "insp_ranger_step" {
+  label="insp_ranger_step  (GCC 14.2.1 GIMPLE CFG, flight-image flags)\nred: loop back edge   orange: block calls the firmware   dashed: exceptional/abnormal";
+  labelloc=t; node [shape=box, fontname="Helvetica", fontsize=9];
+  fn_1_basic_block_0 [label="ENTRY", shape=Mdiamond];
+  fn_1_basic_block_1 [label="EXIT", shape=doublecircle];
+  fn_1_basic_block_2 [label="bb 2\nL10-12\nif (_2 != 0)"];
+  fn_1_basic_block_3 [label="bb 3\nL12\nif (stamp != _3)"];
+  fn_1_basic_block_4 [label="bb 4\nL12"];
+  fn_1_basic_block_5 [label="bb 5"];
+  fn_1_basic_block_6 [label="bb 6\nL12-16\nif (geometry_ok != 0)"];
+  fn_1_basic_block_7 [label="bb 7\nif (range_m \< 3.276599884033203125e+1)"];
+  fn_1_basic_block_8 [label="bb 8\nL16\nif (range_m \>= _6)"];
+  fn_1_basic_block_9 [label="bb 9\nL17\nif (range_m \<= _7)"];
+  fn_1_basic_block_10 [label="bb 10\nL16"];
+  fn_1_basic_block_11 [label="bb 11"];
+  fn_1_basic_block_12 [label="bb 12\nL16-18\nreturn"];
+  fn_1_basic_block_0 -> fn_1_basic_block_2 [];
+  fn_1_basic_block_2 -> fn_1_basic_block_4 [];
+  fn_1_basic_block_2 -> fn_1_basic_block_3 [];
+  fn_1_basic_block_3 -> fn_1_basic_block_4 [];
+  fn_1_basic_block_3 -> fn_1_basic_block_5 [];
+  fn_1_basic_block_4 -> fn_1_basic_block_6 [];
+  fn_1_basic_block_5 -> fn_1_basic_block_6 [];
+  fn_1_basic_block_6 -> fn_1_basic_block_7 [];
+  fn_1_basic_block_6 -> fn_1_basic_block_11 [];
+  fn_1_basic_block_7 -> fn_1_basic_block_8 [];
+  fn_1_basic_block_7 -> fn_1_basic_block_11 [];
+  fn_1_basic_block_8 -> fn_1_basic_block_9 [];
+  fn_1_basic_block_8 -> fn_1_basic_block_11 [];
+  fn_1_basic_block_9 -> fn_1_basic_block_10 [];
+  fn_1_basic_block_9 -> fn_1_basic_block_11 [];
+  fn_1_basic_block_10 -> fn_1_basic_block_12 [];
+  fn_1_basic_block_11 -> fn_1_basic_block_12 [];
+  fn_1_basic_block_12 -> fn_1_basic_block_1 [];
+  fn_1_basic_block_0 -> fn_1_basic_block_1 [];
+}

@@ -1,0 +1,635 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/ahover_ringlog.cfg" {
+overlap=false;
+subgraph "cluster_ahoverRingInit" {
+	style="dashed";
+	color="black";
+	label="ahoverRingInit ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:19:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:19:11]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:19:4]\ r-\>seg0\ =\ seg0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9]\ if\ (seg0\ !=\ 0B)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9\ discrim\ 1]\ iftmp.0\ =\ n0;\l\
+[0:0]\ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9\ discrim\ 2]\ iftmp.0\ =\ 0;\l\
+}"];
+
+	fn_1_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9\ discrim\ 4]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:4]\ r-\>n0\ =\ iftmp.0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:21:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:21:11]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:21:4]\ r-\>seg1\ =\ seg1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9]\ if\ (seg1\ !=\ 0B)\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9\ discrim\ 1]\ iftmp.1\ =\ n1;\l\
+[0:0]\ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9\ discrim\ 2]\ iftmp.1\ =\ 0;\l\
+}"];
+
+	fn_1_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9\ discrim\ 4]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:4]\ r-\>n1\ =\ iftmp.1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:29]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:29]\ r-\>n0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:37]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:37]\ r-\>n1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:17]\ _3\ =\ _1\ +\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:15]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:4]\ r-\>capacity\ =\ _3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:24:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:24:3]\ ahoverRingClear\ (r);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:25:1]\ return;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_3:s -> fn_1_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_4:s -> fn_1_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_5:s -> fn_1_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_5:s -> fn_1_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_6:s -> fn_1_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_7:s -> fn_1_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_8:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingClear" {
+	style="dashed";
+	color="black";
+	label="ahoverRingClear ()";
+	fn_2_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_2_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_2_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:28:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:28:11]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:28:4]\ r-\>head\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:29:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:29:12]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:29:4]\ r-\>count\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:30:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:30:12]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:30:4]\ r-\>total\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:8]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:8]\ r-\>n0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:6]\ if\ (_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:13]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:13]\ r-\>seg0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:33]\ _3\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:33]\ r-\>n0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:24]\ _4\ =\ (long\ unsigned\ int)\ _3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:38]\ _5\ =\ _4\ *\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:5]\ memset\ (_2,\ 0,\ _5);\l\
+}"];
+
+	fn_2_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:8]\ _6\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:8]\ r-\>n1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:6]\ if\ (_6\ !=\ 0)\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:13]\ _7\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:13]\ r-\>seg1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:33]\ _8\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:33]\ r-\>n1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:24]\ _9\ =\ (long\ unsigned\ int)\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:38]\ _10\ =\ _9\ *\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:5]\ memset\ (_7,\ 0,\ _10);\l\
+}"];
+
+	fn_2_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:37:1]\ return;\l\
+}"];
+
+	fn_2_basic_block_0:s -> fn_2_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_2:s -> fn_2_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_2:s -> fn_2_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_3:s -> fn_2_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_4:s -> fn_2_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_4:s -> fn_2_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_5:s -> fn_2_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_6:s -> fn_2_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_2_basic_block_0:s -> fn_2_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingPush" {
+	style="dashed";
+	color="black";
+	label="ahoverRingPush ()";
+	fn_3_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_3_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_3_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:8]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:8]\ r-\>capacity;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:6]\ if\ (_1\ ==\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_3_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:41:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:41:5]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:41:5]\ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_3_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:10]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:10]\ r-\>head;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:10]\ _3\ =\ slot\ (r,\ _2);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:3\ discrim\ 1]\ memcpy\ (_3,\ rec,\ 72);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:26]\ _4\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:26]\ r-\>head;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:26]\ _5\ =\ (unsigned\ int)\ _4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:33]\ _6\ =\ _5\ +\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:42]\ _7\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:42]\ r-\>capacity;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:42]\ _8\ =\ (unsigned\ int)\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:39]\ _9\ =\ _6\ %\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:13]\ _10\ =\ (short\ unsigned\ int)\ _9;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:11]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:4]\ r-\>head\ =\ _10;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:8]\ _11\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:8]\ r-\>count;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:19]\ _12\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:19]\ r-\>capacity;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:6]\ if\ (_11\ \<\ _12)\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_3_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:6]\ _13\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:6]\ r-\>count;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:13]\ _14\ =\ _13;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:13]\ _15\ =\ _14\ +\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:13]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:6]\ r-\>count\ =\ _15;\l\
+}"];
+
+	fn_3_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:4]\ _16\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:4]\ r-\>total;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:11]\ _17\ =\ _16\ +\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:11]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:4]\ r-\>total\ =\ _17;\l\
+}"];
+
+	fn_3_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|return;\l\
+}"];
+
+	fn_3_basic_block_0:s -> fn_3_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_2:s -> fn_3_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_3_basic_block_2:s -> fn_3_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_3_basic_block_3:s -> fn_3_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_4:s -> fn_3_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_3_basic_block_4:s -> fn_3_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_3_basic_block_5:s -> fn_3_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_6:s -> fn_3_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_7:s -> fn_3_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_3_basic_block_0:s -> fn_3_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_slot" {
+	style="dashed";
+	color="black";
+	label="slot ()";
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:16]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:16]\ r-\>n0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36]\ if\ (i\ \<\ _1)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:26\ discrim\ 1]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:26]\ r-\>seg0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:32\ discrim\ 1]\ _3\ =\ (unsigned\ int)\ i;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:32\ discrim\ 1]\ _4\ =\ _3\ *\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36\ discrim\ 1]\ iftmp.2\ =\ _2\ +\ _4;\l\
+[0:0]\ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:40\ discrim\ 2]\ _5\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:40]\ r-\>seg1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49\ discrim\ 2]\ _6\ =\ (int)\ i;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:52\ discrim\ 2]\ _7\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:52]\ r-\>n0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:52\ discrim\ 2]\ _8\ =\ (int)\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49\ discrim\ 2]\ _9\ =\ _6\ -\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49\ discrim\ 2]\ _10\ =\ (unsigned\ int)\ _9;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:46\ discrim\ 2]\ _11\ =\ _10\ *\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36\ discrim\ 2]\ iftmp.2\ =\ _5\ +\ _11;\l\
+}"];
+
+	fn_0_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36\ discrim\ 4]\ D.6865\ =\ iftmp.2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36\ discrim\ 5]\ return\ D.6865;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_3:s -> fn_0_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_4:s -> fn_0_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_5:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingOldestIndex" {
+	style="dashed";
+	color="black";
+	label="ahoverRingOldestIndex ()";
+	fn_4_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_4_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_4_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:8]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:8]\ r-\>count;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:19]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:19]\ r-\>capacity;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:6]\ if\ (_1\ \<\ _2)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_4_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:53:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:53:12]\ D.6873\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:53:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:53:12]\ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_4_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:11]\ D.6873\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:11]\ r-\>head;\l\
+}"];
+
+	fn_4_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|return\ D.6873;\l\
+}"];
+
+	fn_4_basic_block_0:s -> fn_4_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_4_basic_block_2:s -> fn_4_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_4_basic_block_2:s -> fn_4_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_4_basic_block_3:s -> fn_4_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_4_basic_block_4:s -> fn_4_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_4_basic_block_5:s -> fn_4_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_4_basic_block_0:s -> fn_4_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingImageSize" {
+	style="dashed";
+	color="black";
+	label="ahoverRingImageSize ()";
+	fn_5_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_5_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_5_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35]\ r-\>capacity;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:24]\ _2\ =\ (long\ unsigned\ int)\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:46]\ _3\ =\ _2\ *\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:22]\ D.6875\ =\ _3\ +\ 208;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:22\ discrim\ 1]\ return\ D.6875;\l\
+}"];
+
+	fn_5_basic_block_0:s -> fn_5_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_5_basic_block_2:s -> fn_5_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_5_basic_block_0:s -> fn_5_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingTouchesRecords" {
+	style="dashed";
+	color="black";
+	label="ahoverRingTouchesRecords ()";
+	fn_6_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_6_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_6_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:63:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:63:25]\ size\ =\ ahoverRingImageSize\ (r);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:64:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:64:6]\ if\ (len\ ==\ 0)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:64:16\ discrim\ 1]\ if\ (addr\ \>=\ size)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:65:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:65:12]\ D.6880\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:65:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:65:12]\ goto\ \<bb\ 10\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30]\ if\ (len\ \>\ 208)\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:53\ discrim\ 2]\ _1\ =\ 208\ -\ len;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30\ discrim\ 2]\ if\ (addr\ \>\ _1)\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30\ discrim\ 3]\ iftmp.3\ =\ 1;\l\
+[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30]\ goto\ \<bb\ 9\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30\ discrim\ 4]\ iftmp.3\ =\ 0;\l\
+}"];
+
+	fn_6_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30\ discrim\ 6]\ D.6880\ =\ (_Bool)\ iftmp.3;\l\
+}"];
+
+	fn_6_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|return\ D.6880;\l\
+}"];
+
+	fn_6_basic_block_0:s -> fn_6_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_3:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_3:s -> fn_6_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_3:s -> fn_6_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_4:s -> fn_6_basic_block_10:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_5:s -> fn_6_basic_block_7:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_5:s -> fn_6_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_6:s -> fn_6_basic_block_7:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_6:s -> fn_6_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_7:s -> fn_6_basic_block_9:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_8:s -> fn_6_basic_block_9:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_9:s -> fn_6_basic_block_10:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_10:s -> fn_6_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_0:s -> fn_6_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingMakeHeader" {
+	style="dashed";
+	color="black";
+	label="ahoverRingMakeHeader ()";
+	fn_7_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_7_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_7_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:72:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:72:3]\ memset\ (h,\ 0,\ 32);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:73:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:73:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:73:4]\ h-\>magic\ =\ 827738177;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:74:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:74:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:74:4]\ h-\>version\ =\ 5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:75:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:75:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:75:4]\ h-\>headerSize\ =\ 208;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:76:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:76:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:76:4]\ h-\>recordSize\ =\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:27]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:27]\ meta-\>flightBuild;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:4]\ h-\>flightBuild\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:24]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:24]\ r-\>capacity;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:4]\ h-\>capacity\ =\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:24]\ _3\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:24]\ r-\>count;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:4]\ h-\>count\ =\ _3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:23]\ _4\ =\ ahoverRingOldestIndex\ (r);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:21\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:4]\ h-\>oldestIndex\ =\ _4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:27]\ _5\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:27]\ meta-\>sampleHz;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:4]\ h-\>sampleHz\ =\ _5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:24]\ _6\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:24]\ r-\>total;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:4]\ h-\>totalWritten\ =\ _6;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:27]\ _7\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:27]\ meta-\>sessionStartMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:4]\ h-\>sessionStartMs\ =\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:27]\ _8\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:27]\ meta-\>recording;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:4]\ h-\>recording\ =\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:27]\ _9\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:27]\ meta-\>finalState;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:4]\ h-\>finalState\ =\ _9;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:27]\ _10\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:27]\ meta-\>finalReason;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:21]\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:4]\ h-\>finalReason\ =\ _10;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:87:1]\ return;\l\
+}"];
+
+	fn_7_basic_block_0:s -> fn_7_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_7_basic_block_2:s -> fn_7_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_7_basic_block_0:s -> fn_7_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverRingReadImage" {
+	style="dashed";
+	color="black";
+	label="ahoverRingReadImage ()";
+	subgraph cluster_8_1 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 1";
+	labeljust=l;
+	penwidth=2;
+	fn_8_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:119:14]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:119:14]\ if\ (len\ !=\ 0)\l\
+\ \ goto\ \<bb\ 11\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:120:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:120:20]\ offset\ =\ addr\ +\ 4294967088;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:121:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:121:42]\ _7\ =\ offset\ /\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:121:20]\ i\ =\ (const\ uint16_t)\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:122:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:122:20]\ within\ =\ offset\ %\ 72;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:123:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:123:43]\ _8\ =\ 72\ -\ within;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:123:20]\ n\ =\ MIN_EXPR\ \<len,\ _8\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:34]\ _9\ =\ slot\ (r,\ i);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:5\ discrim\ 1]\ _10\ =\ _9\ +\ within;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:5\ discrim\ 1]\ memcpy\ (out,\ _10,\ n);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:125:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:125:9]\ out\ =\ out\ +\ n;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:126:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:126:10]\ addr\ =\ addr\ +\ n;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:127:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:127:9]\ len\ =\ len\ -\ n;\l\
+}"];
+
+	}
+	fn_8_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_8_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_8_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:91:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:91:25]\ size\ =\ ahoverRingImageSize\ (r);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:6]\ if\ (addr\ \>\ size)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:33\ discrim\ 1]\ _1\ =\ size\ -\ addr;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:19\ discrim\ 1]\ if\ (len\ \>\ _1)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:93:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:93:12]\ D.6890\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:93:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:93:12]\ goto\ \<bb\ 14\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:97:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:97:6]\ if\ (addr\ \<=\ 31)\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:97:26\ discrim\ 1]\ if\ (len\ !=\ 0)\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:98:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:99:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:99:5]\ ahoverRingMakeHeader\ (r,\ meta,\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:99:5]\ &h);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:100:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:100:43]\ _2\ =\ 32\ -\ addr;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:100:20]\ n\ =\ MIN_EXPR\ \<len,\ _2\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:5]\ _3\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:34]\ &h\ +\ addr;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:5]\ memcpy\ (out,\ _3,\ n);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:102:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:102:9]\ out\ =\ out\ +\ n;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:103:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:103:10]\ addr\ =\ addr\ +\ n;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:104:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:104:9]\ len\ =\ len\ -\ n;\l\
+|h\ =\ \{CLOBBER(eos)\};\l\
+}"];
+
+	fn_8_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:6]\ if\ (addr\ \<=\ 207)\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:26\ discrim\ 1]\ if\ (len\ !=\ 0)\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:110:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:110:20]\ offset\ =\ addr\ +\ 4294967264;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:111:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:111:43]\ _4\ =\ 176\ -\ offset;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:111:20]\ n\ =\ MIN_EXPR\ \<len,\ _4\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:34]\ _5\ =\ [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:34]\ &[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:39]\ meta-\>params;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:5]\ _6\ =\ _5\ +\ offset;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:5]\ memcpy\ (out,\ _6,\ n);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:113:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:113:9]\ out\ =\ out\ +\ n;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:114:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:114:10]\ addr\ =\ addr\ +\ n;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:115:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:115:9]\ len\ =\ len\ -\ n;\l\
+goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_8_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:129:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:129:10]\ D.6890\ =\ 1;\l\
+}"];
+
+	fn_8_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|return\ D.6890;\l\
+}"];
+
+	fn_8_basic_block_0:s -> fn_8_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_8_basic_block_2:s -> fn_8_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_2:s -> fn_8_basic_block_3:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_3:s -> fn_8_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_3:s -> fn_8_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_4:s -> fn_8_basic_block_14:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_8_basic_block_5:s -> fn_8_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_5:s -> fn_8_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_6:s -> fn_8_basic_block_7:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_6:s -> fn_8_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_7:s -> fn_8_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_8_basic_block_8:s -> fn_8_basic_block_9:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_8:s -> fn_8_basic_block_12:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_9:s -> fn_8_basic_block_10:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_9:s -> fn_8_basic_block_12:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_10:s -> fn_8_basic_block_12:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_8_basic_block_11:s -> fn_8_basic_block_12:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_8_basic_block_12:s -> fn_8_basic_block_11:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_8_basic_block_12:s -> fn_8_basic_block_13:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_8_basic_block_13:s -> fn_8_basic_block_14:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_8_basic_block_14:s -> fn_8_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_8_basic_block_0:s -> fn_8_basic_block_1:n [style="invis",constraint=true];
+}
+}

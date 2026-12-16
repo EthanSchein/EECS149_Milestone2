@@ -1,0 +1,25 @@
+boot: INIT -> IDLE, a start token, READY
+emergency stop while waiting: START refused (supervisor locked)
+emergency stop during the countdown: start aborted, START refused (supervisor)
+emergency stop in the second mission: FAULT, motors off, every START refused
+estimator: no optical flow -> not converged, cause and window on the console, no arming; then a clean mission
+estimator: flow blind on the floor: converges at rest, not while handled; blind in the air -> lands
+  at rest: 22 updates sent before arming
+  blind in the air: climbed to 0.16 m, reason "A6 battery or flow quality below the contract limit", 2.1 s
+A6 flow quality judged from 0.10 m
+  in focus from 0.18 m at squal 90: top 0.16 m, reason "A6 battery or flow quality below the contract limit"
+  in focus from 0.18 m at squal 13: top 0.16 m, reason "A6 battery or flow quality below the contract limit"
+  in focus from 0.55 m at squal 90: top 0.16 m, reason "A6 battery or flow quality below the contract limit"
+A6 flow quality: 1 low readings in a row land it
+  in focus from 0.08 m at squal 90: top 0.33 m, reason "A6 battery or flow quality below the contract limit"
+estimator: flight task running 0/1 ms after the sample: every sample counts
+estimator: a reset nobody asked for restarts the window, or aborts once converged; a reset not done aborts
+START refused while a preflight condition fails
+START refused: stale token; and in PREFLIGHT, FLIGHT, TOUCHDOWN, DONE
+missions in a row over one link: mission, DONE, reset, IDLE, the next
+contract responses across missions: accuracy violation, A9 refusal, then clean missions
+cancel during the countdown (Bluetooth land, hand above); operator land in flight
+a START the flight task cannot decide in time: PENDING, then refused, never acted on late
+flight task stalls in a mission: failsafe landing; the next mission flies normally
+16 missions started over the simulated Bluetooth link, no restart
+674 checks, 0 failures

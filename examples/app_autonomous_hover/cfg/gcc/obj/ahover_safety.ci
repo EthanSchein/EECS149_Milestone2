@@ -1,0 +1,75 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_safety.c"
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "persist\n/module/examples/app_autonomous_hover/src/ahover_safety.c:317:13\n8 bytes (static)" }
+node: { title: "ahoverStateName" label: "ahoverStateName\n/module/examples/app_autonomous_hover/src/ahover_safety.c:31:13\n0 bytes (static)" }
+node: { title: "ahoverReasonName" label: "ahoverReasonName\n/module/examples/app_autonomous_hover/src/ahover_safety.c:35:13\n0 bytes (static)" }
+node: { title: "ahoverLimitsDefault" label: "ahoverLimitsDefault\n/module/examples/app_autonomous_hover/src/ahover_safety.c:43:6\n20 bytes (static)" }
+node: { title: "ahoverClampOr" label: "ahoverClampOr\n/module/examples/app_autonomous_hover/src/ahover_safety.c:84:7\n0 bytes (static)" }
+node: { title: "ahoverClampClearHoriz" label: "ahoverClampClearHoriz\n/module/examples/app_autonomous_hover/src/ahover_safety.c:106:7\n0 bytes (static)" }
+edge: { sourcename: "ahoverClampClearHoriz" targetname: "ahoverClampOr" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:107:10" }
+node: { title: "ahoverLimitsApplyParams" label: "ahoverLimitsApplyParams\n/module/examples/app_autonomous_hover/src/ahover_safety.c:97:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverLimitsApplyParams" targetname: "ahoverClampOr" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:99:25" }
+edge: { sourcename: "ahoverLimitsApplyParams" targetname: "ahoverClampClearHoriz" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:100:25" }
+edge: { sourcename: "ahoverLimitsApplyParams" targetname: "ahoverClampOr" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:101:25" }
+edge: { sourcename: "ahoverLimitsApplyParams" targetname: "ahoverClampOr" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:103:25" }
+node: { title: "ahoverRangeRawIsValid" label: "ahoverRangeRawIsValid\n/module/examples/app_autonomous_hover/src/ahover_safety.c:114:6\n0 bytes (static)" }
+node: { title: "ahoverRangeIsClear" label: "ahoverRangeIsClear\n/module/examples/app_autonomous_hover/src/ahover_safety.c:126:6\n0 bytes (static)" }
+node: { title: "ahoverHorizontalBlockedMask" label: "ahoverHorizontalBlockedMask\n/module/examples/app_autonomous_hover/src/ahover_safety.c:130:9\n16 bytes (static)" }
+edge: { sourcename: "ahoverHorizontalBlockedMask" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:133:10" }
+node: { title: "ahoverFlightBlockedMask" label: "ahoverFlightBlockedMask\n/module/examples/app_autonomous_hover/src/ahover_safety.c:144:9\n8 bytes (static)" }
+edge: { sourcename: "ahoverFlightBlockedMask" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:149:8" }
+edge: { sourcename: "ahoverFlightBlockedMask" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:152:8" }
+edge: { sourcename: "ahoverFlightBlockedMask" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:155:8" }
+node: { title: "ahoverClearanceReset" label: "ahoverClearanceReset\n/module/examples/app_autonomous_hover/src/ahover_safety.c:161:6\n0 bytes (static)" }
+node: { title: "memset" label: "__builtin_memset\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverClearanceReset" targetname: "memset" }
+node: { title: "ahoverClearanceUpdate" label: "ahoverClearanceUpdate\n/module/examples/app_autonomous_hover/src/ahover_safety.c:165:9\n48 bytes (static)" }
+edge: { sourcename: "ahoverClearanceUpdate" targetname: "ahoverHorizontalBlockedMask" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:172:16" }
+edge: { sourcename: "ahoverClearanceUpdate" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:181:11" }
+node: { title: "ahoverPreflightEvaluate" label: "ahoverPreflightEvaluate\n/module/examples/app_autonomous_hover/src/ahover_safety.c:206:10\n24 bytes (static)" }
+edge: { sourcename: "ahoverPreflightEvaluate" targetname: "ahoverHorizontalBlockedMask" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:141:10" }
+edge: { sourcename: "ahoverPreflightEvaluate" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:245:8" }
+node: { title: "ahoverPreflightReason" label: "ahoverPreflightReason\n/module/examples/app_autonomous_hover/src/ahover_safety.c:275:16\n12 bytes (static)" }
+node: { title: "ahoverMonitorReset" label: "ahoverMonitorReset\n/module/examples/app_autonomous_hover/src/ahover_safety.c:312:6\n0 bytes (static)" }
+edge: { sourcename: "ahoverMonitorReset" targetname: "memset" }
+node: { title: "ahoverMonitorUpdate" label: "ahoverMonitorUpdate\n/module/examples/app_autonomous_hover/src/ahover_safety.c:329:16\n72 bytes (static)" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:383:28" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:385:31" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:387:27" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:389:27" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "ahoverRangeIsClear" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:393:8" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:392:25" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:397:30" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:399:27" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:402:30" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:406:28" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:416:31" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "ahoverFlightBlockedMask" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:419:20" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:418:33" }
+node: { title: "cosf" label: "cosf\n/usr/include/newlib/math.h:374:14" shape : ellipse }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "cosf" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:425:28" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "cosf" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:425:57" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:429:31" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:431:36" }
+edge: { sourcename: "ahoverMonitorUpdate" targetname: "/module/examples/app_autonomous_hover/src/ahover_safety.c:persist" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:434:34" }
+node: { title: "ahoverFailsafeStart" label: "ahoverFailsafeStart\n/module/examples/app_autonomous_hover/src/ahover_safety.c:472:6\n0 bytes (static)" }
+node: { title: "ahoverFailsafeStep" label: "ahoverFailsafeStep\n/module/examples/app_autonomous_hover/src/ahover_safety.c:478:6\n8 bytes (static)" }
+node: { title: "ahoverConvergenceReset" label: "ahoverConvergenceReset\n/module/examples/app_autonomous_hover/src/ahover_safety.c:494:6\n0 bytes (static)" }
+edge: { sourcename: "ahoverConvergenceReset" targetname: "memset" }
+node: { title: "ahoverConvergenceAdd" label: "ahoverConvergenceAdd\n/module/examples/app_autonomous_hover/src/ahover_safety.c:498:6\n0 bytes (static)" }
+node: { title: "ahoverConvergenceIndex" label: "ahoverConvergenceIndex\n/module/examples/app_autonomous_hover/src/ahover_safety.c:515:5\n0 bytes (static)" }
+node: { title: "ahoverConvergenceSpanMs" label: "ahoverConvergenceSpanMs\n/module/examples/app_autonomous_hover/src/ahover_safety.c:519:10\n16 bytes (static)" }
+edge: { sourcename: "ahoverConvergenceSpanMs" targetname: "ahoverConvergenceIndex" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:520:66" }
+node: { title: "ahoverConvergenceSpread" label: "ahoverConvergenceSpread\n/module/examples/app_autonomous_hover/src/ahover_safety.c:523:7\n24 bytes (static)" }
+edge: { sourcename: "ahoverConvergenceSpread" targetname: "ahoverConvergenceIndex" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:530:34" }
+node: { title: "ahoverConvergenceDone" label: "ahoverConvergenceDone\n/module/examples/app_autonomous_hover/src/ahover_safety.c:544:6\n16 bytes (static)" }
+edge: { sourcename: "ahoverConvergenceDone" targetname: "ahoverConvergenceSpanMs" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:541:49" }
+edge: { sourcename: "ahoverConvergenceDone" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:549:11" }
+node: { title: "ahoverConvergenceDiagnose" label: "ahoverConvergenceDiagnose\n/module/examples/app_autonomous_hover/src/ahover_safety.c:556:19\n16 bytes (static)" }
+edge: { sourcename: "ahoverConvergenceDiagnose" targetname: "ahoverConvergenceDone" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:557:7" }
+edge: { sourcename: "ahoverConvergenceDiagnose" targetname: "ahoverConvergenceSpanMs" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:541:49" }
+edge: { sourcename: "ahoverConvergenceDiagnose" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:566:20" }
+edge: { sourcename: "ahoverConvergenceDiagnose" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:567:20" }
+edge: { sourcename: "ahoverConvergenceDiagnose" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_safety.c:568:20" }
+node: { title: "ahoverAtRest" label: "ahoverAtRest\n/module/examples/app_autonomous_hover/src/ahover_safety.c:584:6\n0 bytes (static)" }
+node: { title: "ahoverConvergenceCauseName" label: "ahoverConvergenceCauseName\n/module/examples/app_autonomous_hover/src/ahover_safety.c:593:13\n0 bytes (static)" }
+}

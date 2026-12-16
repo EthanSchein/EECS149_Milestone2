@@ -1,0 +1,12 @@
+digraph "ahoverLinkTask" {
+  label="ahoverLinkTask  (GCC 14.2.1 GIMPLE CFG, flight-image flags)\nred: loop back edge   orange: block calls the firmware   dashed: exceptional/abnormal";
+  labelloc=t; node [shape=box, fontname="Helvetica", fontsize=9];
+  fn_14_basic_block_3 [label="bb 3\nL267-272\ncalls: appchannelReceiveDataPacket", style=filled, fillcolor="#fbd7a8"];
+  fn_14_basic_block_0 [label="ENTRY", shape=Mdiamond];
+  fn_14_basic_block_1 [label="EXIT", shape=doublecircle];
+  fn_14_basic_block_2 [label="bb 2\nL264-265"];
+  fn_14_basic_block_0 -> fn_14_basic_block_2 [];
+  fn_14_basic_block_2 -> fn_14_basic_block_3 [];
+  fn_14_basic_block_3 -> fn_14_basic_block_3 [color=red, penwidth=2, style=dashed];
+  fn_14_basic_block_0 -> fn_14_basic_block_1 [];
+}

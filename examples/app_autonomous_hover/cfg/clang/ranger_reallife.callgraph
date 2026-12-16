@@ -1,0 +1,4 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: insp_ranger_init insp_ranger_step 
+  Function: insp_ranger_step calls: 
+  Function: insp_ranger_init calls: 

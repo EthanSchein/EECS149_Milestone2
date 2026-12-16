@@ -1,0 +1,77 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_link.c"
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_link.c:clampI16" label: "clampI16\n/module/examples/app_autonomous_hover/src/ahover_link.c:96:16\n0 bytes (static)" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildRanges" label: "buildRanges\n/module/examples/app_autonomous_hover/src/ahover_link.c:82:13\n176 bytes (static)" }
+node: { title: "ahoverSensorsGetSnapshot" label: "ahoverSensorsGetSnapshot\n/module/examples/app_autonomous_hover/src/ahover_sensors.h:27:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildRanges" targetname: "ahoverSensorsGetSnapshot" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:84:3" }
+node: { title: "memset" label: "__builtin_memset\n<built-in>" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildRanges" targetname: "memset" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" label: "buildStatus\n/module/examples/app_autonomous_hover/src/ahover_link.c:50:13\n184 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverSensorsGetSnapshot" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:52:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "memset" }
+node: { title: "ahoverFlightGetState" label: "ahoverFlightGetState\n/module/examples/app_autonomous_hover/src/ahover_flight.h:29:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverFlightGetState" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:55:17" }
+node: { title: "ahoverFlightGetReason" label: "ahoverFlightGetReason\n/module/examples/app_autonomous_hover/src/ahover_flight.h:32:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverFlightGetReason" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:56:17" }
+node: { title: "ahoverFlightStartToken" label: "ahoverFlightStartToken\n/module/examples/app_autonomous_hover/src/ahover_flight.h:49:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverFlightStartToken" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:58:17" }
+node: { title: "ahoverDatalogIsRecording" label: "ahoverDatalogIsRecording\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:35:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverDatalogIsRecording" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:63:7" }
+node: { title: "ahoverWatchdogTripped" label: "ahoverWatchdogTripped\n/module/examples/app_autonomous_hover/src/ahover_watchdog.h:26:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverWatchdogTripped" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:65:7" }
+node: { title: "ahoverDatalogCount" label: "ahoverDatalogCount\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:44:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" targetname: "ahoverDatalogCount" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:77:18" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" label: "handlePacket\n/module/examples/app_autonomous_hover/src/ahover_link.c:177:13\n80 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildStatus" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:185:7" }
+node: { title: "ahoverProtoEncodeStatus" label: "ahoverProtoEncodeStatus\n/module/examples/app_autonomous_hover/src/ahover_proto.h:137:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverProtoEncodeStatus" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:186:26" }
+node: { title: "appchannelSendDataPacket" label: "appchannelSendDataPacket\n/module/src/modules/interface/app_channel.h:88:5" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:187:7" }
+node: { title: "eprintf" label: "eprintf\n/module/src/utils/interface/eprintf.h:32:5" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:195:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverFlightGetState" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:198:15" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:199:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "/module/examples/app_autonomous_hover/src/ahover_link.c:buildRanges" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:204:7" }
+node: { title: "ahoverProtoEncodeRanges" label: "ahoverProtoEncodeRanges\n/module/examples/app_autonomous_hover/src/ahover_proto.h:142:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverProtoEncodeRanges" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:205:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:205:7" }
+node: { title: "ahoverSensorsGetRangeStat" label: "ahoverSensorsGetRangeStat\n/module/examples/app_autonomous_hover/src/ahover_sensors.h:30:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverSensorsGetRangeStat" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:142:3" }
+node: { title: "ahoverProtoEncodeStat" label: "ahoverProtoEncodeStat\n/module/examples/app_autonomous_hover/src/ahover_proto.h:144:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverProtoEncodeStat" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:215:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:215:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "/module/examples/app_autonomous_hover/src/ahover_link.c:clampI16" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:121:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "/module/examples/app_autonomous_hover/src/ahover_link.c:clampI16" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:122:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "/module/examples/app_autonomous_hover/src/ahover_link.c:clampI16" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:132:21" }
+node: { title: "ahoverProtoEncodeInsp" label: "ahoverProtoEncodeInsp\n/module/examples/app_autonomous_hover/src/ahover_proto.h:146:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverProtoEncodeInsp" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:222:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:222:7" }
+node: { title: "ahoverDatalogGetLatest" label: "ahoverDatalogGetLatest\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:42:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverDatalogGetLatest" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:232:9" }
+node: { title: "ahoverProtoEncodeLive" label: "ahoverProtoEncodeLive\n/module/examples/app_autonomous_hover/src/ahover_proto.h:158:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverProtoEncodeLive" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:235:26" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:237:7" }
+node: { title: "ahoverSensorsResetRangeStats" label: "ahoverSensorsResetRangeStats\n/module/examples/app_autonomous_hover/src/ahover_sensors.h:33:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverSensorsResetRangeStats" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:242:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:245:7" }
+node: { title: "ahoverFlightPostStart" label: "ahoverFlightPostStart\n/module/examples/app_autonomous_hover/src/ahover_flight.h:42:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverFlightPostStart" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:159:24" }
+node: { title: "ahoverFlightStartDecision" label: "ahoverFlightStartDecision\n/module/examples/app_autonomous_hover/src/ahover_flight.h:46:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverFlightStartDecision" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:161:9" }
+node: { title: "vTaskDelay" label: "vTaskDelay\n/module/vendor/FreeRTOS/include/task.h:779:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "vTaskDelay" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:164:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverFlightStartDecision" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:166:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverFlightGetState" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:172:14" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverFlightStartToken" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:173:14" }
+node: { title: "ahoverProtoEncodeStartReply" label: "ahoverProtoEncodeStartReply\n/module/examples/app_autonomous_hover/src/ahover_proto.h:150:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "ahoverProtoEncodeStartReply" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:254:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" targetname: "appchannelSendDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:254:7" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_link.c:ahoverLinkTask" label: "ahoverLinkTask\n/module/examples/app_autonomous_hover/src/ahover_link.c:263:13\n72 bytes (static)" }
+node: { title: "systemWaitStart" label: "systemWaitStart\n/module/src/modules/interface/system.h:73:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:ahoverLinkTask" targetname: "systemWaitStart" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:265:3" }
+node: { title: "appchannelReceiveDataPacket" label: "appchannelReceiveDataPacket\n/module/src/modules/interface/app_channel.h:124:8" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:ahoverLinkTask" targetname: "appchannelReceiveDataPacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:271:22" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_link.c:ahoverLinkTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_link.c:handlePacket" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:272:5" }
+node: { title: "ahoverLinkInit" label: "ahoverLinkInit\n/module/examples/app_autonomous_hover/src/ahover_link.c:276:6\n24 bytes (static)" }
+node: { title: "xTaskCreateStatic" label: "xTaskCreateStatic\n/module/vendor/FreeRTOS/include/task.h:457:18" shape : ellipse }
+edge: { sourcename: "ahoverLinkInit" targetname: "xTaskCreateStatic" label: "/module/examples/app_autonomous_hover/src/ahover_link.c:277:3" }
+}

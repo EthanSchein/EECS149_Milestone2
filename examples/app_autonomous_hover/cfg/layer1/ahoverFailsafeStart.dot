@@ -1,0 +1,10 @@
+digraph "ahoverFailsafeStart" {
+  label="ahoverFailsafeStart  (GCC 14.2.1 GIMPLE CFG, flight-image flags)\nred: loop back edge   orange: block calls the firmware   dashed: exceptional/abnormal";
+  labelloc=t; node [shape=box, fontname="Helvetica", fontsize=9];
+  fn_21_basic_block_0 [label="ENTRY", shape=Mdiamond];
+  fn_21_basic_block_1 [label="EXIT", shape=doublecircle];
+  fn_21_basic_block_2 [label="bb 2\nL473-476\nreturn"];
+  fn_21_basic_block_0 -> fn_21_basic_block_2 [];
+  fn_21_basic_block_2 -> fn_21_basic_block_1 [];
+  fn_21_basic_block_0 -> fn_21_basic_block_1 [];
+}

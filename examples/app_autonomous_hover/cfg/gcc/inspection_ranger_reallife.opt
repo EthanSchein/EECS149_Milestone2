@@ -1,0 +1,99 @@
+
+;; Function insp_ranger_init (insp_ranger_init, funcdef_no=0, decl_uid=6299, cgraph_uid=1, symbol_order=0)
+
+void insp_ranger_init (struct insp_ranger_t * r)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:4:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:4:17] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:4:4] r_2(D)->last_stamp = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:5:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:5:17] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:5:4] r_2(D)->have_stamp = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:6:1] return;
+
+}
+
+
+
+;; Function insp_ranger_step (insp_ranger_step, funcdef_no=1, decl_uid=6306, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+struct insp_ranger_out_t insp_ranger_step (struct insp_ranger_t * r, const struct insp_channel_params_t * p, float range_m, float stamp, float now, _Bool geometry_ok)
+{
+  _Bool _1;
+  unsigned char _2;
+  float _3;
+  float _5;
+  float _6;
+  float _7;
+  _Bool _8;
+  int iftmp.1_10;
+  unsigned char _20;
+  _Bool _25;
+  int _26;
+  _Bool _27;
+  _Bool prephitmp_29;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:10:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:11:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:15] _1 = [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:15] r_13(D)->have_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:28] if (_1 != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:41 discrim 2] _3 = [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:41] r_13(D)->last_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:28 discrim 2] _27 = _3 != stamp_14(D);
+
+  <bb 4> [local count: 1073741824]:
+  # prephitmp_29 = PHI <1(2), _27(3)>
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:11 discrim 6] _2 = [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:11 discrim 6] VIEW_CONVERT_EXPR<unsigned char>(prephitmp_29);
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:13:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:13:17] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:13:4] r_13(D)->last_stamp = stamp_14(D);
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:14:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:14:17] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:14:4] r_13(D)->have_stamp = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:15:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:15:15] _5 = now_17(D) - stamp_14(D);
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91] if (geometry_ok_18(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:25 discrim 1] if (range_m_12(D) < 3.276599884033203125e+1)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 6> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:83 discrim 3] _6 = [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:83] p_19(D)->r_min;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:68 discrim 3] if (_6 <= range_m_12(D))
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 134217728]:
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:17:25] _7 = [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:17:25] p_19(D)->r_max_used;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91 discrim 5] _25 = _7 >= range_m_12(D);
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91 discrim 5] _26 = (int) _25;
+
+  <bb 8> [local count: 1073741824]:
+  # iftmp.1_10 = PHI <[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91 discrim 7] _26(7), [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91 discrim 8] 0(4), [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91 discrim 8] 0(5), [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91 discrim 8] 0(6)>
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:17:13] _8 = (_Bool) iftmp.1_10;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:11] _20 = [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:11] VIEW_CONVERT_EXPR<unsigned char>(_8);
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:11:4] <retval>.raw = range_m_12(D);
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] MEM <unsigned char> [(struct  *)&<retval> + 4B] = _20;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] MEM <unsigned char> [(struct  *)&<retval> + 5B] = _2;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:15:4] <retval>.age = _5;
+  [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10] return <retval>;
+
+}
+
+

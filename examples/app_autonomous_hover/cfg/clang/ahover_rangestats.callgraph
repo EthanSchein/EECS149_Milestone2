@@ -1,0 +1,7 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: inc ahoverRangeStatsReset __builtin___memset_chk __builtin_object_size ahoverRangeStatsUpdate 
+  Function: ahoverRangeStatsUpdate calls: inc inc inc inc inc 
+  Function: ahoverRangeStatsReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: inc calls: 

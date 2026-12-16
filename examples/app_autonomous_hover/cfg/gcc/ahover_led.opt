@@ -1,0 +1,217 @@
+
+;; Function ahoverLedInit (ahoverLedInit, funcdef_no=0, decl_uid=6229, cgraph_uid=1, symbol_order=20)
+
+Removing basic block 5
+void ahoverLedInit ()
+{
+  unsigned int ivtmp.19;
+  size_t i;
+  struct ledseqContext_t * _1;
+  void * _13;
+
+  <bb 2> [local count: 119292720]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:8] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:24 discrim 1] # DEBUG BEGIN_STMT
+  ivtmp.19_12 = (unsigned int) &allSeqs;
+
+  <bb 3> [local count: 954449104]:
+  # i_9 = PHI <i_6(3), [/module/examples/app_autonomous_hover/src/ahover_led.c:80:15] 0(2)>
+  # ivtmp.19_8 = PHI <ivtmp.19_7(3), ivtmp.19_12(2)>
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:81:5] # DEBUG BEGIN_STMT
+  _13 = (void *) ivtmp.19_8;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:81:35] _1 = MEM[(struct ledseqContext_t * *)_13];
+  ivtmp.19_7 = ivtmp.19_8 + 4;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:81:5] ledseqRegisterSequence (_1);
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:37 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:37 discrim 3] i_6 = i_9 + 1;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:24 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:80:24 discrim 1] if (i_6 != 8)
+    goto <bb 3>; [87.50%]
+  else
+    goto <bb 4>; [12.50%]
+
+  <bb 4> [local count: 119292720]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:83:1] return;
+
+}
+
+
+
+;; Function ahoverLedShow (ahoverLedShow, funcdef_no=2, decl_uid=6231, cgraph_uid=3, symbol_order=22)
+
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+Removing basic block 25
+Removing basic block 26
+Removing basic block 27
+Removing basic block 28
+Removing basic block 29
+Removing basic block 30
+Removing basic block 31
+void ahoverLedShow (ahoverLedPattern_t pattern)
+{
+  unsigned int ivtmp.32;
+  size_t i;
+  _Bool ok;
+  <unnamed type> current.0_1;
+  _Bool applied.3_3;
+  <unnamed type> current.4_4;
+  struct ledseqContext_t * _8;
+  int _12;
+  void * _18;
+  _Bool _32;
+  _Bool _35;
+  int _37;
+  struct ledseqContext_t * _38;
+  struct ledseqContext_t * _39;
+  int _42;
+  struct ledseqContext_t * _43;
+  struct ledseqContext_t * _44;
+  _Bool _49;
+  _Bool _50;
+  _Bool pretmp_57;
+  struct ledseqContext_t * _58;
+  _Bool _60;
+  _Bool _61;
+  struct ledseqContext_t * pretmp_64;
+
+  <bb 2> [local count: 204371944]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:90:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:90:6] if (pattern_25(D) > 9)
+    goto <bb 18>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 134885482]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:90:47 discrim 1] current.0_1 = current;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:90:35 discrim 1] if (current.0_1 == pattern_25(D))
+    goto <bb 4>; [34.00%]
+  else
+    goto <bb 5>; [66.00%]
+
+  <bb 4> [local count: 45861064]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:90:58 discrim 2] pretmp_57 = applied;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:90:58 discrim 2] if (pretmp_57 != 0)
+    goto <bb 18>; [34.00%]
+  else
+    goto <bb 5>; [66.00%]
+
+  <bb 5> [local count: 119292720]:
+  ivtmp.32_21 = (unsigned int) &allSeqs;
+
+  <bb 6> [local count: 954449104]:
+  # ok_53 = PHI <1(5), ok_14(12)>
+  # i_47 = PHI <0(5), i_36(12)>
+  # ivtmp.32_5 = PHI <ivtmp.32_21(5), ivtmp.32_2(12)>
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:99:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:99:27] applied.3_3 = applied;
+  _18 = (void *) ivtmp.32_5;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:99:65 discrim 2] pretmp_64 = MEM[(struct ledseqContext_t * *)_18];
+  ivtmp.32_2 = ivtmp.32_5 + 4;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:99:36] if (applied.3_3 != 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 7> [local count: 477224552]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:99:39 discrim 2] current.4_4 = current;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:85:13] # DEBUG INLINE_ENTRY inPattern
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:21] _37 = (int) current.4_4;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:21] _38 = [/module/examples/app_autonomous_hover/src/ahover_led.c:86:21] [/module/examples/app_autonomous_hover/src/ahover_led.c:86:18] patterns[_37][0];
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:32] if (_38 == pretmp_64)
+    goto <bb 9>; [30.00%]
+  else
+    goto <bb 8>; [70.00%]
+
+  <bb 8> [local count: 334057188]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:46 discrim 2] _39 = [/module/examples/app_autonomous_hover/src/ahover_led.c:86:46] [/module/examples/app_autonomous_hover/src/ahover_led.c:86:43] patterns[_37][1];
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:32 discrim 2] if (_39 == pretmp_64)
+    goto <bb 9>; [30.00%]
+  else
+    goto <bb 12>; [70.00%]
+
+  <bb 9> [local count: 715836828]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:100:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:85:13] # DEBUG INLINE_ENTRY inPattern
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:21] _42 = (int) pattern_25(D);
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:21] _43 = [/module/examples/app_autonomous_hover/src/ahover_led.c:86:21] [/module/examples/app_autonomous_hover/src/ahover_led.c:86:18] patterns[_42][0];
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:32] if (_43 == pretmp_64)
+    goto <bb 12>; [30.00%]
+  else
+    goto <bb 10>; [70.00%]
+
+  <bb 10> [local count: 501085782]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:46 discrim 2] _44 = [/module/examples/app_autonomous_hover/src/ahover_led.c:86:46] [/module/examples/app_autonomous_hover/src/ahover_led.c:86:43] patterns[_42][1];
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:86:32 discrim 2] if (_44 == pretmp_64)
+    goto <bb 12>; [30.00%]
+  else
+    goto <bb 11>; [70.00%]
+
+  <bb 11> [local count: 350760049]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:101:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:101:13] _35 = ledseqStop (pretmp_64);
+  _32 = _35 & ok_53;
+
+  <bb 12> [local count: 954449105]:
+  # ok_14 = PHI <ok_53(8), [/module/examples/app_autonomous_hover/src/ahover_led.c:101:10 discrim 1] _32(11), ok_53(9), ok_53(10)>
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:98:37 discrim 2] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:98:37 discrim 2] i_36 = i_47 + 1;
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:98:24 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:98:24 discrim 1] if (i_36 != 8)
+    goto <bb 6>; [87.50%]
+  else
+    goto <bb 13>; [12.50%]
+
+  <bb 13> [local count: 119292721]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:104:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:26] _12 = (int) pattern_25(D);
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:26] _8 = [/module/examples/app_autonomous_hover/src/ahover_led.c:105:26] [/module/examples/app_autonomous_hover/src/ahover_led.c:105:17] patterns[_12][0];
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:8] if (_8 != 0B)
+    goto <bb 14>; [53.47%]
+  else
+    goto <bb 15>; [46.53%]
+
+  <bb 14> [local count: 63785818]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:106:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:106:13] _49 = ledseqRun (_8);
+  _50 = ok_14 & _49;
+
+  <bb 15> [local count: 119292721]:
+  # ok_51 = PHI <ok_14(13), [/module/examples/app_autonomous_hover/src/ahover_led.c:106:10 discrim 1] _50(14)>
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:104:27 discrim 2] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:104:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:26] _58 = [/module/examples/app_autonomous_hover/src/ahover_led.c:105:26] [/module/examples/app_autonomous_hover/src/ahover_led.c:105:17] patterns[_12][1];
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:105:8] if (_58 != 0B)
+    goto <bb 16>; [53.47%]
+  else
+    goto <bb 17>; [46.53%]
+
+  <bb 16> [local count: 63785818]:
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:106:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:106:13] _60 = ledseqRun (_58);
+  _61 = ok_51 & _60;
+
+  <bb 17> [local count: 119292721]:
+  # ok_62 = PHI <ok_51(15), [/module/examples/app_autonomous_hover/src/ahover_led.c:106:10 discrim 1] _61(16)>
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:104:27 discrim 2] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:104:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:110:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:110:11] current = pattern_25(D);
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:111:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_led.c:111:11] applied = ok_62;
+
+  <bb 18> [local count: 204371944]:
+  return;
+
+}
+
+

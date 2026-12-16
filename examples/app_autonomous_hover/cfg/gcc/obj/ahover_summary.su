@@ -1,0 +1,5 @@
+/module/examples/app_autonomous_hover/src/ahover_summary.c:87:6:ahoverSummaryLoad	40	static
+/module/examples/app_autonomous_hover/src/ahover_summary.c:96:6:ahoverSummaryFlightStart	0	static
+/module/examples/app_autonomous_hover/src/ahover_summary.c:113:6:ahoverSummaryUpdate	16	static
+/module/examples/app_autonomous_hover/src/ahover_summary.c:135:6:ahoverSummarySetResult	0	static
+/module/examples/app_autonomous_hover/src/ahover_summary.c:150:6:ahoverSummaryStore	56	static

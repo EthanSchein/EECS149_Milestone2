@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <!-- One-page overview of cfg/layer3/transitions.csv (platform FSM, core modes, asynchronous sources).
+       Drawn by hand from that table; the generated graphs are cfg/layer3/*.dot. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b9770e"/></marker>
+    <style>
+      .st { fill:#eef3fb; stroke:#4a6fa5; stroke-width:1.5; }
+      .grp { fill:#f7f9fc; stroke:#4a6fa5; stroke-width:1.2; stroke-dasharray:6 4; }
+      .core { fill:#e8f4ea; stroke:#3c8d4f; stroke-width:1.5; }
+      .flt { fill:#f4faf5; stroke:#3c8d4f; stroke-width:1.5; }
+      .fault { fill:#f9d6d2; stroke:#c0392b; stroke-width:1.8; }
+      .src { fill:#fff4cc; stroke:#b9770e; stroke-width:1.5; }
+      .t { text-anchor:middle; }
+      .b { font-weight:bold; }
+      .s { font-size:11px; fill:#333; }
+      .xs { font-size:10px; fill:#555; }
+      .e { stroke:#333; stroke-width:1.4; fill:none; marker-end:url(#a); }
+      .eu { stroke:#c0392b; stroke-width:1.6; fill:none; marker-end:url(#r); }
+      .ea { stroke:#b9770e; stroke-width:1.4; fill:none; stroke-dasharray:5 4; marker-end:url(#o); }
+      .lu { fill:#c0392b; font-size:11px; }
+      .la { fill:#8a5a0b; font-size:11px; }
+    </style>
+  </defs>
+
+  <text x="600" y="24" class="t b" font-size="17">InspectionDrone flight firmware: what the drone can do next, and why</text>
+  <text x="600" y="42" class="t s">Flight image, 10 steps per second. Black: a normal step of the state machine. Red: a path no host test executes. Orange dashed: something outside the flight task.</text>
+
+  <g transform="translate(0,30)">
+  <!-- top row: platform -->
+  <rect x="30" y="80" width="110" height="52" rx="10" class="st"/>
+  <text x="85" y="102" class="t b">INIT</text><text x="85" y="119" class="t xs">checks decks, Kalman</text>
+
+  <rect x="190" y="80" width="120" height="52" rx="10" class="st"/>
+  <text x="250" y="102" class="t b">IDLE</text><text x="250" y="119" class="t xs">on the ground, disarmed</text>
+
+  <rect x="350" y="62" width="470" height="96" rx="12" class="grp"/>
+  <text x="362" y="78" class="b s">PREFLIGHT (25 s at most)</text>
+  <rect x="362" y="92" width="100" height="50" rx="8" class="st"/><text x="412" y="113" class="t s b">Countdown</text><text x="412" y="129" class="t xs">5 s, step back</text>
+  <rect x="478" y="92" width="100" height="50" rx="8" class="st"/><text x="528" y="113" class="t s b">Kalman reset</text><text x="528" y="129" class="t xs">within 1 s</text>
+  <rect x="594" y="92" width="100" height="50" rx="8" class="st"/><text x="644" y="113" class="t s b">Converge</text><text x="644" y="129" class="t xs">10 s, final checks</text>
+  <rect x="710" y="92" width="100" height="50" rx="8" class="st"/><text x="760" y="113" class="t s b">Arm</text><text x="760" y="129" class="t xs">canFly within 2 s</text>
+  <path d="M462 117 H476" class="e"/><path d="M578 117 H592" class="e"/><path d="M694 117 H708" class="e"/>
+
+  <rect x="1040" y="80" width="130" height="52" rx="10" class="fault"/>
+  <text x="1105" y="102" class="t b">FAULT</text><text x="1105" y="119" class="t xs">latched until reboot</text>
+
+  <path d="M140 106 H188" class="e"/>
+  <text x="164" y="98" class="t xs">ready</text>
+  <path d="M85 80 V48 H1105 V78" class="eu"/>
+  <text x="560" y="42" class="t lu">INIT → FAULT: missing deck, wrong estimator/controller, 20–30 s timeouts (untested)</text>
+  <path d="M310 106 H360" class="e"/>
+  <text x="335" y="98" class="t xs">START</text>
+  <path d="M412 158 C412 190, 250 190, 250 134" class="e"/>
+  <text x="300" y="186" class="s">any failure or cancel → IDLE</text>
+  <text x="300" y="200" class="lu">(USB, 25 s, final checks, arm refused, arm timeout: untested)</text>
+
+  <!-- FLIGHT with the core -->
+  <rect x="350" y="228" width="640" height="330" rx="14" class="flt"/>
+  <text x="362" y="248" class="b">FLIGHT: the core is in control (insp_step, every 100 ms)</text>
+  <path d="M760 142 V226" class="e"/>
+
+  <rect x="380" y="270" width="120" height="50" rx="8" class="core"/><text x="440" y="292" class="t b s">TAKEOFF</text><text x="440" y="308" class="t xs">climb to 0.8 m</text>
+  <rect x="580" y="270" width="130" height="50" rx="8" class="core"/><text x="645" y="292" class="t b s">GOVERNED</text><text x="645" y="308" class="t xs">follow the wall</text>
+  <rect x="820" y="270" width="140" height="50" rx="8" class="core"/><text x="890" y="292" class="t b s">DONE (mission)</text><text x="890" y="308" class="t xs">hold at the end</text>
+  <rect x="580" y="370" width="130" height="50" rx="8" class="core"/><text x="645" y="392" class="t b s">RETREAT</text><text x="645" y="408" class="t xs">too close: back away</text>
+  <rect x="820" y="370" width="140" height="50" rx="8" class="core"/><text x="890" y="392" class="t b s">HOVER</text><text x="890" y="408" class="t xs">blind: hold, 2 s</text>
+  <rect x="580" y="480" width="200" height="56" rx="8" class="core"/><text x="680" y="502" class="t b s">LAND / REFUSED</text><text x="680" y="519" class="t xs">slow descent, motors off at the floor</text>
+
+  <path d="M500 295 H578" class="e"/><text x="539" y="287" class="t xs">A9 ok</text>
+  <path d="M710 295 H818" class="e"/><text x="764" y="287" class="t xs">end reached</text>
+  <path d="M630 320 V368" class="e"/><text x="590" y="348" class="xs">too close</text>
+  <path d="M660 368 V322" class="e"/><text x="666" y="348" class="xs">clear</text>
+  <path d="M710 288 C760 250, 800 330, 840 368" class="e"/><text x="760" y="338" class="t xs">reading lost</text>
+  <path d="M710 395 H818" class="eu"/><text x="764" y="388" class="t lu">lost (untested)</text>
+  <path d="M890 320 V368" class="e"/>
+  <path d="M440 320 C440 470, 520 507, 578 507" class="e"/><text x="420" y="430" class="xs">A9 fails / floor lost</text>
+  <path d="M890 420 C890 500, 800 507, 782 507" class="e"/><text x="900" y="460" class="xs">still blind</text>
+  <text x="362" y="263" class="xs">Any mode → LAND on: battery/flow (A6), a broken contract, an envelope trip, operator LAND, mission time, the 60 s cap (<tspan class="lu">untested</tspan>)</text>
+
+  <!-- right column -->
+  <rect x="1040" y="330" width="130" height="52" rx="10" class="st"/>
+  <text x="1105" y="352" class="t b">TOUCHDOWN</text><text x="1105" y="369" class="t xs">motors off, disarm</text>
+  <rect x="1040" y="470" width="130" height="52" rx="10" class="st"/>
+  <text x="1105" y="492" class="t b">DONE</text><text x="1105" y="509" class="t xs">verdict; log frozen 2 s</text>
+  <path d="M780 520 C900 560, 1000 420, 1038 362" class="e"/><text x="930" y="545" class="xs">on the floor</text>
+  <path d="M990 250 C1030 230, 1080 170, 1095 134" class="e"/><text x="1000" y="190" class="xs">supervisor cut</text><text x="1000" y="203" class="xs">the motors</text>
+  <path d="M1105 382 V468" class="e"/><text x="1112" y="430" class="xs">not flying</text>
+  <path d="M1150 330 C1180 260, 1180 180, 1150 134" class="eu"/><text x="1178" y="240" class="lu" transform="rotate(90 1178 240)">tumble / 6 s timeout (untested)</text>
+  <path d="M1105 522 C1105 620, 250 640, 250 134" class="e"/><text x="700" y="590" class="t s">DONE → IDLE: the next mission needs a new START (new token, every check again)</text>
+
+  <!-- asynchronous sources -->
+  <rect x="30" y="250" width="160" height="62" rx="8" class="src"/>
+  <text x="110" y="272" class="t b s">Bluetooth / USB</text><text x="110" y="288" class="t xs">AHV-LINK task</text><text x="110" y="302" class="t xs">START, LAND</text>
+  <rect x="30" y="360" width="160" height="62" rx="8" class="src"/>
+  <text x="110" y="382" class="t b s">Watchdog</text><text x="110" y="398" class="t xs">in the sensor task</text><text x="110" y="412" class="t xs">flight task stalled 0.35 s</text>
+  <rect x="30" y="470" width="160" height="62" rx="8" class="src"/>
+  <text x="110" y="492" class="t b s">Firmware supervisor</text><text x="110" y="508" class="t xs">tumble, e-stop,</text><text x="110" y="522" class="t xs">no setpoint for 2 s, assert</text>
+  <path d="M110 250 C110 200, 230 175, 245 134" class="ea"/><text x="122" y="214" class="la">START (decided in IDLE)</text>
+  <path d="M190 281 H348" class="ea"/><text x="196" y="266" class="la">LAND: lands the core;</text><text x="196" y="278" class="la">cancels PREFLIGHT</text>
+  <path d="M190 391 H348" class="ea"/><text x="196" y="376" class="la">stall: failsafe descent,</text><text x="196" y="388" class="la">then TOUCHDOWN</text>
+  <path d="M190 501 H348" class="ea"/><text x="196" y="486" class="la">motors cut: FLIGHT</text><text x="196" y="498" class="la">→ FAULT</text>
+  </g>
+  <!-- footer -->
+  <rect x="30" y="690" width="1140" height="86" rx="8" fill="#fafafa" stroke="#ccc"/>
+  <text x="44" y="712" class="s"><tspan class="b">63 transitions</tspan>, each tied to a source line (cfg/layer3/transitions.csv). 44 are run by the host tests, 2 live in the firmware (supervisor, assert), <tspan class="lu b">17 are run by no test</tspan>.</text>
+  <text x="44" y="730" class="s">Timing seen in flight: 30 logged flights, 8 251 cycles, every one exactly 100 ms after the last; sensor data at most 61 ms old at the decision (limit 150 ms).</text>
+  <text x="44" y="748" class="s">Stack: every task uses at most about half of its memory in normal operation (worst: Bluetooth task, 56 %; 82 % if a firmware assert fires at its deepest point).</text>
+  <text x="44" y="766" class="s">The controller core calls nothing in the firmware (checked on the compiled objects). <tspan class="lu b">Gap: during PREFLIGHT a client can still arm and send setpoints (report F1).</tspan></text>
+</svg>

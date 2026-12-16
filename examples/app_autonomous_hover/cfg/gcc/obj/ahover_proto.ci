@@ -1,0 +1,21 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_proto.c"
+node: { title: "ahoverProtoEncodeStatus" label: "ahoverProtoEncodeStatus\n/module/examples/app_autonomous_hover/src/ahover_proto.c:27:8\n0 bytes (static)" }
+node: { title: "ahoverProtoDecodeStatus" label: "ahoverProtoDecodeStatus\n/module/examples/app_autonomous_hover/src/ahover_proto.c:43:6\n8 bytes (static)" }
+node: { title: "memset" label: "__builtin_memset\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverProtoDecodeStatus" targetname: "memset" }
+node: { title: "ahoverProtoEncodeRanges" label: "ahoverProtoEncodeRanges\n/module/examples/app_autonomous_hover/src/ahover_proto.c:62:8\n0 bytes (static)" }
+node: { title: "ahoverProtoDecodeRanges" label: "ahoverProtoDecodeRanges\n/module/examples/app_autonomous_hover/src/ahover_proto.c:76:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverProtoDecodeRanges" targetname: "memset" }
+node: { title: "ahoverProtoEncodeStat" label: "ahoverProtoEncodeStat\n/module/examples/app_autonomous_hover/src/ahover_proto.c:93:8\n16 bytes (static)" }
+node: { title: "ahoverProtoDecodeStat" label: "ahoverProtoDecodeStat\n/module/examples/app_autonomous_hover/src/ahover_proto.c:105:6\n40 bytes (static)" }
+edge: { sourcename: "ahoverProtoDecodeStat" targetname: "memset" }
+node: { title: "ahoverProtoEncodeInsp" label: "ahoverProtoEncodeInsp\n/module/examples/app_autonomous_hover/src/ahover_proto.c:120:8\n0 bytes (static)" }
+node: { title: "ahoverProtoDecodeInsp" label: "ahoverProtoDecodeInsp\n/module/examples/app_autonomous_hover/src/ahover_proto.c:140:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverProtoDecodeInsp" targetname: "memset" }
+node: { title: "ahoverProtoEncodeLive" label: "ahoverProtoEncodeLive\n/module/examples/app_autonomous_hover/src/ahover_proto.c:163:8\n16 bytes (static)" }
+node: { title: "memcpy" label: "__builtin_memcpy\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverProtoEncodeLive" targetname: "memcpy" }
+node: { title: "ahoverProtoDecodeLive" label: "ahoverProtoDecodeLive\n/module/examples/app_autonomous_hover/src/ahover_proto.c:183:6\n8 bytes (static)" }
+node: { title: "ahoverProtoEncodeStartReply" label: "ahoverProtoEncodeStartReply\n/module/examples/app_autonomous_hover/src/ahover_proto.c:196:8\n0 bytes (static)" }
+node: { title: "ahoverProtoDecodeStartReply" label: "ahoverProtoDecodeStartReply\n/module/examples/app_autonomous_hover/src/ahover_proto.c:207:6\n0 bytes (static)" }
+}

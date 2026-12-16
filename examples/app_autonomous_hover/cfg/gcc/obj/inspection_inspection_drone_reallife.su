@@ -1,0 +1,5 @@
+/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:8:15:insp_default_params	20	static
+/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:7:insp_d_free	0	static
+/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:63:13:insp_mode_name	0	static
+/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:76:6:insp_init	24	static
+/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:136:6:insp_step	88	static

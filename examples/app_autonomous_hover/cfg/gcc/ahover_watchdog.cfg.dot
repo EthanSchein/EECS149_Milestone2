@@ -1,0 +1,204 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/ahover_watchdog.cfg" {
+overlap=false;
+subgraph "cluster_ahoverWatchdogCheck" {
+	style="dashed";
+	color="black";
+	label="ahoverWatchdogCheck ()";
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:30:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:30:18]\ nowMs\ =\ [/module/examples/app_autonomous_hover/src/ahover_watchdog.c:30:27]\ s-\>timeMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:31:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:31:23]\ hb\ =\ ahoverFlightHeartbeat\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:32:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:32:7]\ initialised.0_1\ =\ initialised;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:32:7]\ _2\ =\ ~initialised.0_1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:32:6]\ if\ (_2\ !=\ 0)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:32:26\ discrim\ 1]\ lastHeartbeat.1_3\ =\ lastHeartbeat;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:32:20\ discrim\ 1]\ if\ (hb\ !=\ lastHeartbeat.1_3)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:33:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:33:17]\ initialised\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:34:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:34:19]\ lastHeartbeat\ =\ hb;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:35:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:35:21]\ lastHeartbeatMs\ =\ nowMs;\l\
+}"];
+
+	fn_0_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:38:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:38:25]\ state\ =\ ahoverFlightGetState\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:39:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:39:36]\ _4\ =\ state\ +\ 253;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:39:6]\ if\ (_4\ \>\ 1)\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:40:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:40:13]\ tripped\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:41:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:41:5]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:41:5]\ goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:44:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:44:7]\ tripped.2_5\ =\ tripped;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:44:7]\ _6\ =\ ~tripped.2_5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:44:6]\ if\ (_6\ !=\ 0)\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:45:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:45:8]\ if\ (state\ !=\ 3)\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:45:58\ discrim\ 1]\ lastHeartbeatMs.3_7\ =\ lastHeartbeatMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:45:58\ discrim\ 1]\ _8\ =\ nowMs\ -\ lastHeartbeatMs.3_7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:45:38\ discrim\ 1]\ if\ (_8\ \<=\ 350)\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 11\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:46:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:46:7]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:46:7\ discrim\ 1]\ plan\ =\ \{CLOBBER(eos)\};\l\
+goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:48:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:48:31]\ plan\ =\ ahoverFlightPlan\ ();\ [return\ slot\ optimization]\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:54]\ _9\ =\ [/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:54]\ plan.heightM;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:63]\ _10\ =\ _9\ +\ 3.00000011920928955078125e-1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:47]\ _11\ =\ _10\ *\ 1.0e+3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:96]\ _12\ =\ [/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:96]\ plan.descentMps;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:90]\ _13\ =\ _11\ /\ _12;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:28]\ _14\ =\ (long\ unsigned\ int)\ _13;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:50:20]\ maxMs\ =\ _14\ +\ 3000;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:52:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:52:5]\ ahoverFailsafeStart\ ([/module/examples/app_autonomous_hover/src/ahover_watchdog.c:52:5]\ &failsafe,\ nowMs,\ maxMs);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:53:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:53:17]\ offReported\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:54:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:54:13]\ tripped\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5]\ lastHeartbeatMs.4_15\ =\ lastHeartbeatMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5]\ _16\ =\ nowMs\ -\ lastHeartbeatMs.4_15;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5]\ \"AHOVER:\ WATCHDOG:\ flight\ task\ stalled\ for\ %u\ ms,\ failsafe\ landing\\n\",\ _16);\l\
+|plan\ =\ \{CLOBBER(eos)\};\l\
+}"];
+
+	fn_0_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:60:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:60:7]\ _17\ =\ ahoverFailsafeStep\ ([/module/examples/app_autonomous_hover/src/ahover_watchdog.c:60:7]\ &failsafe,\ s,\ nowMs);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:60:6\ discrim\ 1]\ if\ (_17\ !=\ 0)\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:61:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:61:5]\ ahoverActuatorMotorsOff\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:62:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:62:9]\ offReported.5_18\ =\ offReported;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:62:9]\ _19\ =\ ~offReported.5_18;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:62:8]\ if\ (_19\ !=\ 0)\l\
+\ \ goto\ \<bb\ 14\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:63:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:63:19]\ offReported\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:64:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:64:7]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_watchdog.c:64:7]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_watchdog.c:64:7]\ \"AHOVER:\ WATCHDOG:\ motors\ off\\n\");\l\
+goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_15 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 15\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:44]\ D.6807\ =\ ahoverFlightPlan\ ();\ [return\ slot\ optimization]\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:62\ discrim\ 1]\ _20\ =\ [/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:62]\ D.6807.descentMps;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:5\ discrim\ 1]\ _21\ =\ -_20;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:5\ discrim\ 1]\ ahoverActuatorSetVelocity\ (0.0,\ 0.0,\ _21,\ 0.0);\l\
+}"];
+
+	fn_0_basic_block_16 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 16\>:\l\
+|return;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_3:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_3:s -> fn_0_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_3:s -> fn_0_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_4:s -> fn_0_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_5:s -> fn_0_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_5:s -> fn_0_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_6:s -> fn_0_basic_block_16:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_7:s -> fn_0_basic_block_8:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_7:s -> fn_0_basic_block_12:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_8:s -> fn_0_basic_block_10:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_8:s -> fn_0_basic_block_9:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_9:s -> fn_0_basic_block_10:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_9:s -> fn_0_basic_block_11:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_10:s -> fn_0_basic_block_16:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_11:s -> fn_0_basic_block_12:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_12:s -> fn_0_basic_block_13:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_12:s -> fn_0_basic_block_15:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_13:s -> fn_0_basic_block_14:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_13:s -> fn_0_basic_block_16:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_14:s -> fn_0_basic_block_16:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_15:s -> fn_0_basic_block_16:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_16:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverWatchdogTripped" {
+	style="dashed";
+	color="black";
+	label="ahoverWatchdogTripped ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:72:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:72:10]\ D.6811\ =\ tripped;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_watchdog.c:72:10\ discrim\ 1]\ return\ D.6811;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+}

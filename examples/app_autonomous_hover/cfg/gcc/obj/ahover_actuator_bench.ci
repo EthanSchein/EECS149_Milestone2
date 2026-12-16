@@ -1,0 +1,37 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c"
+node: { title: "ahoverActuatorName" label: "ahoverActuatorName\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:59:13\n0 bytes (static)" }
+node: { title: "ahoverActuatorPeriodic" label: "ahoverActuatorPeriodic\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:63:6\n8 bytes (static)" }
+node: { title: "supervisorIsArmed" label: "supervisorIsArmed\n/module/src/modules/interface/supervisor.h:112:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorPeriodic" targetname: "supervisorIsArmed" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:7" }
+node: { title: "supervisorRequestArming" label: "supervisorRequestArming\n/module/src/modules/interface/supervisor.h:96:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorPeriodic" targetname: "supervisorRequestArming" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:66:5" }
+node: { title: "eprintf" label: "eprintf\n/module/src/utils/interface/eprintf.h:32:5" shape : ellipse }
+edge: { sourcename: "ahoverActuatorPeriodic" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5" }
+node: { title: "ahoverActuatorGetStatus" label: "ahoverActuatorGetStatus\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:76:6\n8 bytes (static)" }
+node: { title: "supervisorCanArm" label: "supervisorCanArm\n/module/src/modules/interface/supervisor.h:104:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorCanArm" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:18" }
+node: { title: "supervisorIsTumbled" label: "supervisorIsTumbled\n/module/src/modules/interface/supervisor.h:86:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsTumbled" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:18" }
+node: { title: "supervisorIsLocked" label: "supervisorIsLocked\n/module/src/modules/interface/supervisor.h:120:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsLocked" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:18" }
+node: { title: "supervisorIsCrashed" label: "supervisorIsCrashed\n/module/src/modules/interface/supervisor.h:128:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsCrashed" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:18" }
+node: { title: "ahoverActuatorArm" label: "ahoverActuatorArm\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:89:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverActuatorArm" targetname: "supervisorCanArm" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:8" }
+edge: { sourcename: "ahoverActuatorArm" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3" }
+node: { title: "ahoverActuatorDisarm" label: "ahoverActuatorDisarm\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:98:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverActuatorDisarm" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5" }
+node: { title: "ahoverActuatorHoldDisarmed" label: "ahoverActuatorHoldDisarmed\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:109:6\n0 bytes (static)" }
+node: { title: "ahoverActuatorSetVelocity" label: "ahoverActuatorSetVelocity\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:113:6\n40 bytes (static)" }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5" }
+node: { title: "__aeabi_f2d" label: "__aeabi_f2d\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "__aeabi_f2d" }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "__aeabi_f2d" }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "__aeabi_f2d" }
+node: { title: "xTaskGetTickCount" label: "xTaskGetTickCount\n/module/vendor/FreeRTOS/include/task.h:1410:12" shape : ellipse }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:10" }
+node: { title: "ahoverActuatorMotorsOff" label: "ahoverActuatorMotorsOff\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:128:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverActuatorMotorsOff" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5" }
+edge: { sourcename: "ahoverActuatorMotorsOff" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:10" }
+node: { title: "ahoverActuatorRelease" label: "ahoverActuatorRelease\n/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:136:6\n0 bytes (static)" }
+}

@@ -1,0 +1,488 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c"
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "sat16\n/module/examples/app_autonomous_hover/src/ahover_flight.c:926:17\n0 bytes (static)" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:nowMs" label: "nowMs\n/module/examples/app_autonomous_hover/src/ahover_flight.c:233:17\n0 bytes (static)" }
+node: { title: "xTaskGetTickCount" label: "xTaskGetTickCount\n/module/vendor/FreeRTOS/include/task.h:1410:12" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:nowMs" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:234:10" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:noteStepTime" label: "noteStepTime\n/module/examples/app_autonomous_hover/src/ahover_flight.c:934:13\n16 bytes (static)" }
+node: { title: "usecTimestamp" label: "usecTimestamp\n/module/src/hal/interface/usec_time.h:43:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:noteStepTime" targetname: "usecTimestamp" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:935:23" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" label: "estResetAgain\n/module/examples/app_autonomous_hover/src/ahover_flight.c:505:13\n24 bytes (static)" }
+node: { title: "eprintf" label: "eprintf\n/module/src/utils/interface/eprintf.h:32:5" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:512:3" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printBlockedSensors" label: "printBlockedSensors\n/module/examples/app_autonomous_hover/src/ahover_flight.c:448:13\n48 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printBlockedSensors" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:453:7" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" label: "refreshLimitsAndPlan\n/module/examples/app_autonomous_hover/src/ahover_flight.c:324:13\n8 bytes (static)" }
+node: { title: "ahoverLimitsDefault" label: "ahoverLimitsDefault\n/module/examples/app_autonomous_hover/src/ahover_safety.h:77:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" targetname: "ahoverLimitsDefault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:325:3" }
+node: { title: "ahoverLimitsApplyParams" label: "ahoverLimitsApplyParams\n/module/examples/app_autonomous_hover/src/ahover_safety.h:81:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" targetname: "ahoverLimitsApplyParams" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:326:3" }
+node: { title: "ahoverHalBuildParams" label: "ahoverHalBuildParams\n/module/examples/app_autonomous_hover/src/ahover_hal.h:91:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" targetname: "ahoverHalBuildParams" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:328:13" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" label: "printPfFailures\n/module/examples/app_autonomous_hover/src/ahover_flight.c:461:13\n16 bytes (static)" }
+node: { title: "ahoverPreflightReason" label: "ahoverPreflightReason\n/module/examples/app_autonomous_hover/src/ahover_safety.h:185:16" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" targetname: "ahoverPreflightReason" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:462:3" }
+node: { title: "ahoverReasonName" label: "ahoverReasonName\n/module/examples/app_autonomous_hover/src/ahover_safety.h:27:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:462:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:462:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printBlockedSensors" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:465:5" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "enterState\n/module/examples/app_autonomous_hover/src/ahover_flight.c:338:13\n24 bytes (static)" }
+node: { title: "ahoverStateName" label: "ahoverStateName\n/module/examples/app_autonomous_hover/src/ahover_safety.h:26:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" targetname: "ahoverStateName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:339:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" targetname: "ahoverStateName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:339:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:339:3" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:convSample" label: "convSample\n/module/examples/app_autonomous_hover/src/ahover_flight.c:548:13\n32 bytes (static)" }
+node: { title: "ahoverConvergenceAdd" label: "ahoverConvergenceAdd\n/module/examples/app_autonomous_hover/src/ahover_safety.h:284:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:convSample" targetname: "ahoverConvergenceAdd" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:555:3" }
+node: { title: "ahoverConvergenceSpread" label: "ahoverConvergenceSpread\n/module/examples/app_autonomous_hover/src/ahover_safety.h:289:7" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:convSample" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:560:32" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterIdle" label: "enterIdle\n/module/examples/app_autonomous_hover/src/ahover_flight.c:354:13\n8 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterIdle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:355:3" }
+node: { title: "ahoverStarterNewToken" label: "ahoverStarterNewToken\n/module/examples/app_autonomous_hover/src/ahover_start.h:93:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterIdle" targetname: "ahoverStarterNewToken" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:356:3" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "resolveParam\n/module/examples/app_autonomous_hover/src/ahover_flight.c:241:13\n24 bytes (static)" }
+node: { title: "paramGetVarId" label: "paramGetVarId\n/module/src/modules/interface/param_logic.h:55:14" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" targetname: "paramGetVarId" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:242:30" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:246:5" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" label: "serviceStartRequest\n/module/examples/app_autonomous_hover/src/ahover_flight.c:393:13\n56 bytes (static)" }
+node: { title: "vPortEnterCritical" label: "vPortEnterCritical\n/module/vendor/FreeRTOS/portable/GCC/ARM_CM4F/portmacro.h:98:17" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "vPortEnterCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:396:3" }
+node: { title: "vPortExitCritical" label: "vPortExitCritical\n/module/vendor/FreeRTOS/portable/GCC/ARM_CM4F/portmacro.h:99:17" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "vPortExitCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:403:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "vPortExitCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:403:3" }
+node: { title: "ahoverStarterDecide" label: "ahoverStarterDecide\n/module/examples/app_autonomous_hover/src/ahover_start.h:101:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "ahoverStarterDecide" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:409:25" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "vPortEnterCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:410:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "vPortExitCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:413:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "ahoverPreflightReason" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:417:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:417:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:417:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "ahoverStateName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:420:5" }
+node: { title: "ahoverStartResultName" label: "ahoverStartResultName\n/module/examples/app_autonomous_hover/src/ahover_start.h:104:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "ahoverStartResultName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:420:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:420:5" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" label: "finishFlight.part.0\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1032:13\n80 bytes (static)" }
+node: { title: "ahoverHalVerdict" label: "ahoverHalVerdict\n/module/examples/app_autonomous_hover/src/ahover_hal.h:248:17" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "ahoverHalVerdict" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1038:35" }
+node: { title: "ahoverSummarySetResult" label: "ahoverSummarySetResult\n/module/examples/app_autonomous_hover/src/ahover_summary.h:31:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "ahoverSummarySetResult" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1040:3" }
+node: { title: "insp_mode_name" label: "insp_mode_name\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.h:51:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "insp_mode_name" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1042:3" }
+node: { title: "ahoverVerdictName" label: "ahoverVerdictName\n/module/examples/app_autonomous_hover/src/ahover_hal.h:181:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "ahoverVerdictName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1042:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1042:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1043:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1048:3" }
+node: { title: "__aeabi_f2d" label: "__aeabi_f2d\n<built-in>" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1051:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1055:3" }
+node: { title: "ahoverWindKnown" label: "ahoverWindKnown\n/module/examples/app_autonomous_hover/src/ahover_contracts.h:182:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "ahoverWindKnown" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1064:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1064:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+node: { title: "ahoverWindMoveOk" label: "ahoverWindMoveOk\n/module/examples/app_autonomous_hover/src/ahover_contracts.h:185:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "ahoverWindMoveOk" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1067:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1067:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1072:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" targetname: "__aeabi_f2d" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:scheduleSessionStop" label: "scheduleSessionStop\n/module/examples/app_autonomous_hover/src/ahover_flight.c:426:13\n8 bytes (static)" }
+node: { title: "ahoverDatalogIsRecording" label: "ahoverDatalogIsRecording\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:35:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:scheduleSessionStop" targetname: "ahoverDatalogIsRecording" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:427:7" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "abortPreflight\n/module/examples/app_autonomous_hover/src/ahover_flight.c:781:13\n8 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:783:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:783:3" }
+node: { title: "ahoverActuatorDisarm" label: "ahoverActuatorDisarm\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:37:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" targetname: "ahoverActuatorDisarm" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:784:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:786:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:scheduleSessionStop" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:787:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterIdle" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:788:3" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "clearParam.constprop\n/module/examples/app_autonomous_hover/src/ahover_flight.c:266:13\n8 bytes (static)" }
+node: { title: "paramSetInt" label: "paramSetInt\n/module/src/modules/interface/param_logic.h:124:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" targetname: "paramSetInt" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:271:5" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" label: "releaseStaleExternalControl.isra\n/module/examples/app_autonomous_hover/src/ahover_flight.c:304:13\n8 bytes (static)" }
+node: { title: "commanderGetInactivityTime" label: "commanderGetInactivityTime\n/module/src/modules/interface/commander.h:45:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" targetname: "commanderGetInactivityTime" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:312:7" }
+node: { title: "commanderRelaxPriority" label: "commanderRelaxPriority\n/module/src/modules/interface/commander.h:53:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" targetname: "commanderRelaxPriority" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:313:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:314:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:317:5" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "enterFault\n/module/examples/app_autonomous_hover/src/ahover_flight.c:634:13\n8 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:636:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:636:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:scheduleSessionStop" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:638:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:639:3" }
+node: { title: "ahoverLedShow" label: "ahoverLedShow\n/module/examples/app_autonomous_hover/src/ahover_led.h:40:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:640:3" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" label: "publishCore\n/module/examples/app_autonomous_hover/src/ahover_flight.c:946:13\n24 bytes (static)" }
+node: { title: "ahoverHalFlags" label: "ahoverHalFlags\n/module/examples/app_autonomous_hover/src/ahover_hal.h:284:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "ahoverHalFlags" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:949:22" }
+node: { title: "ahoverHalAgeMs" label: "ahoverHalAgeMs\n/module/examples/app_autonomous_hover/src/ahover_hal.h:298:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "ahoverHalAgeMs" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:958:26" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "ahoverHalAgeMs" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:959:27" }
+node: { title: "ahoverHalChannelBits" label: "ahoverHalChannelBits\n/module/examples/app_autonomous_hover/src/ahover_hal.h:272:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "ahoverHalChannelBits" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:963:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "ahoverHalChannelBits" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:964:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:965:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:966:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:967:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:968:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:970:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:971:21" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:972:22" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:973:25" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:974:24" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:975:24" }
+node: { title: "ahoverHalWindBits" label: "ahoverHalWindBits\n/module/examples/app_autonomous_hover/src/ahover_hal.h:295:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" targetname: "ahoverHalWindBits" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:976:25" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" label: "printConvergence\n/module/examples/app_autonomous_hover/src/ahover_flight.c:569:13\n104 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:572:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:574:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:574:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "ahoverConvergenceSpread" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:574:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "__aeabi_f2d" }
+node: { title: "ahoverConvergenceSpanMs" label: "ahoverConvergenceSpanMs\n/module/examples/app_autonomous_hover/src/ahover_safety.h:291:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "ahoverConvergenceSpanMs" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:574:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:574:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:579:3" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" label: "printNotConverged\n/module/examples/app_autonomous_hover/src/ahover_flight.c:593:13\n64 bytes (static)" }
+node: { title: "ahoverConvergenceDiagnose" label: "ahoverConvergenceDiagnose\n/module/examples/app_autonomous_hover/src/ahover_safety.h:314:19" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "ahoverConvergenceDiagnose" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:596:3" }
+node: { title: "ahoverConvergenceCauseName" label: "ahoverConvergenceCauseName\n/module/examples/app_autonomous_hover/src/ahover_safety.h:315:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "ahoverConvergenceCauseName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:596:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:596:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:598:3" }
+node: { title: "ahoverConvergenceIndex" label: "ahoverConvergenceIndex\n/module/examples/app_autonomous_hover/src/ahover_safety.h:293:5" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "ahoverConvergenceIndex" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:600:19" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:601:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" targetname: "__aeabi_f2d" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" label: "flightTaskCycle\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1285:13\n528 bytes (static)" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:234:10" }
+node: { title: "ahoverSensorsGetSnapshot" label: "ahoverSensorsGetSnapshot\n/module/examples/app_autonomous_hover/src/ahover_sensors.h:27:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSensorsGetSnapshot" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1291:3" }
+node: { title: "memset" label: "__builtin_memset\n<built-in>" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memset" }
+node: { title: "sensorsAreCalibrated" label: "sensorsAreCalibrated\n/module/src/hal/interface/sensors.h:35:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "sensorsAreCalibrated" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:279:26" }
+node: { title: "paramGetUint" label: "paramGetUint\n/module/src/modules/interface/param_logic.h:115:14" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "paramGetUint" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:280:41" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "paramGetUint" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:281:41" }
+node: { title: "stateEstimatorGetType" label: "stateEstimatorGetType\n/module/src/modules/interface/estimator/estimator.h:85:20" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "stateEstimatorGetType" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:282:27" }
+node: { title: "controllerGetType" label: "controllerGetType\n/module/src/modules/interface/controller/controller.h:50:16" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "controllerGetType" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:283:27" }
+node: { title: "ahoverActuatorGetStatus" label: "ahoverActuatorGetStatus\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:30:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorGetStatus" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:284:3" }
+node: { title: "commanderGetActivePriority" label: "commanderGetActivePriority\n/module/src/modules/interface/commander.h:49:5" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "commanderGetActivePriority" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:292:49" }
+node: { title: "ahoverActuatorPeriodic" label: "ahoverActuatorPeriodic\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:27:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorPeriodic" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1294:3" }
+node: { title: "ahoverClearanceUpdate" label: "ahoverClearanceUpdate\n/module/examples/app_autonomous_hover/src/ahover_safety.h:136:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverClearanceUpdate" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1297:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1310:11" }
+node: { title: "ahoverActuatorHoldDisarmed" label: "ahoverActuatorHoldDisarmed\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:41:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorHoldDisarmed" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:649:3" }
+node: { title: "ahoverSensorsReady" label: "ahoverSensorsReady\n/module/examples/app_autonomous_hover/src/ahover_sensors.h:24:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSensorsReady" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:653:17" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:653:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSensorsReady" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:657:8" }
+node: { title: "ahoverSensorsIdsOk" label: "ahoverSensorsIdsOk\n/module/examples/app_autonomous_hover/src/ahover_sensors.h:21:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSensorsIdsOk" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:660:8" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:661:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:667:32" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:668:32" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:669:32" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:670:32" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:674:7" }
+node: { title: "ahoverConvergenceReset" label: "ahoverConvergenceReset\n/module/examples/app_autonomous_hover/src/ahover_safety.h:283:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:682:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memset" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:686:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:689:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:690:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:convSample" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:692:3" }
+node: { title: "ahoverConvergenceDone" label: "ahoverConvergenceDone\n/module/examples/app_autonomous_hover/src/ahover_safety.h:285:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceDone" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:694:26" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:697:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:699:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:700:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:702:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterIdle" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:703:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorHoldDisarmed" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:735:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:736:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:737:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:739:3" }
+node: { title: "ahoverPreflightEvaluate" label: "ahoverPreflightEvaluate\n/module/examples/app_autonomous_hover/src/ahover_safety.h:180:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverPreflightEvaluate" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:740:24" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:serviceStartRequest" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:748:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:712:3" }
+node: { title: "ahoverHalLogParams" label: "ahoverHalLogParams\n/module/examples/app_autonomous_hover/src/ahover_hal.h:301:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalLogParams" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:716:3" }
+node: { title: "ahoverDatalogStartSession" label: "ahoverDatalogStartSession\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:33:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverDatalogStartSession" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:717:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:719:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+node: { title: "insp_d_free" label: "insp_d_free\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.h:50:7" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "insp_d_free" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:722:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:722:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:725:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:727:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:731:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:755:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:759:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:769:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:772:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:794:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:795:5" }
+node: { title: "ahoverClassifyUp" label: "ahoverClassifyUp\n/module/examples/app_autonomous_hover/src/ahover_trigger.h:63:17" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverClassifyUp" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:800:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:806:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:814:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:818:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:822:5" }
+node: { title: "ahoverAtRest" label: "ahoverAtRest\n/module/examples/app_autonomous_hover/src/ahover_safety.h:320:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverAtRest" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:530:8" }
+node: { title: "estimatorEnqueue" label: "estimatorEnqueue\n/module/src/modules/interface/estimator/estimator.h:89:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "estimatorEnqueue" label: "/module/src/modules/interface/estimator/estimator.h:145:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:834:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memset" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "paramSetInt" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:500:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:501:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:848:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:852:17" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:854:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:855:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:859:15" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:862:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:870:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:871:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:convSample" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:873:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceDone" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:874:12" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:588:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printNotConverged" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:877:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:878:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverPreflightEvaluate" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:883:28" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printPfFailures" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:889:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverPreflightReason" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:890:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:890:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printConvergence" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:896:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:898:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:901:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+node: { title: "ahoverActuatorArm" label: "ahoverActuatorArm\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:33:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorArm" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:902:12" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:903:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:estResetAgain" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:911:11" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:912:9" }
+node: { title: "ahoverHalFlightStart" label: "ahoverHalFlightStart\n/module/examples/app_autonomous_hover/src/ahover_hal.h:227:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalFlightStart" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1014:3" }
+node: { title: "ahoverSummaryFlightStart" label: "ahoverSummaryFlightStart\n/module/examples/app_autonomous_hover/src/ahover_summary.h:24:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSummaryFlightStart" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1021:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1026:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1027:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1028:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:abortPreflight" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:916:9" }
+node: { title: "ahoverWatchdogTripped" label: "ahoverWatchdogTripped\n/module/examples/app_autonomous_hover/src/ahover_watchdog.h:26:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverWatchdogTripped" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1133:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1135:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1135:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1093:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1137:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1142:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1144:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1154:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "usecTimestamp" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1158:28" }
+node: { title: "ahoverHalFlightCycle" label: "ahoverHalFlightCycle\n/module/examples/app_autonomous_hover/src/ahover_hal.h:243:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalFlightCycle" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1159:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:noteStepTime" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1160:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1167:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:printBlockedSensors" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1168:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1173:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "insp_mode_name" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1099:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "insp_mode_name" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1099:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1099:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "insp_d_free" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1106:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1106:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1112:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1112:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1115:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "insp_mode_name" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1123:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1123:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "__aeabi_f2d" }
+node: { title: "ahoverActuatorMotorsOff" label: "ahoverActuatorMotorsOff\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:53:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorMotorsOff" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1177:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1090:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:finishFlight.part.0" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1093:3" }
+node: { title: "ahoverActuatorSetVelocity" label: "ahoverActuatorSetVelocity\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:48:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorSetVelocity" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1180:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1186:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1191:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorMotorsOff" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1197:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1201:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorDisarm" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1206:5" }
+node: { title: "ahoverActuatorRelease" label: "ahoverActuatorRelease\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:57:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorRelease" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1207:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1208:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1208:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:scheduleSessionStop" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1209:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterState" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1210:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1211:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterFault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1213:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorHoldDisarmed" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1321:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:releaseStaleExternalControl.isra.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1322:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1323:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1324:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memset" }
+node: { title: "ahoverHalWatchReset" label: "ahoverHalWatchReset\n/module/examples/app_autonomous_hover/src/ahover_hal.h:132:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalWatchReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:613:3" }
+node: { title: "ahoverMonitorReset" label: "ahoverMonitorReset\n/module/examples/app_autonomous_hover/src/ahover_safety.h:231:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverMonitorReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:614:3" }
+node: { title: "ahoverContractsReset" label: "ahoverContractsReset\n/module/examples/app_autonomous_hover/src/ahover_contracts.h:156:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverContractsReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:615:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverConvergenceReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:627:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memset" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1331:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1331:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:enterIdle" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1333:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverActuatorHoldDisarmed" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1339:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:clearParam.constprop.0" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1340:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1341:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverReasonName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1344:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1344:9" }
+node: { title: "memcmp" label: "memcmp\n/usr/include/newlib/string.h:30:7" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memcmp" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:990:24" }
+node: { title: "memcpy" label: "__builtin_memcpy\n<built-in>" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "memcpy" }
+node: { title: "ahoverHalPreviewInit" label: "ahoverHalPreviewInit\n/module/examples/app_autonomous_hover/src/ahover_hal.h:320:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalPreviewInit" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:994:5" }
+node: { title: "ahoverHalFillInput" label: "ahoverHalFillInput\n/module/examples/app_autonomous_hover/src/ahover_hal.h:101:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalFillInput" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:997:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "usecTimestamp" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:998:28" }
+node: { title: "ahoverHalPreviewStep" label: "ahoverHalPreviewStep\n/module/examples/app_autonomous_hover/src/ahover_hal.h:321:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalPreviewStep" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:999:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:noteStepTime" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1000:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:234:10" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:sat16" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1003:22" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:publishCore" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1006:3" }
+node: { title: "ahoverSummaryUpdate" label: "ahoverSummaryUpdate\n/module/examples/app_autonomous_hover/src/ahover_summary.h:27:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSummaryUpdate" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1357:5" }
+node: { title: "ahoverHalRecordSnapshot" label: "ahoverHalRecordSnapshot\n/module/examples/app_autonomous_hover/src/ahover_hal.h:304:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalRecordSnapshot" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1366:5" }
+node: { title: "ahoverHalRecordCore" label: "ahoverHalRecordCore\n/module/examples/app_autonomous_hover/src/ahover_hal.h:309:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverHalRecordCore" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1369:7" }
+node: { title: "ahoverDatalogPublish" label: "ahoverDatalogPublish\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:39:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverDatalogPublish" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1372:5" }
+node: { title: "ahoverDatalogCount" label: "ahoverDatalogCount\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:44:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverDatalogCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1374:24" }
+node: { title: "ahoverDatalogStopSession" label: "ahoverDatalogStopSession\n/module/examples/app_autonomous_hover/src/ahover_datalog.h:34:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverDatalogStopSession" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:436:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverDatalogCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:437:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:437:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverDatalogCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:441:5" }
+node: { title: "ahoverSummaryStore" label: "ahoverSummaryStore\n/module/examples/app_autonomous_hover/src/ahover_summary.h:34:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" targetname: "ahoverSummaryStore" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:441:5" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" label: "ahoverFlightTask\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1390:13\n56 bytes (static)" }
+node: { title: "systemWaitStart" label: "systemWaitStart\n/module/src/modules/interface/system.h:73:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "systemWaitStart" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1392:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:256:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:257:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:259:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:260:9" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1233:9" }
+node: { title: "paramSetFloat" label: "paramSetFloat\n/module/src/modules/interface/param_logic.h:133:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "paramSetFloat" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1234:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1237:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "paramSetInt" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1238:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1240:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "paramSetFloat" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1241:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:resolveParam" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1243:7" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "paramSetFloat" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1244:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1246:3" }
+node: { title: "ahoverSummaryLoad" label: "ahoverSummaryLoad\n/module/examples/app_autonomous_hover/src/ahover_summary.h:21:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverSummaryLoad" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1257:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverLimitsDefault" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1258:3" }
+node: { title: "ahoverTriggerDefaultConfig" label: "ahoverTriggerDefaultConfig\n/module/examples/app_autonomous_hover/src/ahover_trigger.h:60:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverTriggerDefaultConfig" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1259:3" }
+node: { title: "ahoverClearanceReset" label: "ahoverClearanceReset\n/module/examples/app_autonomous_hover/src/ahover_safety.h:133:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverClearanceReset" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1260:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:refreshLimitsAndPlan" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1261:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "usecTimestamp" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1264:23" }
+node: { title: "ahoverStarterInit" label: "ahoverStarterInit\n/module/examples/app_autonomous_hover/src/ahover_start.h:90:6" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverStarterInit" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1265:3" }
+node: { title: "ahoverActuatorName" label: "ahoverActuatorName\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:24:13" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverActuatorName" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1268:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1268:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1269:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "__aeabi_f2d" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1273:3" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:234:10" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ahoverLedShow" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1280:3" }
+node: { title: "ulTaskGenericNotifyTake" label: "ulTaskGenericNotifyTake\n/module/vendor/FreeRTOS/include/task.h:2555:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "ulTaskGenericNotifyTake" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1398:5" }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_flight.c:ahoverFlightTask" targetname: "/module/examples/app_autonomous_hover/src/ahover_flight.c:flightTaskCycle" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1399:5" }
+node: { title: "ahoverFlightPostStart" label: "ahoverFlightPostStart\n/module/examples/app_autonomous_hover/src/ahover_flight.c:365:10\n16 bytes (static)" }
+edge: { sourcename: "ahoverFlightPostStart" targetname: "vPortEnterCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:366:3" }
+edge: { sourcename: "ahoverFlightPostStart" targetname: "xTaskGetTickCount" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:234:10" }
+edge: { sourcename: "ahoverFlightPostStart" targetname: "vPortExitCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:372:3" }
+node: { title: "ahoverFlightStartDecision" label: "ahoverFlightStartDecision\n/module/examples/app_autonomous_hover/src/ahover_flight.c:376:6\n16 bytes (static)" }
+edge: { sourcename: "ahoverFlightStartDecision" targetname: "vPortEnterCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:377:3" }
+edge: { sourcename: "ahoverFlightStartDecision" targetname: "vPortExitCritical" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:382:3" }
+node: { title: "ahoverFlightStartToken" label: "ahoverFlightStartToken\n/module/examples/app_autonomous_hover/src/ahover_flight.c:386:9\n0 bytes (static)" }
+node: { title: "ahoverFlightInit" label: "ahoverFlightInit\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1405:6\n24 bytes (static)" }
+node: { title: "xTaskCreateStatic" label: "xTaskCreateStatic\n/module/vendor/FreeRTOS/include/task.h:457:18" shape : ellipse }
+edge: { sourcename: "ahoverFlightInit" targetname: "xTaskCreateStatic" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1406:22" }
+node: { title: "ahoverFlightNotifySample" label: "ahoverFlightNotifySample\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1409:6\n16 bytes (static)" }
+node: { title: "xTaskGenericNotify" label: "xTaskGenericNotify\n/module/vendor/FreeRTOS/include/task.h:1997:12" shape : ellipse }
+edge: { sourcename: "ahoverFlightNotifySample" targetname: "xTaskGenericNotify" label: "/module/examples/app_autonomous_hover/src/ahover_flight.c:1411:5" }
+node: { title: "ahoverFlightGetState" label: "ahoverFlightGetState\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1415:9\n0 bytes (static)" }
+node: { title: "ahoverFlightGetReason" label: "ahoverFlightGetReason\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1419:9\n0 bytes (static)" }
+node: { title: "ahoverFlightHeartbeat" label: "ahoverFlightHeartbeat\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1423:10\n0 bytes (static)" }
+node: { title: "ahoverFlightPlan" label: "ahoverFlightPlan\n/module/examples/app_autonomous_hover/src/ahover_flight.c:1427:14\n16 bytes (static)" }
+}

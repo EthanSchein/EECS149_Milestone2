@@ -1,0 +1,46 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: __sincosf __sincosf_stret __sincos __sincos_stret __sincospif __sincospif_stret __sincospi __sincospi_stret systemWaitStart buildStatus ahoverSensorsGetSnapshot __builtin___memset_chk __builtin_object_size ahoverFlightGetState ahoverFlightGetReason ahoverFlightStartToken ahoverDatalogIsRecording ahoverWatchdogTripped ahoverDatalogCount buildRanges clampI16 clampI8 satU8 buildInsp buildStat ahoverSensorsGetRangeStat handleStart ahoverFlightPostStart ahoverFlightStartDecision vTaskDelay handlePacket ahoverProtoEncodeStatus appchannelSendDataPacket stubDebugPrint ahoverProtoEncodeRanges ahoverProtoEncodeStat ahoverProtoEncodeInsp ahoverDatalogGetLatest ahoverProtoEncodeLive ahoverSensorsResetRangeStats ahoverProtoEncodeStartReply ahoverLinkTask appchannelReceiveDataPacket ahoverLinkInit 
+  Function: ahoverLinkInit calls: 
+  Function: ahoverLinkTask calls: systemWaitStart appchannelReceiveDataPacket handlePacket 
+  Function: appchannelReceiveDataPacket calls: 
+  Function: handlePacket calls: buildStatus ahoverProtoEncodeStatus appchannelSendDataPacket stubDebugPrint ahoverFlightGetState appchannelSendDataPacket buildRanges appchannelSendDataPacket ahoverProtoEncodeRanges buildStat appchannelSendDataPacket ahoverProtoEncodeStat buildInsp appchannelSendDataPacket ahoverProtoEncodeInsp ahoverDatalogGetLatest ahoverProtoEncodeLive appchannelSendDataPacket ahoverSensorsResetRangeStats appchannelSendDataPacket handleStart appchannelSendDataPacket ahoverProtoEncodeStartReply 
+  Function: ahoverProtoEncodeStartReply calls: 
+  Function: ahoverSensorsResetRangeStats calls: 
+  Function: ahoverProtoEncodeLive calls: 
+  Function: ahoverDatalogGetLatest calls: 
+  Function: ahoverProtoEncodeInsp calls: 
+  Function: ahoverProtoEncodeStat calls: 
+  Function: ahoverProtoEncodeRanges calls: 
+  Function: stubDebugPrint calls: 
+  Function: appchannelSendDataPacket calls: 
+  Function: ahoverProtoEncodeStatus calls: 
+  Function: handleStart calls: ahoverFlightPostStart ahoverFlightStartDecision vTaskDelay ahoverFlightStartDecision __builtin___memset_chk __builtin_object_size ahoverFlightGetState ahoverFlightStartToken 
+  Function: vTaskDelay calls: 
+  Function: ahoverFlightStartDecision calls: 
+  Function: ahoverFlightPostStart calls: 
+  Function: buildStat calls: ahoverSensorsGetRangeStat __builtin___memset_chk __builtin_object_size 
+  Function: ahoverSensorsGetRangeStat calls: 
+  Function: buildInsp calls: __builtin___memset_chk __builtin_object_size clampI16 clampI16 clampI8 clampI8 satU8 satU8 clampI16 
+  Function: satU8 calls: 
+  Function: clampI8 calls: 
+  Function: clampI16 calls: 
+  Function: buildRanges calls: ahoverSensorsGetSnapshot __builtin___memset_chk __builtin_object_size 
+  Function: buildStatus calls: ahoverSensorsGetSnapshot __builtin___memset_chk __builtin_object_size ahoverFlightGetState ahoverFlightGetReason ahoverFlightStartToken ahoverDatalogIsRecording ahoverWatchdogTripped ahoverDatalogCount 
+  Function: ahoverDatalogCount calls: 
+  Function: ahoverWatchdogTripped calls: 
+  Function: ahoverDatalogIsRecording calls: 
+  Function: ahoverFlightStartToken calls: 
+  Function: ahoverFlightGetReason calls: 
+  Function: ahoverFlightGetState calls: 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: ahoverSensorsGetSnapshot calls: 
+  Function: systemWaitStart calls: 
+  Function: __sincospi calls: __sincospi_stret 
+  Function: __sincospi_stret calls: 
+  Function: __sincospif calls: __sincospif_stret 
+  Function: __sincospif_stret calls: 
+  Function: __sincos calls: __sincos_stret 
+  Function: __sincos_stret calls: 
+  Function: __sincosf calls: __sincosf_stret 
+  Function: __sincosf_stret calls: 

@@ -1,0 +1,229 @@
+
+;; Function ahoverActuatorName (ahoverActuatorName, funcdef_no=0, decl_uid=6385, cgraph_uid=1, symbol_order=0)
+
+__attribute__((returns_nonnull))
+const char * ahoverActuatorName ()
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:70:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:70:10 discrim 1] return [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:70:10] "FLIGHT image (can arm and fly)";
+
+}
+
+
+
+;; Function ahoverActuatorPeriodic (ahoverActuatorPeriodic, funcdef_no=1, decl_uid=6387, cgraph_uid=2, symbol_order=1)
+
+void ahoverActuatorPeriodic (uint32_t nowMs)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:74:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:75:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorGetStatus (ahoverActuatorGetStatus, funcdef_no=2, decl_uid=6389, cgraph_uid=3, symbol_order=2)
+
+void ahoverActuatorGetStatus (struct ahoverSystemStatus_t * sys)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  _Bool _5;
+  _Bool _6;
+  _Bool _7;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:78:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:78:19] _1 = supervisorCanArm ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:78:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:78:6] sys_10(D)->canArm = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:79:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:79:19] _2 = supervisorIsArmed ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:79:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:79:6] sys_10(D)->armed = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:80:19] _3 = supervisorCanFly ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:80:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:80:6] sys_10(D)->canFly = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:81:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:81:19] _4 = supervisorIsFlying ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:81:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:81:6] sys_10(D)->isFlying = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:82:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:82:19] _5 = supervisorIsTumbled ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:82:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:82:6] sys_10(D)->tumbled = _5;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:83:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:83:19] _6 = supervisorIsLocked ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:83:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:83:6] sys_10(D)->locked = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:84:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:84:19] _7 = supervisorIsCrashed ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:84:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:84:6] sys_10(D)->crashed = _7;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:85:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorArm (ahoverActuatorArm, funcdef_no=3, decl_uid=6391, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 5
+_Bool ahoverActuatorArm ()
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _7;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:88:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:88:8] _1 = supervisorCanArm ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:88:6 discrim 1] if (_1 != 0)
+    goto <bb 3>; [48.88%]
+  else
+    goto <bb 4>; [51.12%]
+
+  <bb 3> [local count: 524845000]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:91:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:91:10] _7 = supervisorRequestArming (1); [tail call]
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <[/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:89:12] _1(2), [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:91:10] _7(3)>
+  return _2;
+
+}
+
+
+
+;; Function ahoverActuatorDisarm (ahoverActuatorDisarm, funcdef_no=4, decl_uid=6393, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 5
+_Bool ahoverActuatorDisarm ()
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _7;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:97:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:97:7] _1 = supervisorIsFlying ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:97:6 discrim 1] if (_1 != 0)
+    goto <bb 4>; [51.12%]
+  else
+    goto <bb 3>; [48.88%]
+
+  <bb 3> [local count: 524845000]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:100:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:100:10] _7 = supervisorRequestArming (0); [tail call]
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <[/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:98:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:100:10] _7(3)>
+  return _2;
+
+}
+
+
+
+;; Function ahoverActuatorHoldDisarmed (ahoverActuatorHoldDisarmed, funcdef_no=5, decl_uid=6395, cgraph_uid=6, symbol_order=5)
+
+Removing basic block 7
+Removing basic block 8
+void ahoverActuatorHoldDisarmed ()
+{
+  _Bool _1;
+  _Bool _2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:7] _1 = supervisorIsArmed ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:6 discrim 1] if (_1 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 3>; [67.00%]
+
+  <bb 3> [local count: 956811341]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:31 discrim 1] _2 = supervisorIsFlying ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:27 discrim 1] if (_2 != 0)
+    goto <bb 3>; [67.00%]
+  else
+    goto <bb 5>; [33.00%]
+
+  <bb 5> [local count: 116930483]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:105:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:105:5] supervisorRequestArming (0);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:106:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:106:5] eprintf ([/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:106:5] consolePutchar, [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:106:5] "AHOVER: disarmed: arming is only allowed by the app\'s start sequence\n"); [tail call]
+
+  <bb 6> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:108:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorSetVelocity (ahoverActuatorSetVelocity, funcdef_no=6, decl_uid=6400, cgraph_uid=7, symbol_order=6)
+
+void ahoverActuatorSetVelocity (float vx, float vy, float vz, float yawRateDps)
+{
+  struct setpoint_t sp;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:111:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:112:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:112:3] memset ([/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:112:10] &sp, 0, 128);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:113:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:114:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:115:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:116:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:116:17] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:116:14] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:116:5] sp.velocity.x = vx_6(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:117:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:117:17] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:117:14] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:117:5] sp.velocity.y = vy_8(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:118:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:118:17] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:118:14] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:118:5] sp.velocity.z = vz_10(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:119:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:119:20] MEM <unsigned int> [(void *)&sp + 120B] = 33686017;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:120:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:120:15] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:120:10] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:120:5] sp.mode.yaw = 2;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:121:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:121:23] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:121:18] [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:121:5] sp.attitudeRate.yaw = yawRateDps_14(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:122:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:122:3] commanderSetSetpoint ([/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:122:3] &sp, 3);
+  sp ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:123:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorMotorsOff (ahoverActuatorMotorsOff, funcdef_no=7, decl_uid=6402, cgraph_uid=8, symbol_order=7)
+
+void ahoverActuatorMotorsOff ()
+{
+  struct setpoint_t sp;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:127:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:128:3] memset ([/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:128:10] &sp, 0, 128);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:129:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:129:3] commanderSetSetpoint ([/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:129:3] &sp, 3);
+  sp ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:130:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorRelease (ahoverActuatorRelease, funcdef_no=8, decl_uid=6404, cgraph_uid=9, symbol_order=8)
+
+void ahoverActuatorRelease ()
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:133:3] commanderRelaxPriority (); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:134:1] return;
+
+}
+
+

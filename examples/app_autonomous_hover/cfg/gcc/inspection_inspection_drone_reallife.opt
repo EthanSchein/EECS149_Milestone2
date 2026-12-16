@@ -1,0 +1,1567 @@
+
+;; Function insp_default_params (insp_default_params, funcdef_no=1, decl_uid=6420, cgraph_uid=2, symbol_order=1)
+
+struct insp_params_t insp_default_params ()
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:9:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:10:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:12:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:13:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:14:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:15:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:16:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:17:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:18:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:19:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:20:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:22:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:23:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:24:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:25:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:26:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:27:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:28:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:32:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:33:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:34:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:35:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:36:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:37:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:38:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:39:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:40:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:41:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:42:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:43:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:44:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:45:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:46:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:47:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:48:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:49:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:50:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:51:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:52:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:53:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:54:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:55:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:56:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:57:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:10:4] <retval>.T = 1.00000001490116119384765625e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:12:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:12:4] <retval>.wall.alpha = 1.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:13:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:13:4] <retval>.wall.d_min = 2.0000000298023223876953125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:14:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:14:4] <retval>.wall.buffer = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:15:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:15:4] <retval>.wall.max_rate = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:16:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:16:4] <retval>.wall.max_retreat = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:17:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:17:4] <retval>.wall.eps = 5.00000007450580596923828125e-2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:18:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:18:4] <retval>.wall.r_min = 1.99999995529651641845703125e-2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:19:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:19:4] <retval>.wall.r_max_used = 1.89999997615814208984375e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:20:9] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:20:4] <retval>.wall.sensor_offset = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:22:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:22:4] <retval>.floor.alpha = 1.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:23:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:23:4] <retval>.floor.d_min = 2.0000000298023223876953125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:24:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:24:4] <retval>.floor.buffer = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:25:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:25:4] <retval>.floor.max_rate = 2.0000000298023223876953125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:26:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:26:4] <retval>.floor.max_retreat = 2.0000000298023223876953125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:27:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:27:4] <retval>.floor.eps = 2.999999932944774627685546875e-2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:28:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:28:4] <retval>.floor.r_min = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:29:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:29:4] <retval>.floor.r_max_used = 2.5e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:30:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:30:4] <retval>.floor.sensor_offset = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:32:4] <retval>.psi_max = 3.499999940395355224609375e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:33:4] <retval>.theta_max = 6.1000001430511474609375e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:34:4] <retval>.k_yaw = 1.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:35:4] <retval>.cruise_speed = 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:36:4] <retval>.takeoff_height = 8.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:37:4] <retval>.takeoff_rate = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:38:4] <retval>.land_rate = 1.500000059604644775390625e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:39:4] <retval>.land_max_time = 8.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:40:4] <retval>.land_cutoff = 5.99999986588954925537109375e-2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:41:4] <retval>.land_still_speed = 2.999999932944774627685546875e-2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:42:4] <retval>.land_down_steps = 3;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:43:4] <retval>.land_still_steps = 10;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:44:4] <retval>.land_wall_gain = 2.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:45:4] <retval>.land_wall_jump = 5.99999986588954925537109375e-2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:46:4] <retval>.retreat_exit_margin = 4.000000059604644775390625e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:47:4] <retval>.a9_wall_min = 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:48:4] <retval>.end_x = 9.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:49:4] <retval>.k_hold_x = 1.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:50:4] <retval>.max_hold_speed = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:51:4] <retval>.invalid_steps_to_hover = 3;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:52:4] <retval>.hover_timeout = 2.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:53:4] <retval>.v_min = 3.2000000476837158203125e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:54:4] <retval>.q_min = 3.0e+1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:55:4] <retval>.q_from = 1.00000001490116119384765625e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:56:4] <retval>.q_steps = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:57:4] <retval>.track_err = 1.500000059604644775390625e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:58:10] return <retval>;
+
+}
+
+
+
+;; Function insp_d_free (insp_d_free, funcdef_no=2, decl_uid=6430, cgraph_uid=3, symbol_order=2)
+
+float insp_d_free (const struct insp_channel_params_t * c)
+{
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _11;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:53] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:61] _1 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:61] c_10(D)->d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:72] _2 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:72] c_10(D)->buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:69] _3 = _1 + _2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:84] _4 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:84] c_10(D)->max_rate;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:98] _5 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:98] c_10(D)->alpha;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:95] _6 = _4 / _5;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:81] _7 = _3 + _6;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:109] _8 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:109] c_10(D)->eps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:106] _11 = _7 + _8;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:106 discrim 1] return _11;
+
+}
+
+
+
+;; Function insp_mode_name (insp_mode_name, funcdef_no=3, decl_uid=6432, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 5
+__attribute__((returns_nonnull))
+const char * insp_mode_name (insp_mode_t m)
+{
+  const char * _1;
+  const char * _3;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:64:3] # DEBUG BEGIN_STMT
+  if (m_2(D) <= 6)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  _3 = CSWTCH.76[m_2(D)];
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <_3(3), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:73:10] "?"(2)>
+  return _1;
+
+}
+
+
+
+;; Function insp_init (insp_init, funcdef_no=4, decl_uid=6424, cgraph_uid=5, symbol_order=4)
+
+void insp_init (struct insp_drone_t * d, const struct insp_params_t * p, float now)
+{
+  struct insp_ranger_t * _1;
+  struct insp_ranger_t * _2;
+  struct insp_margin_channel_t * _3;
+  struct insp_margin_channel_t * _4;
+  struct insp_governor_t * _5;
+  struct insp_governor_t * _6;
+  struct insp_monitor_t * _7;
+  struct insp_monitor_t * _8;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:77:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:77:8] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:77:4] d_10(D)->p = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:77:10] *p_11(D);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:78:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:78:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:78:4] d_10(D)->mode = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:79:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:79:3] _1 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:79:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:79:22] d_10(D)->ranger_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:79:3] insp_ranger_init (_1);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:80:3] _2 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:80:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:80:22] d_10(D)->ranger_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:80:3] insp_ranger_init (_2);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:81:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:81:3] _3 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:81:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:81:22] d_10(D)->est_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:81:3] insp_margin_init (_3);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:82:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:82:3] _4 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:82:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:82:22] d_10(D)->est_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:82:3] insp_margin_init (_4);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:83:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:83:3] _5 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:83:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:83:24] d_10(D)->gov_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:83:3] insp_governor_init (_5);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:84:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:84:3] _6 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:84:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:84:24] d_10(D)->gov_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:84:3] insp_governor_init (_6);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:85:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:85:3] _7 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:85:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:85:23] d_10(D)->mon_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:85:3] insp_monitor_init (_7);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:86:3] _8 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:86:3] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:86:23] d_10(D)->mon_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:86:3] insp_monitor_init (_8);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:36] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:28] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:21] d_10(D)->floor.margin = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:87:4] d_10(D)->wall.margin = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:34] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:27] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:20] d_10(D)->floor.valid = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:10] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:88:4] d_10(D)->wall.valid = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:60] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:55] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:45] d_10(D)->wall_gov.cap = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:42] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:32] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:22] d_10(D)->wall_gov.prev_cmd = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:19] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:14] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:89:4] d_10(D)->wall_gov.cmd = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:90:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:90:16] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:90:4] d_10(D)->floor_gov = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:90:19] d_10(D)->wall_gov;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:91:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:91:50] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:91:28] d_10(D)->floor_invalid_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:91:25] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:91:4] d_10(D)->wall_invalid_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:92:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:92:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:92:4] d_10(D)->mode_since = now_32(D);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:93:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:94:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:93:17] MEM <unsigned short> [(_Bool *)d_10(D) + 372B] = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:94:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:94:4] d_10(D)->a6_violated = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:95:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:95:21] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:95:4] d_10(D)->flow_low_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:96:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:96:37] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:96:23] d_10(D)->hover_count = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:96:20] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:96:4] d_10(D)->retreat_count = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:97:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:97:13] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:97:4] d_10(D)->done_x = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:98:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:98:34] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:98:20] d_10(D)->still_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:98:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:98:4] d_10(D)->down_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:99:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:99:21] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:99:4] d_10(D)->motors_stopped = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:100:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:100:46] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:100:26] d_10(D)->last_floor_margin = 1.0e+9;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:100:23] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:100:4] d_10(D)->last_wall_margin = 1.0e+9;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:101:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:101:16] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:101:4] d_10(D)->land_wall = 1.0e+9;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:102:1] return;
+
+}
+
+
+
+;; Function insp_step (insp_step, funcdef_no=7, decl_uid=6428, cgraph_uid=8, symbol_order=7)
+
+Removing basic block 50
+Removing basic block 119
+Removing basic block 120
+Removing basic block 121
+Removing basic block 122
+Removing basic block 123
+Removing basic block 124
+Removing basic block 125
+Removing basic block 126
+Removing basic block 127
+Removing basic block 128
+Removing basic block 129
+Removing basic block 130
+Removing basic block 131
+Removing basic block 132
+Removing basic block 133
+Removing basic block 134
+Removing basic block 135
+Removing basic block 136
+Removing basic block 137
+Removing basic block 138
+Removing basic block 139
+Removing basic block 140
+Removing basic block 141
+Removing basic block 142
+Removing basic block 143
+Removing basic block 144
+Removing basic block 145
+Removing basic block 146
+Removing basic block 147
+Removing basic block 148
+Removing basic block 150
+Removing basic block 151
+Removing basic block 152
+Removing basic block 153
+Removing basic block 154
+Removing basic block 155
+Removing basic block 156
+Removing basic block 157
+Removing basic block 158
+Removing basic block 159
+Removing basic block 160
+Removing basic block 161
+Removing basic block 162
+Removing basic block 163
+Removing basic block 164
+Removing basic block 165
+Removing basic block 166
+Removing basic block 167
+Removing basic block 168
+Removing basic block 169
+Removing basic block 170
+Removing basic block 171
+Removing basic block 172
+Removing basic block 173
+Removing basic block 174
+Removing basic block 175
+Removing basic block 176
+Removing basic block 177
+void insp_step (struct insp_drone_t * d, const struct insp_hal_in_t * in, struct insp_hal_out_t * out)
+{
+  float cmd;
+  float vx;
+  const float yaw_rate;
+  const float floor_cos;
+  const float wall_cos;
+  struct insp_ranger_out_t rf;
+  struct insp_ranger_out_t rw;
+  const _Bool wall_geom_ok;
+  const _Bool tilt_ok;
+  const float now;
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  struct insp_ranger_t * _6;
+  const struct insp_channel_params_t * _7;
+  float _8;
+  float _9;
+  struct insp_ranger_t * _10;
+  const struct insp_channel_params_t * _11;
+  float _12;
+  float _13;
+  float _14;
+  float _15;
+  float _16;
+  float _17;
+  float _18;
+  float _19;
+  struct insp_margin_channel_t * _20;
+  float _21;
+  float _22;
+  float _23;
+  struct insp_margin_channel_t * _24;
+  float _25;
+  float _26;
+  float _27;
+  _Bool _28;
+  _Bool _30;
+  float _31;
+  int _32;
+  int _33;
+  struct insp_governor_t * _34;
+  struct insp_governor_t * _36;
+  float _37;
+  _Bool _38;
+  <unnamed type> _39;
+  struct insp_monitor_t * _40;
+  float _41;
+  _Bool _42;
+  float _43;
+  float _44;
+  struct insp_monitor_t * _45;
+  float _46;
+  _Bool _47;
+  float _48;
+  float _49;
+  struct insp_monitor_t * _50;
+  struct insp_monitor_t * _51;
+  <unnamed type> _52;
+  float _54;
+  float _57;
+  float _58;
+  float _59;
+  int _60;
+  float _61;
+  float _62;
+  int _63;
+  _Bool _64;
+  float _65;
+  float _66;
+  float _67;
+  float _68;
+  float _70;
+  float _71;
+  float _72;
+  float _73;
+  int _74;
+  int _75;
+  int _76;
+  float _77;
+  float _78;
+  float _79;
+  _Bool _81;
+  int _82;
+  float _83;
+  float _84;
+  float _85;
+  float _86;
+  float _87;
+  float _89;
+  float _90;
+  float _91;
+  float _92;
+  float _93;
+  float _94;
+  float _95;
+  float _96;
+  <unnamed type> _97;
+  float _98;
+  float _99;
+  float _100;
+  float _101;
+  float _102;
+  float _103;
+  float _104;
+  float _105;
+  float _106;
+  float _107;
+  float _108;
+  float _109;
+  int _110;
+  float _111;
+  float _112;
+  float _113;
+  float _114;
+  float _115;
+  float _116;
+  float _117;
+  float _118;
+  float _119;
+  float _120;
+  float _121;
+  float _122;
+  float _123;
+  float _124;
+  float _125;
+  float _126;
+  float _127;
+  float _129;
+  _Bool _130;
+  float _131;
+  float _132;
+  float _133;
+  float _134;
+  float _135;
+  float _136;
+  float _137;
+  int _138;
+  int _139;
+  int _140;
+  int _141;
+  _Bool _142;
+  <unnamed type> _143;
+  struct insp_monitor_t * _144;
+  float _145;
+  float _146;
+  float _147;
+  struct insp_monitor_t * _148;
+  float _149;
+  float _150;
+  float _151;
+  int iftmp.1_152;
+  int iftmp.2_153;
+  int iftmp.3_154;
+  int iftmp.6_156;
+  int iftmp.7_157;
+  int iftmp.8_158;
+  int iftmp.9_159;
+  float iftmp.12_162;
+  float iftmp.14_163;
+  float iftmp.16_164;
+  float iftmp.17_165;
+  int iftmp.18_166;
+  int iftmp.19_167;
+  int iftmp.20_168;
+  int iftmp.21_169;
+  float _174;
+  <unnamed type> _176;
+  float iftmp.24_184;
+  float iftmp.24_185;
+  float iftmp.24_186;
+  int iftmp.2_196;
+  int iftmp.3_198;
+  int iftmp.6_206;
+  _Bool _209;
+  _Bool _210;
+  float _211;
+  <unnamed type> iftmp.11_213;
+  <unnamed type> _217;
+  float iftmp.24_219;
+  _Bool _228;
+  float iftmp.24_229;
+  float _230;
+  int iftmp.20_231;
+  int iftmp.21_233;
+  float iftmp.12_238;
+  float iftmp.14_239;
+  float iftmp.16_241;
+  float iftmp.17_242;
+  float iftmp.24_250;
+  float iftmp.24_251;
+  float iftmp.24_252;
+  _Bool _265;
+  _Bool _270;
+  int iftmp.4_271;
+  <unnamed type> _272;
+  int _273;
+  int _274;
+  int _275;
+  int _276;
+  int _277;
+  _Bool _278;
+  _Bool iftmp.22_279;
+  int _280;
+  _Bool _281;
+  int _282;
+  int _283;
+  int _284;
+  int _285;
+  _Bool _286;
+  int _288;
+  int _289;
+  float _290;
+  float _291;
+  float _293;
+  float _295;
+  int _296;
+  float _297;
+  float _299;
+  float _300;
+  int _301;
+  float _302;
+  float _303;
+  _Bool iftmp.22_304;
+  float _305;
+  float _306;
+  float _307;
+  _Bool iftmp.22_308;
+  float _309;
+  float _310;
+  float _311;
+  float _312;
+  float _313;
+  float _314;
+  float _317;
+  float _318;
+  _Bool _319;
+  float _320;
+  float _321;
+  _Bool _323;
+  int _324;
+  _Bool cstore_326;
+  <unnamed type> _328;
+  _Bool _349;
+  int iftmp.6_354;
+  int iftmp.6_355;
+  float _359;
+  <unnamed type> prephitmp_362;
+  float pretmp_363;
+  float pretmp_364;
+  _Bool pretmp_365;
+  float pretmp_366;
+
+  <bb 2> [local count: 1073741820]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:137:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:138:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:138:15] now_183 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:138:23] in_182(D)->t;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:31] _1 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:31] in_182(D)->roll;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51] if (_1 < 0.0)
+    goto <bb 3>; [41.00%]
+  else
+    goto <bb 4>; [59.00%]
+
+  <bb 3> [local count: 440234143]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_229 = -_1;
+
+  <bb 4> [local count: 1073741820]:
+  # iftmp.24_219 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 2] _1(2), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_229(3)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:43 discrim 1] _2 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:43] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:43] MEM[(const struct insp_params_t *)d_180(D)].theta_max;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:55 discrim 1] if (_2 >= iftmp.24_219)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 5> [local count: 536870910]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:65 discrim 1] _3 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:65] in_182(D)->pitch;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51] if (_3 < 0.0)
+    goto <bb 6>; [41.00%]
+  else
+    goto <bb 7>; [59.00%]
+
+  <bb 6> [local count: 220117071]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_186 = -_3;
+
+  <bb 7> [local count: 536870910]:
+  # iftmp.24_185 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 2] _3(5), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_186(6)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:55 discrim 1] if (_2 >= iftmp.24_185)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 8> [local count: 268435455]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:47 discrim 1] _4 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:47] in_182(D)->yaw;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51] if (_4 < 0.0)
+    goto <bb 9>; [41.00%]
+  else
+    goto <bb 10>; [59.00%]
+
+  <bb 9> [local count: 110058536]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_184 = -_4;
+
+  <bb 10> [local count: 268435455]:
+  # iftmp.24_250 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 2] _4(8), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_184(9)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:58 discrim 1] _5 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:58] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:58] MEM[(const struct insp_params_t *)d_180(D)].psi_max;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:37 discrim 1] _323 = _5 >= iftmp.24_250;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:37 discrim 1] _285 = (int) _323;
+
+  <bb 11> [local count: 1073741820]:
+  # iftmp.1_152 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:37 discrim 3] _285(10), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:37 discrim 4] 0(4), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:37 discrim 4] 0(7)>
+  # tilt_ok_237 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:14 discrim 6] 1(10), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:14 discrim 6] 0(4), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:141:14 discrim 6] 0(7)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:142:14 discrim 6] wall_geom_ok_187 = (const _Bool) iftmp.1_152;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:26] _6 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:26] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:45] d_180(D)->ranger_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:26] _7 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:26] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:62] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:62] MEM[(const struct insp_params_t *)d_180(D)].wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:72] _8 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:72] in_182(D)->wall_range_m;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:90] _9 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:90] in_182(D)->wall_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:26] rw = insp_ranger_step (_6, _7, _8, _9, now_183, wall_geom_ok_187); [return slot optimization]
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:26] _10 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:26] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:45] d_180(D)->ranger_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:26] _11 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:26] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:63] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:63] MEM[(const struct insp_params_t *)d_180(D)].floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:74] _12 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:74] in_182(D)->floor_range_m;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:93] _13 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:93] in_182(D)->floor_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:26] rf = insp_ranger_step (_10, _11, _12, _13, now_183, tilt_ok_237); [return slot optimization]
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:33] _14 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:33] in_182(D)->roll;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:26] _15 = cosf (_14);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:50 discrim 1] _16 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:50] in_182(D)->yaw;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:43 discrim 1] _17 = cosf (_16);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:15 discrim 2] wall_cos_190 = _15 * _17;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:147:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:147:51 discrim 1] _18 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:147:51] in_182(D)->pitch;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:147:44 discrim 1] _19 = cosf (_18);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:147:15 discrim 2] floor_cos_191 = _15 * _19;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:13] _20 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:13] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:32] d_180(D)->est_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:51] _21 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:51] in_182(D)->wall_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:82] _22 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:82] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:76] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:76] MEM[(const struct insp_params_t *)d_180(D)].wall.sensor_offset;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:104] _23 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:104] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:104] MEM[(const struct insp_params_t *)d_180(D)].T;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:13] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:4] d_180(D)->wall = insp_margin_step (_20, [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:44] &rw, _21, wall_cos_190, _22, now_183, _23);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:14] _24 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:14] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:33] d_180(D)->est_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:53] _25 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:53] in_182(D)->floor_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:87] _26 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:87] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:80] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:80] MEM[(const struct insp_params_t *)d_180(D)].floor.sensor_offset;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:109] _27 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:109] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:109] MEM[(const struct insp_params_t *)d_180(D)].T;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:14] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:4] d_180(D)->floor = insp_margin_step (_24, [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:46] &rf, _25, floor_cos_191, _26, now_183, _27);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:150:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:150:14] _28 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:150:14] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:150:8] d_180(D)->wall.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:151:34] pretmp_366 = d_180(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:150:6] if (_28 != 0)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 12> [local count: 536870910]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:151:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:151:25] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:151:6] d_180(D)->last_wall_margin = pretmp_366;
+
+  <bb 13> [local count: 1073741820]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:152:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:152:15] _30 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:152:15] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:152:8] d_180(D)->floor.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:152:6] if (_30 != 0)
+    goto <bb 14>; [50.00%]
+  else
+    goto <bb 15>; [50.00%]
+
+  <bb 14> [local count: 536870910]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:153:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:153:36] _31 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:153:36] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:153:29] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:153:26] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:153:6] d_180(D)->last_floor_margin = _31;
+
+  <bb 15> [local count: 1073741820]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:45] if (_28 != 0)
+    goto <bb 17>; [50.00%]
+  else
+    goto <bb 16>; [50.00%]
+
+  <bb 16> [local count: 536870910]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:48 discrim 2] _32 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:48] d_180(D)->wall_invalid_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:45 discrim 2] iftmp.2_196 = _32 + 1;
+
+  <bb 17> [local count: 1073741820]:
+  # iftmp.2_153 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:45 discrim 1] 0(15), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:45 discrim 2] iftmp.2_196(16)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:25 discrim 4] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:154:4] d_180(D)->wall_invalid_steps = iftmp.2_153;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:47] if (_30 != 0)
+    goto <bb 19>; [50.00%]
+  else
+    goto <bb 18>; [50.00%]
+
+  <bb 18> [local count: 536870910]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:50 discrim 2] _33 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:50] d_180(D)->floor_invalid_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:47 discrim 2] iftmp.3_198 = _33 + 1;
+
+  <bb 19> [local count: 1073741820]:
+  # iftmp.3_154 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:47 discrim 1] 0(17), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:47 discrim 2] iftmp.3_198(18)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:26 discrim 4] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:155:4] d_180(D)->floor_invalid_steps = iftmp.3_154;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:17] _34 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:17] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:38] d_180(D)->gov_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:4] d_180(D)->wall_gov = insp_governor_step (_34, _7, pretmp_366, _28);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] _36 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:39] d_180(D)->gov_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] _37 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:64] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] _38 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:81] d_180(D)->floor.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:4] d_180(D)->floor_gov = insp_governor_step (_36, _11, _37, _38);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:162:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:162:8] _39 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:162:8] d_180(D)->mode;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:162:6] _217 = _39 & 253;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:162:6] if (_217 == 1)
+    goto <bb 20>; [20.24%]
+  else
+    goto <bb 21>; [79.76%]
+
+  <bb 20> [local count: 655125450]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] _40 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:25] d_180(D)->mon_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] _41 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:48] d_180(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] _42 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:64] d_180(D)->wall.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] _43 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:79] d_180(D)->wall_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] _44 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:96] d_180(D)->wall_gov.prev_cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5] insp_monitor_step (_40, _7, _41, _42, _43, _44);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] _45 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:25] d_180(D)->mon_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] _46 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:50] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] _47 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:67] d_180(D)->floor.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] _48 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:83] d_180(D)->floor_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] _49 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:165:24] d_180(D)->floor_gov.prev_cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] insp_monitor_step (_45, _11, _46, _47, _48, _49);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5] goto <bb 22>; [100.00%]
+
+  <bb 21> [local count: 418616371]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:167:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:167:5] _50 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:167:5] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:167:26] d_180(D)->mon_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:167:5] insp_monitor_pause (_50);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:168:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:168:5] _51 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:168:5] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:168:26] d_180(D)->mon_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:168:5] insp_monitor_pause (_51);
+
+  <bb 22> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:26] _52 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:26] d_180(D)->mode;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:66 discrim 2] pretmp_365 = d_180(D)->floor.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:54] if (_52 != 0)
+    goto <bb 29>; [50.00%]
+  else
+    goto <bb 23>; [50.00%]
+
+  <bb 23> [local count: 536870911]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:54 discrim 2] if (pretmp_365 != 0)
+    goto <bb 25>; [50.00%]
+  else
+    goto <bb 24>; [50.00%]
+
+  <bb 24> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:21 discrim 6] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:4] d_180(D)->flow_low_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:3] # DEBUG BEGIN_STMT
+  goto <bb 28>; [100.00%]
+
+  <bb 25> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:84 discrim 3] _54 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:84] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:77] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:173:98 discrim 3] _57 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:173:98] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:173:98] MEM[(const struct insp_params_t *)d_180(D)].q_from;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:173:76 discrim 3] if (_54 > _57)
+    goto <bb 26>; [50.00%]
+  else
+    goto <bb 27>; [50.00%]
+
+  <bb 26> [local count: 134217728]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:73 discrim 3] _278 = _54 > 1.00000001490116119384765625e-1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:73 discrim 3] _275 = (int) _278;
+  goto <bb 29>; [100.00%]
+
+  <bb 27> [local count: 134217728]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:21 discrim 6] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:4] d_180(D)->flow_low_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:65 discrim 2] if (_54 > 1.00000001490116119384765625e-1)
+    goto <bb 34>; [87.80%]
+  else
+    goto <bb 28>; [12.20%]
+
+  <bb 28> [local count: 268435456]:
+  goto <bb 38>; [100.00%]
+
+  <bb 29> [local count: 671088638]:
+  # iftmp.4_271 = PHI <_275(26), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:172:54 discrim 5] 1(22)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:41 discrim 1] _58 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:41] in_182(D)->flow_squal;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:57 discrim 1] _59 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:57] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:57] MEM[(const struct insp_params_t *)d_180(D)].q_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:36 discrim 1] if (_58 < _59)
+    goto <bb 30>; [50.00%]
+  else
+    goto <bb 31>; [50.00%]
+
+  <bb 30> [local count: 335544319]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:69 discrim 3] _60 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:69] d_180(D)->flow_low_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:90 discrim 3] iftmp.6_206 = _60 + 1;
+
+  <bb 31> [local count: 671088638]:
+  # iftmp.6_156 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:90 discrim 3] iftmp.6_206(30), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:90 discrim 4] 0(29)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:21 discrim 6] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:174:4] d_180(D)->flow_low_steps = iftmp.6_156;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:6] _176 = _52 & 253;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:6] if (_176 != 4)
+    goto <bb 33>; [45.60%]
+  else
+    goto <bb 32>; [54.40%]
+
+  <bb 32> [local count: 103483478]:
+  goto <bb 38>; [100.00%]
+
+  <bb 33> [local count: 65068749]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:175:65 discrim 2] if (iftmp.4_271 != 0)
+    goto <bb 34>; [0.00%]
+  else
+    goto <bb 35>; [100.00%]
+
+  <bb 34> [local count: 233860966]:
+  # iftmp.6_355 = PHI <iftmp.6_156(33), 0(27)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:23] _61 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:23] in_182(D)->vbat;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:33] _62 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:33] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:33] MEM[(const struct insp_params_t *)d_180(D)].v_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:18] if (_61 < _62)
+    goto <bb 37>; [50.00%]
+  else
+    goto <bb 35>; [50.00%]
+
+  <bb 35> [local count: 206966956]:
+  # iftmp.6_354 = PHI <iftmp.6_355(34), iftmp.6_156(33)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:42 discrim 1] if (iftmp.6_354 > 0)
+    goto <bb 36>; [100.00%]
+  else
+    goto <bb 32>; [0.00%]
+
+  <bb 36> [local count: 206966956]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:93 discrim 2] _63 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:93] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:93] MEM[(const struct insp_params_t *)d_180(D)].q_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:176:68 discrim 2] if (_63 <= iftmp.6_354)
+    goto <bb 37>; [50.00%]
+  else
+    goto <bb 32>; [50.00%]
+
+  <bb 37> [local count: 220413961]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:177:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:177:20] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:177:6] d_180(D)->a6_violated = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:178:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 4;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+
+  <bb 38> [local count: 1073741824]:
+  # prephitmp_362 = PHI <_52(32), 4(37), _52(28)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:38] _64 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:38] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:32] d_180(D)->wall.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:45] if (_64 != 0)
+    goto <bb 39>; [50.00%]
+  else
+    goto <bb 40>; [50.00%]
+
+  <bb 39> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:55 discrim 1] _65 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:55] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:49] d_180(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:73 discrim 1] _66 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:73] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:67] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:67] MEM[(const struct insp_params_t *)d_180(D)].wall.d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:89 discrim 1] _67 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:89] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:83] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:83] MEM[(const struct insp_params_t *)d_180(D)].wall.eps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:80 discrim 1] _68 = _66 + _67;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:45 discrim 1] _281 = _65 <= _68;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:45 discrim 1] _280 = (int) _281;
+
+  <bb 40> [local count: 1073741824]:
+  # iftmp.7_157 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:45 discrim 3] _280(39), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:181:45 discrim 4] 0(38)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:47] if (pretmp_365 != 0)
+    goto <bb 41>; [50.00%]
+  else
+    goto <bb 42>; [50.00%]
+
+  <bb 41> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:58 discrim 1] _70 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:58] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:51] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:77 discrim 1] _71 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:77] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:70] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:70] MEM[(const struct insp_params_t *)d_180(D)].floor.d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:94 discrim 1] _72 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:94] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:87] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:87] MEM[(const struct insp_params_t *)d_180(D)].floor.eps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:84 discrim 1] _73 = _71 + _72;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:47 discrim 1] _286 = _70 <= _73;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:47 discrim 1] _282 = (int) _286;
+
+  <bb 42> [local count: 1073741824]:
+  # iftmp.8_158 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:47 discrim 3] _282(41), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:182:47 discrim 4] 0(40)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:22] _74 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:22] d_180(D)->wall_invalid_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:46] _75 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:46] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:46] MEM[(const struct insp_params_t *)d_180(D)].invalid_steps_to_hover;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:71] if (_74 > _75)
+    goto <bb 44>; [50.00%]
+  else
+    goto <bb 43>; [50.00%]
+
+  <bb 43> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:184:22] _76 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:184:22] d_180(D)->floor_invalid_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:71 discrim 2] _265 = _75 < _76;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:71 discrim 2] _296 = (int) _265;
+
+  <bb 44> [local count: 1073741824]:
+  # iftmp.9_159 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:71 discrim 3] 1(42), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:183:71 discrim 4] _296(43)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:28] _77 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:28] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:28] MEM[(const struct insp_params_t *)d_180(D)].k_yaw;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:26] _78 = -_77;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:40] _79 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:40] in_182(D)->yaw;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:185:15] yaw_rate_212 = _78 * _79;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:187:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:187:3] switch (prephitmp_362) <default: <L108> [16.67%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:188:5] case 0: <L57> [16.67%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:202:5] case 1: <L74> [16.67%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:221:5] case 2: <L96> [16.67%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:212:5] case 3: <L84> [16.67%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:227:5] case 5: <L103> [16.67%]>
+
+  <bb 45> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:188:5] <L57>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:191:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:191:12] _82 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:191:12] d_180(D)->floor_invalid_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:191:10] if (_75 < _82)
+    goto <bb 46>; [50.00%]
+  else
+    goto <bb 47>; [50.00%]
+
+  <bb 46> [local count: 89478484]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:192:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 4;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 47> [local count: 89478484]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:12] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:15] if (pretmp_365 != 0)
+    goto <bb 48>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 48> [local count: 44739242]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:42 discrim 1] _83 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:42] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:35] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:54 discrim 1] _84 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:54] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:54] MEM[(const struct insp_params_t *)d_180(D)].takeoff_height;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:193:31 discrim 1] if (_83 >= _84)
+    goto <bb 49>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 49> [local count: 22369621]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:196:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:196:23] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:196:10] d_180(D)->a9_checked = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:88] if (_64 != 0)
+    goto <bb 50>; [50.00%]
+  else
+    goto <bb 53>; [50.00%]
+
+  <bb 50> [local count: 11184811]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:62 discrim 3] _85 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:62] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:56] d_180(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:74 discrim 3] _86 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:74] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:74] MEM[(const struct insp_params_t *)d_180(D)].a9_wall_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:52 discrim 3] if (_85 >= _86)
+    goto <bb 51>; [50.00%]
+  else
+    goto <bb 53>; [50.00%]
+
+  <bb 51> [local count: 5592405]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:198:39] _87 = insp_d_free (_11);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:88 discrim 5] if (_83 >= _87)
+    goto <bb 53>; [50.00%]
+  else
+    goto <bb 52>; [50.00%]
+
+  <bb 52> [local count: 2796203]:
+
+  <bb 53> [local count: 17678711]:
+  # iftmp.11_213 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:199:9 discrim 1] 1(51), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:199:9 discrim 2] 6(52), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:199:9 discrim 2] 6(49), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:199:9 discrim 2] 6(50)>
+  # cstore_326 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:18] _64(51), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:18] 0(52), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:18] 0(49), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:18] 0(50)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:197:10] d_180(D)->a9_ok = cstore_326;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = iftmp.11_213;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 54> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:202:5] <L74>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:203:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:203:10] if (iftmp.9_159 != 0)
+    goto <bb 55>; [33.00%]
+  else
+    goto <bb 56>; [67.00%]
+
+  <bb 55> [local count: 46671798]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:204:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] _273 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] d_180(D)->hover_count;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:19] _274 = _273 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:19] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] d_180(D)->hover_count = _274;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 56> [local count: 80333784]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:205:12] # DEBUG BEGIN_STMT
+  _110 = iftmp.7_157 | iftmp.8_158;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:205:31 discrim 1] if (_110 != 0)
+    goto <bb 57>; [50.00%]
+  else
+    goto <bb 58>; [50.00%]
+
+  <bb 57> [local count: 63013999]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:129:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:129:6] _276 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:129:6] d_180(D)->retreat_count;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:129:21] _277 = _276 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:129:21] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:129:6] d_180(D)->retreat_count = _277;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 3;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 58> [local count: 40166892]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:12] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:18] _89 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:18] in_182(D)->x;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:26] _90 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:26] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:26] MEM[(const struct insp_params_t *)d_180(D)].end_x;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:207:15] if (_89 >= _90)
+    goto <bb 59>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 59> [local count: 20083446]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:208:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:208:19] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:208:10] d_180(D)->done_x = _89;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:209:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 5;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 60> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:212:5] <L84>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:213:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:213:10] if (iftmp.9_159 != 0)
+    goto <bb 61>; [33.00%]
+  else
+    goto <bb 62>; [67.00%]
+
+  <bb 61> [local count: 46671798]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:214:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] _283 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] d_180(D)->hover_count;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:19] _284 = _283 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:19] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] d_180(D)->hover_count = _284;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 62> [local count: 119901169]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:12] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:15] if (_64 != 0)
+    goto <bb 63>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 63> [local count: 59950584]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:30 discrim 1] if (pretmp_365 != 0)
+    goto <bb 64>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 64> [local count: 29975292]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:58 discrim 2] _91 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:58] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:52] d_180(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:70 discrim 2] _92 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:70] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:70] MEM[(const struct insp_params_t *)d_180(D)].retreat_exit_margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:48 discrim 2] if (_91 >= _92)
+    goto <bb 65>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 65> [local count: 14987646]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:218:24] _93 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:218:24] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:218:17] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:217:92 discrim 3] if (_92 <= _93)
+    goto <bb 66>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 66> [local count: 7493823]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:219:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 67> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:221:5] <L96>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:222:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:222:10] if (_64 != 0)
+    goto <bb 68>; [50.00%]
+  else
+    goto <bb 70>; [50.00%]
+
+  <bb 68> [local count: 89478484]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:222:25 discrim 1] if (pretmp_365 != 0)
+    goto <bb 69>; [50.00%]
+  else
+    goto <bb 70>; [50.00%]
+
+  <bb 69> [local count: 44739242]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:223:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 70> [local count: 134217726]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:12] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:23] _94 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:23] d_180(D)->mode_since;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:20] _95 = now_183 - _94;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:39] _96 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:39] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:39] MEM[(const struct insp_params_t *)d_180(D)].hover_timeout;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:224:15] if (_95 > _96)
+    goto <bb 71>; [50.00%]
+  else
+    goto <bb 74>; [50.00%]
+
+  <bb 71> [local count: 67108863]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:225:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 4;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+  goto <bb 74>; [100.00%]
+
+  <bb 72> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:227:5] <L103>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:229:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:229:10] if (iftmp.9_159 != 0)
+    goto <bb 73>; [33.00%]
+  else
+    goto <bb 74>; [67.00%]
+
+  <bb 73> [local count: 46671798]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:230:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:125:13] # DEBUG INLINE_ENTRY set_mode
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:126:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:128:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] _288 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] d_180(D)->hover_count;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:19] _289 = _288 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:19] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:131:6] d_180(D)->hover_count = _289;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:11] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:132:4] d_180(D)->mode = 2;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:133:4] d_180(D)->mode_since = now_183;
+
+  <bb 74> [local count: 1073741807]:
+<L108>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:238:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:238:8] _97 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:238:8] d_180(D)->mode;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:238:6] _272 = _97 & 253;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:238:6] if (_272 != 4)
+    goto <bb 75>; [66.00%]
+  else
+    goto <bb 91>; [34.00%]
+
+  <bb 75> [local count: 467721927]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:239:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:239:21] _98 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:239:21] d_180(D)->last_wall_margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:239:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:239:6] d_180(D)->land_wall = _98;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:242:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:242:3] switch (_97) <default: <L160> [14.29%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:243:5] case 0: <L114> [14.29%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:246:5] case 1: <L115> [14.29%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:258:5] case 2: <L129> [14.29%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:249:5] case 3: <L116> [14.29%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:266:5] case 5: <L136> [14.29%], [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:276:5] case 6: <L165> [14.29%]>
+
+  <bb 76> [local count: 153391686]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:243:5] <L114>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:42] _100 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:42] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:42] MEM[(const struct insp_params_t *)d_180(D)].takeoff_rate;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:7] _101 = -_100;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:7] insp_velocity_action (0.0, 0.0, _101, yaw_rate_212, out_224(D));
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:245:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:245:7] goto <bb 115>; [100.00%]
+
+  <bb 77> [local count: 153391686]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:246:5] <L115>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:29] _102 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:29] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:29] MEM[(const struct insp_params_t *)d_180(D)].cruise_speed;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7] _103 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:46] d_180(D)->wall_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7] _104 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:63] d_180(D)->floor_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7] insp_velocity_action (_102, _103, _104, yaw_rate_212, out_224(D));
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:248:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:248:7] goto <bb 115>; [100.00%]
+
+  <bb 78> [local count: 153391686]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:249:5] <L116>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:56] if (iftmp.7_157 != 0)
+    goto <bb 79>; [50.00%]
+  else
+    goto <bb 80>; [50.00%]
+
+  <bb 79> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:43 discrim 1] _105 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:43] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:37] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:37] MEM[(const struct insp_params_t *)d_180(D)].wall.max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:56 discrim 1] iftmp.12_238 = -_105;
+  [0:0] goto <bb 81>; [100.00%]
+
+  <bb 80> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:70 discrim 2] _106 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:70] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:60] d_180(D)->wall_gov.cmd;
+  _228 = _106 < 0.0;
+  _230 = _228 ? _106 : 0.0;
+
+  <bb 81> [local count: 153391686]:
+  # iftmp.12_162 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:56 discrim 1] iftmp.12_238(79), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:253:100 discrim 5] _230(80)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:58] if (iftmp.8_158 != 0)
+    goto <bb 82>; [50.00%]
+  else
+    goto <bb 83>; [50.00%]
+
+  <bb 82> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:45 discrim 1] _107 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:45] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:38] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:38] MEM[(const struct insp_params_t *)d_180(D)].floor.max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:58 discrim 1] iftmp.14_239 = -_107;
+  [0:0] goto <bb 84>; [100.00%]
+
+  <bb 83> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:73 discrim 2] _108 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:73] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:62] d_180(D)->floor_gov.cmd;
+  _81 = _108 < 0.0;
+  _99 = _81 ? _108 : 0.0;
+
+  <bb 84> [local count: 153391686]:
+  # iftmp.14_163 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:58 discrim 1] iftmp.14_239(82), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:254:104 discrim 5] _99(83)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:255:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:255:29] _109 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:255:29] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:255:29] MEM[(const struct insp_params_t *)d_180(D)].cruise_speed;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:255:7] insp_velocity_action (_109, iftmp.12_162, iftmp.14_163, yaw_rate_212, out_224(D));
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:256:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:256:7] goto <bb 115>; [100.00%]
+
+  <bb 85> [local count: 153391686]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:258:5] <L129>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:47] _111 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:47] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:41] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:41] MEM[(const struct insp_params_t *)d_180(D)].wall.d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:63] _112 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:63] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:57] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:57] MEM[(const struct insp_params_t *)d_180(D)].wall.buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:54] _113 = _111 + _112;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:94] if (_98 < _113)
+    goto <bb 86>; [50.00%]
+  else
+    goto <bb 87>; [50.00%]
+
+  <bb 86> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:81 discrim 1] _114 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:81] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:75] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:75] MEM[(const struct insp_params_t *)d_180(D)].wall.max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:94 discrim 1] iftmp.16_241 = -_114;
+
+  <bb 87> [local count: 153391686]:
+  # iftmp.16_164 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:94 discrim 1] iftmp.16_241(86), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:261:94 discrim 2] 0.0(85)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:19] _115 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:19] d_180(D)->last_floor_margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:49] _116 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:49] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:42] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:42] MEM[(const struct insp_params_t *)d_180(D)].floor.d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:66] _117 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:66] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:59] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:59] MEM[(const struct insp_params_t *)d_180(D)].floor.buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:56] _118 = _116 + _117;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:98] if (_115 < _118)
+    goto <bb 88>; [50.00%]
+  else
+    goto <bb 89>; [50.00%]
+
+  <bb 88> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:85 discrim 1] _119 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:85] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:78] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:78] MEM[(const struct insp_params_t *)d_180(D)].floor.max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:98 discrim 1] iftmp.17_242 = -_119;
+
+  <bb 89> [local count: 153391686]:
+  # iftmp.17_165 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:98 discrim 1] iftmp.17_242(88), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:262:98 discrim 2] 0.0(87)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:263:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:263:7] insp_velocity_action (0.0, iftmp.16_164, iftmp.17_165, yaw_rate_212, out_224(D));
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:264:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:264:7] goto <bb 115>; [100.00%]
+
+  <bb 90> [local count: 153391686]:
+[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:266:5] <L136>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:19] _120 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:19] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:19] MEM[(const struct insp_params_t *)d_180(D)].k_hold_x;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:34] _121 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:34] d_180(D)->done_x;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:47] _122 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:47] in_182(D)->x;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:43] _123 = _121 - _122;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:269:13] vx_223 = _120 * _123;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:270:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:270:17] _124 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:270:17] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:270:17] MEM[(const struct insp_params_t *)d_180(D)].max_hold_speed;
+  _209 = _124 < vx_223;
+  _211 = _209 ? _124 : vx_223;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:271:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:271:16] _125 = -_124;
+  _210 = _125 > _211;
+  _174 = _210 ? _125 : _211;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7] _126 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:33] d_180(D)->wall_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7] _127 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:50] d_180(D)->floor_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7] insp_velocity_action (_174, _126, _127, yaw_rate_212, out_224(D));
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:273:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:273:7] goto <bb 115>; [100.00%]
+
+  <bb 91> [local count: 153391686]:
+<L165>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:284:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:112:14] # DEBUG INLINE_ENTRY landing_wall_cmd
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:113:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:114:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:114:7] _290 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:114:7] in_182(D)->vy_est;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:114:7] _291 = ABS_EXPR <_290>;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:114:6] if (_291 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 93>; [50.00%]
+  else
+    goto <bb 92>; [50.00%]
+
+  <bb 92> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:6] pretmp_364 = d_180(D)->land_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:35] _293 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:35] MEM[(const struct insp_params_t *)d_180(D)].T;
+  _359 = -_290;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:18] _295 = .FMA (_293, _359, pretmp_364);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:115:6] d_180(D)->land_wall = _295;
+
+  <bb 93> [local count: 153391686]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:6] if (_64 != 0)
+    goto <bb 94>; [50.00%]
+  else
+    goto <bb 96>; [50.00%]
+
+  <bb 94> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:42 discrim 1] pretmp_363 = d_180(D)->land_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:31 discrim 1] _297 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:31] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:25] d_180(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:57 discrim 1] _299 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:57] MEM[(const struct insp_params_t *)d_180(D)].land_wall_jump;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:54 discrim 1] _300 = _299 + pretmp_363;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:116:21 discrim 1] if (_297 < _300)
+    goto <bb 95>; [50.00%]
+  else
+    goto <bb 96>; [50.00%]
+
+  <bb 95> [local count: 38347922]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:117:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:117:18] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:117:6] d_180(D)->land_wall = _297;
+
+  <bb 96> [local count: 153391686]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:3] if (pretmp_365 != 0)
+    goto <bb 97>; [50.00%]
+  else
+    goto <bb 98>; [50.00%]
+
+  <bb 97> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:48 discrim 1] _302 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:48] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:41] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:59 discrim 1] _303 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:59] MEM[(const struct insp_params_t *)d_180(D)].land_cutoff;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:3 discrim 1] iftmp.22_304 = _302 > _303;
+  [0:0] goto <bb 118>; [100.00%]
+
+  <bb 98> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:77 discrim 2] _305 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:77] in_182(D)->vz_est;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:90 discrim 2] _306 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:90] MEM[(const struct insp_params_t *)d_180(D)].land_still_speed;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:88 discrim 2] _307 = -_306;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:3 discrim 2] iftmp.22_308 = _305 < _307;
+  goto <bb 118>; [100.00%]
+
+  <bb 99> [local count: 101238512]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:16] _309 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:16] MEM[(const struct insp_params_t *)d_180(D)].land_wall_gain;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:37] _310 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:37] d_180(D)->land_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:59] _311 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:59] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:53] MEM[(const struct insp_params_t *)d_180(D)].wall.d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:75] _312 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:75] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:69] MEM[(const struct insp_params_t *)d_180(D)].wall.buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:66] _313 = _311 + _312;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:49] _314 = _310 - _313;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:9] cmd_315 = _309 * _314;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:120:15 discrim 1] if (cmd_315 < 0.0)
+    goto <bb 100>; [57.43%]
+  else
+    goto <bb 101>; [42.57%]
+
+  <bb 100> [local count: 58141277]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:122:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:122:24] _317 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:122:24] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:122:18] MEM[(const struct insp_params_t *)d_180(D)].wall.max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:122:16] _318 = -_317;
+  _319 = cmd_315 < _318;
+  _320 = _319 ? _318 : cmd_315;
+
+  <bb 101> [local count: 153391686]:
+  # _321 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:121:12] 0.0(118), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:122:60 discrim 2] _320(100), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:121:12] 0.0(99)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:284:60 discrim 1] _129 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:284:60] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:284:60] MEM[(const struct insp_params_t *)d_180(D)].land_rate;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:284:7 discrim 1] insp_velocity_action (0.0, _321, _129, yaw_rate_212, out_224(D));
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:41] _130 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:41] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:34] d_180(D)->floor.valid;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:48] if (_130 != 0)
+    goto <bb 102>; [50.00%]
+  else
+    goto <bb 103>; [50.00%]
+
+  <bb 102> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:59 discrim 1] _131 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:59] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:52] d_180(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:71 discrim 1] _132 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:71] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:71] MEM[(const struct insp_params_t *)d_180(D)].land_cutoff;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:48 discrim 1] _349 = _131 <= _132;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:48 discrim 1] _324 = (int) _349;
+
+  <bb 103> [local count: 153391686]:
+  # iftmp.18_166 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:48 discrim 3] _324(102), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:286:48 discrim 4] 0(101)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:33] _133 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:33] d_180(D)->mode_since;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:30] _134 = now_183 - _133;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:49] _135 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:49] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:49] MEM[(const struct insp_params_t *)d_180(D)].land_max_time;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:65] if (_134 > _135)
+    goto <bb 104>; [50.00%]
+  else
+    goto <bb 107>; [50.00%]
+
+  <bb 104> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:75 discrim 1] _136 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:75] in_182(D)->vz_est;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51] if (_136 < 0.0)
+    goto <bb 105>; [41.00%]
+  else
+    goto <bb 106>; [59.00%]
+
+  <bb 105> [local count: 31445295]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_251 = -_136;
+
+  <bb 106> [local count: 76695843]:
+  # iftmp.24_252 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 2] _136(104), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:5:51 discrim 1] iftmp.24_251(105)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:88 discrim 1] _137 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:88] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:88] MEM[(const struct insp_params_t *)d_180(D)].land_still_speed;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:65 discrim 1] _270 = _137 > iftmp.24_252;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:65 discrim 1] _301 = (int) _270;
+
+  <bb 107> [local count: 153391686]:
+  # iftmp.19_167 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:65 discrim 3] _301(106), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:287:65 discrim 4] 0(103)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:62] if (iftmp.18_166 != 0)
+    goto <bb 108>; [50.00%]
+  else
+    goto <bb 109>; [50.00%]
+
+  <bb 108> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:45 discrim 1] _138 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:45] d_180(D)->down_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:62 discrim 1] iftmp.20_231 = _138 + 1;
+
+  <bb 109> [local count: 153391686]:
+  # iftmp.20_168 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:62 discrim 1] iftmp.20_231(108), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:62 discrim 2] iftmp.18_166(107)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:23 discrim 4] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:288:10] d_180(D)->down_steps = iftmp.20_168;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:57] if (iftmp.19_167 != 0)
+    goto <bb 110>; [50.00%]
+  else
+    goto <bb 111>; [50.00%]
+
+  <bb 110> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:39 discrim 1] _139 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:39] d_180(D)->still_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:57 discrim 1] iftmp.21_233 = _139 + 1;
+
+  <bb 111> [local count: 153391686]:
+  # iftmp.21_169 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:57 discrim 1] iftmp.21_233(110), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:57 discrim 2] iftmp.19_167(109)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:24 discrim 4] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:289:10] d_180(D)->still_steps = iftmp.21_169;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:31] _140 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:31] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:31] MEM[(const struct insp_params_t *)d_180(D)].land_down_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:12] if (_140 <= iftmp.20_168)
+    goto <bb 113>; [50.00%]
+  else
+    goto <bb 112>; [50.00%]
+
+  <bb 112> [local count: 76695843]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:71 discrim 1] _141 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:71] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:71] MEM[(const struct insp_params_t *)d_180(D)].land_still_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:290:49 discrim 1] if (_141 <= iftmp.21_169)
+    goto <bb 113>; [50.00%]
+  else
+    goto <bb 114>; [50.00%]
+
+  <bb 113> [local count: 115043765]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:291:11] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:291:29] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:291:12] d_180(D)->motors_stopped = 1;
+
+  <bb 114> [local count: 153391687]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:292:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:292:28] _142 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:292:28] d_180(D)->motors_stopped;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:292:25] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:292:12] out_224(D)->motors_off = _142;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:294:7] # DEBUG BEGIN_STMT
+
+  <bb 115> [local count: 1073741801]:
+<L160>:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:298:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:298:8] _143 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:298:8] d_180(D)->mode;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:298:6] _328 = _143 & 253;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:298:6] if (_328 == 1)
+    goto <bb 116>; [20.24%]
+  else
+    goto <bb 117>; [79.76%]
+
+  <bb 116> [local count: 508506940]:
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5] _144 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:26] d_180(D)->mon_wall;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:40] _145 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:40] in_182(D)->vy_est;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5] _146 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5] out_224(D)->vy;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:60] _147 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:60] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:60] MEM[(const struct insp_params_t *)d_180(D)].track_err;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5] insp_monitor_track (_144, _145, _146, _147);
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5] _148 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5] &[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:26] d_180(D)->mon_floor;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:41] _149 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:41] in_182(D)->vz_est;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5] _150 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5] out_224(D)->vz;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:61] _151 = [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:61] [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:61] MEM[(const struct insp_params_t *)d_180(D)].track_err;
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5] insp_monitor_track (_148, _149, _150, _151);
+
+  <bb 117> [local count: 1073741802]:
+  rw ={v} {CLOBBER(eos)};
+  rf ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:302:1] return;
+
+  <bb 118> [local count: 153391686]:
+  # iftmp.22_279 = PHI <[/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:3 discrim 2] iftmp.22_308(98), [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:118:3 discrim 1] iftmp.22_304(97)>
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:119:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:120:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:120:6] if (iftmp.22_279 != 0)
+    goto <bb 99>; [66.00%]
+  else
+    goto <bb 101>; [34.00%]
+
+}
+
+

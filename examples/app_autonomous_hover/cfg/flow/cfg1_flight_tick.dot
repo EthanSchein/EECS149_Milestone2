@@ -1,0 +1,53 @@
+// CFG 1: one cycle of the flight task (ahoverFlightTask loop, flightTaskCycle in src/ahover_flight.c)
+// Hand-curated: main statements only. Orange = a call with its own CFG or a large effect.
+digraph cfg1 {
+  graph [fontname="Helvetica-Bold", fontsize=18, labelloc=t, nodesep=0.35, ranksep=0.45,
+         label="CFG 1: one cycle of the flight task (ahoverFlightTask loop body, flightTaskCycle)\n\n"];
+  node  [shape=box, fontname="Menlo", fontsize=10, color="#4a6fa5", penwidth=1.2, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.7];
+
+  entry [label="ahoverFlightTask()", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+  b0 [label="B0: systemWaitStart();\lflightTaskSetup();   // params, limits, plan, start token\l"];
+  b1 [label="B1 (loop head, every 100 ms):\lulTaskNotifyTake(150 ms);   // released by the sensor task\lnow = nowMs(); heartbeat++;   // the watchdog reads this\lahoverSensorsGetSnapshot(&snap); gatherStatus(&sys);\lahoverActuatorPeriodic(now); ahoverClearanceUpdate();\l"];
+  d_adv [label="limits.\nhorizontalAdvisory?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b2 [label="B2: flags |= HORIZ_ADVISORY;\l"];
+  d_idle [label="state != IDLE?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b3 [label="B3: serviceStartRequest(now, 0);\l// a START outside IDLE is refused\l"];
+  sw [label="switch\n(state)", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+
+  s_init [label="stepInit()", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  s_idle [label="stepIdle()\l// may accept START\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  s_pf   [label="stepPreflight()\n(see CFG 2)", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  s_fl   [label="stepFlight()\n(see CFG 3)", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  s_td   [label="stepTouchdown()\n(see CFG 5)", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  s_done [label="DONE: holdDisarmed();\lreleaseStaleExternalControl();\lclearParam(land); LED done;\l"];
+  d_sess [label="session\nstop pending?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  s_done2 [label="resetMission();\lenterIdle(now);   // new start token\l"];
+  s_fault [label="FAULT/default: holdDisarmed();\lclearParam(land); LED fault;\l"];
+  d_fp [label="since(last\nfault print)\n> 10 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  s_fp [label="DEBUG_PRINT(fault reason);\l"];
+
+  join [label="B4 (join)"];
+  d_prev [label="core not stepped ∧\nstate ∉ {INIT, FLIGHT,\nTOUCHDOWN}?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_prev [label="servicePreview(now, &snap);\l// the core runs on the ground, motors off\l"];
+  d_air [label="state in\n{FLIGHT,\nTOUCHDOWN}?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_air [label="B5: tlm.airMs = since(flightStart);\lahoverSummaryUpdate(&snap);\l"];
+  d_seq [label="snap.seq != 0?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_rec [label="B6: record = snapshot (+ core step if stepped);\lahoverDatalogPublish(&rec);   // 72-byte log record\l"];
+  b_end [label="B7: (bench image only: testStall block,\l compiled out of the flight image)\lserviceSession(now);   // log session start/stop\lupdate snapAge telemetry;\l"];
+
+  entry -> b0 -> b1 -> d_adv;
+  d_adv -> b2 [label="T"];  d_adv -> d_idle [label="F"];  b2 -> d_idle;
+  d_idle -> b3 [label="T"]; d_idle -> sw [label="F"];    b3 -> sw;
+  sw -> s_init [label="INIT"];  sw -> s_idle [label="IDLE"];  sw -> s_pf [label="PREFLIGHT"];
+  sw -> s_fl [label="FLIGHT"];  sw -> s_td [label="TOUCHDOWN"];
+  sw -> s_done [label="DONE"];  sw -> s_fault [label="FAULT /\ndefault"];
+  s_done -> d_sess;  d_sess -> s_done2 [label="F"];  d_sess -> join [label="T"];  s_done2 -> join;
+  s_fault -> d_fp;   d_fp -> s_fp [label="T"];  d_fp -> join [label="F"];  s_fp -> join;
+  s_init -> join; s_idle -> join; s_pf -> join; s_fl -> join; s_td -> join;
+  join -> d_prev;  d_prev -> b_prev [label="T"];  d_prev -> d_air [label="F"];  b_prev -> d_air;
+  d_air -> b_air [label="T"];  d_air -> d_seq [label="F"];  b_air -> d_seq;
+  d_seq -> b_rec [label="T"];  d_seq -> b_end [label="F"];  b_rec -> b_end;
+  b_end -> b1 [color="#a83232", penwidth=2.2, constraint=false, fontcolor="#a83232",
+               label="back edge\n(infinite loop)"];
+}

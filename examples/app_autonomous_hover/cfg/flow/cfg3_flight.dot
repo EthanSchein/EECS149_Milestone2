@@ -1,0 +1,67 @@
+// CFG 3: stepFlight() in src/ahover_flight.c, with ahoverHalFlightCycle() from src/ahover_hal.c.
+// Hand-curated: main statements only.
+digraph cfg3 {
+  graph [fontname="Helvetica-Bold", fontsize=18, labelloc=t, nodesep=0.35, ranksep=0.45, compound=true,
+         label="CFG 3: airborne path, stepFlight() with ahoverHalFlightCycle()\n\n"];
+  node  [shape=box, fontname="Menlo", fontsize=10, color="#4a6fa5", penwidth=1.2, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.7];
+
+  entry [label="stepFlight()", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+  left  [label="return\n(state already left)", shape=ellipse, style=filled, fillcolor="#f4cccc", color="#a61c00", fontname="Helvetica", fontsize=11];
+  ret   [label="return", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+
+  d_wd  [label="watchdog\ntripped?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_wd  [label="setReason(WATCHDOG_LAND);\lenterTouchdown(now, byWatchdog=true);\l// the sensor task flies the descent\l"];
+  d_sup [label="tumbled ∨ locked ∨\ncrashed ∨ ¬canFly?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_sup [label="print supervisor flags;\lenterFault(SUPERVISOR_FAULT);\l"];
+  b_ext [label="ext = { operatorLand = land param,\l        estimatorOk, controllerOk,\l        clockMs = nowMs };\lclearParam(land);\l"];
+  call  [label="ahoverHalFlightCycle(&flight,\l                     snap, now, &ext);\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  b_aft [label="noteStepTime();  coreStepped = true;\lif (flight.reason) setReason(flight.reason);\lpublishCore();  reportFlight();\l"];
+  d_off [label="cmd.motorsOff?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_off [label="actuatorMotorsOff();\lenterTouchdown(now, false);\l"];
+  b_vel [label="actuatorSetVelocity(vx, vy, vz, yawRate);\l"];
+  b_led [label="LED: red if safety landing or\lRETREAT/HOVER, else flying;\l"];
+
+  entry -> d_wd;
+  d_wd -> b_wd [label="T"];   d_wd -> d_sup [label="F"];
+  d_sup -> b_sup [label="T"]; d_sup -> b_ext [label="F"];
+  b_wd -> left;  b_sup -> left;
+  b_ext -> call -> b_aft -> d_off;
+  d_off -> b_off [label="T"];  d_off -> b_vel [label="F"];
+  b_off -> b_led;  b_vel -> b_led;  b_led -> ret;
+
+  subgraph cluster_hal {
+    label="ahoverHalFlightCycle(f, snap, now, ext)   (ahover_hal.c)"; fontname="Helvetica-Bold"; fontsize=12;
+    style="dashed,rounded"; color="#777777";
+
+    h_in  [label="fillInput(snap → in);  elapsed = now − t0;\l"];
+    h_mon [label="1. r = ahoverMonitorUpdate(...)\l(envelope: stale data, NaN, tilt, speed,\l geofence, ceiling, obstacle, battery, ...)\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+    h_rs  [label="if r==NONE ∧ ¬Kalman:  r = WRONG_ESTIMATOR;\lif r==NONE ∧ ¬PID:     r = WRONG_CONTROLLER;\lif operatorLand:       r = OPERATOR_LAND;\lif r==NONE ∧ TAKEOFF ∧ elapsed > h/v_up + 3 s:\l                       r = TAKEOFF_TIMEOUT;\lif r==NONE ∧ elapsed > 60 s: r = MAX_AIRBORNE;\l(each line is an if; drawn as one block)\l"];
+    h_d1  [label="r != NONE?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+    h_l1  [label="flightRequestLand(r);\l// mode := LAND before the step\l"];
+    h_step [label="2. insp_step(&drone, &in, &out)\l   (see CFG 4)\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+    h_con [label="2b. ahoverContractsStep():\l    accuracy G1c/G2c, latency GL1/GL2\l3.  ahoverHalAfterStep() → decision\l"];
+    h_d2  [label="decision.\nlandReason?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+    h_l2  [label="flightRequestLand(landReason);\l// G5, clearance, accuracy, latency,\l// DONE held 2 s, mission time\l"];
+    h_d3  [label="output\nfinite?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+    h_l3  [label="flightRequestLand(OUTPUT_INVALID);\lcmd = zero-velocity hold;\l"];
+    h_d4  [label="holdOutput?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+    h_hold [label="cmd = 0;\l"];
+    h_d5  [label="landing ∧ ¬motorsOff\n∧ landing > 14 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+    h_bs  [label="reason = LAND_TIMEOUT;\lcmd.motorsOff = true;   // backstop\l"];
+    h_w   [label="5. contract W (wind) bookkeeping;\l"];
+    h_ret [label="return to stepFlight", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica", fontsize=10];
+
+    h_in -> h_mon -> h_rs -> h_d1;
+    h_d1 -> h_l1 [label="T"];  h_d1 -> h_step [label="F"];  h_l1 -> h_step;
+    h_step -> h_con -> h_d2;
+    h_d2 -> h_l2 [label="T"];  h_d2 -> h_d3 [label="F"];  h_l2 -> h_d3;
+    h_d3 -> h_l3 [label="F"];  h_d3 -> h_d4 [label="T"];
+    h_d4 -> h_hold [label="T"]; h_d4 -> h_d5 [label="F"];
+    h_l3 -> h_d5;  h_hold -> h_d5;
+    h_d5 -> h_bs [label="T"];  h_d5 -> h_w [label="F"];  h_bs -> h_w;
+    h_w -> h_ret;
+  }
+
+  call -> h_in [style=dotted, color="#b45f06", fontcolor="#b45f06", label="call", constraint=false];
+}

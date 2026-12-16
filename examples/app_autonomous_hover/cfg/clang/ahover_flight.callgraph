@@ -1,0 +1,161 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: __sincosf __sincosf_stret __sincos __sincos_stret __sincospif __sincospif_stret __sincospi __sincospi_stret systemWaitStart horizontalAdvisory enforcedMask nowMs xTaskGetTickCount since resolveParam paramGetVarId stubDebugPrint resolveParams clearParam paramSetInt gatherStatus __builtin___memset_chk __builtin_object_size sensorsAreCalibrated paramGetUint stateEstimatorGetType controllerGetType ahoverActuatorGetStatus commanderGetActivePriority releaseStaleExternalControl commanderGetInactivityTime commanderRelaxPriority refreshLimitsAndPlan ahoverLimitsDefault ahoverLimitsApplyParams ahoverHalBuildParams setReason enterState ahoverStateName enterPfPhase enterIdle ahoverStarterNewToken ahoverFlightPostStart ahoverFlightStartDecision ahoverFlightStartToken serviceStartRequest ahoverStarterDecide ahoverReasonName ahoverPreflightReason ahoverStartResultName scheduleSessionStop ahoverDatalogIsRecording serviceSession ahoverDatalogStopSession ahoverDatalogCount ahoverSummaryStore printBlockedSensors printPfFailures reportAdvisory estBegin estRequestReset estResetAgain estFusion estAtRest ahoverAtRest estimatorEnqueueFlow capped16 convSample ahoverConvergenceAdd ahoverConvergenceSpread printConvergence ahoverConvergenceSpanMs reportConvergence printNotConverged ahoverConvergenceCauseName ahoverConvergenceDiagnose ahoverConvergenceIndex resetMission ahoverHalWatchReset ahoverMonitorReset ahoverContractsReset ahoverConvergenceReset enterFault finishFlight ahoverLedShow stepInit ahoverActuatorHoldDisarmed ahoverSensorsReady ahoverSensorsIdsOk ahoverConvergenceDone beginPreflight ahoverHalLogParams ahoverDatalogStartSession insp_d_free stepIdle ahoverPreflightEvaluate abortPreflight ahoverActuatorDisarm stepPreflight ahoverClassifyUp ahoverActuatorArm startFlight sat16 sat8 noteStepTime usecTimestamp publishCore ahoverHalFlags ahoverHalAgeMs ahoverHalChannelBits ahoverHalWindBits servicePreview memcmp ahoverHalPreviewInit ahoverHalFillInput ahoverHalPreviewStep ahoverHalFlightStart ahoverSummaryFlightStart ahoverHalVerdict ahoverSummarySetResult insp_mode_name ahoverVerdictName ahoverWindKnown ahoverWindMoveOk supervisorStoppedFlight enterTouchdown reportFlight stepFlight ahoverWatchdogTripped ahoverHalFlightCycle ahoverActuatorMotorsOff ahoverActuatorSetVelocity stepTouchdown ahoverActuatorRelease tuneController paramSetFloat flightTaskSetup ahoverSummaryLoad ahoverTriggerDefaultConfig ahoverClearanceReset ahoverStarterInit ahoverActuatorName flightTaskCycle ahoverSensorsGetSnapshot ahoverActuatorPeriodic ahoverClearanceUpdate ahoverSummaryUpdate ahoverHalRecordSnapshot ahoverHalRecordCore ahoverDatalogPublish ahoverFlightTask ulTaskNotifyTake ahoverFlightInit ahoverFlightNotifySample xTaskNotifyGive ahoverFlightGetState ahoverFlightGetReason ahoverFlightHeartbeat ahoverFlightPlan 
+  Function: ahoverFlightPlan calls: 
+  Function: ahoverFlightHeartbeat calls: 
+  Function: ahoverFlightGetReason calls: 
+  Function: ahoverFlightGetState calls: 
+  Function: ahoverFlightNotifySample calls: xTaskNotifyGive 
+  Function: xTaskNotifyGive calls: 
+  Function: ahoverFlightInit calls: 
+  Function: ahoverFlightTask calls: systemWaitStart flightTaskSetup ulTaskNotifyTake flightTaskCycle 
+  Function: ulTaskNotifyTake calls: 
+  Function: flightTaskCycle calls: nowMs ahoverSensorsGetSnapshot gatherStatus ahoverActuatorPeriodic ahoverClearanceUpdate serviceStartRequest stepInit stepIdle stepPreflight stepFlight stepTouchdown ahoverActuatorHoldDisarmed releaseStaleExternalControl clearParam ahoverLedShow resetMission stubDebugPrint ahoverReasonName enterIdle ahoverActuatorHoldDisarmed clearParam ahoverLedShow since stubDebugPrint ahoverReasonName servicePreview since ahoverSummaryUpdate ahoverHalRecordSnapshot ahoverHalRecordCore ahoverDatalogPublish ahoverDatalogCount serviceSession since since 
+  Function: ahoverDatalogPublish calls: 
+  Function: ahoverHalRecordCore calls: 
+  Function: ahoverHalRecordSnapshot calls: 
+  Function: ahoverSummaryUpdate calls: 
+  Function: ahoverClearanceUpdate calls: 
+  Function: ahoverActuatorPeriodic calls: 
+  Function: ahoverSensorsGetSnapshot calls: 
+  Function: flightTaskSetup calls: resolveParams tuneController ahoverSummaryLoad ahoverLimitsDefault ahoverTriggerDefaultConfig ahoverClearanceReset refreshLimitsAndPlan usecTimestamp ahoverStarterInit stubDebugPrint ahoverActuatorName stubDebugPrint stubDebugPrint stubDebugPrint nowMs ahoverLedShow 
+  Function: ahoverActuatorName calls: 
+  Function: ahoverStarterInit calls: 
+  Function: ahoverClearanceReset calls: 
+  Function: ahoverTriggerDefaultConfig calls: 
+  Function: ahoverSummaryLoad calls: 
+  Function: tuneController calls: resolveParam paramSetFloat resolveParam paramSetInt resolveParam paramSetFloat resolveParam paramSetFloat stubDebugPrint 
+  Function: paramSetFloat calls: 
+  Function: stepTouchdown calls: clearParam ahoverActuatorMotorsOff enterFault ahoverActuatorDisarm ahoverActuatorRelease stubDebugPrint ahoverReasonName scheduleSessionStop enterState ahoverLedShow since enterFault 
+  Function: ahoverActuatorRelease calls: 
+  Function: stepFlight calls: ahoverWatchdogTripped setReason stubDebugPrint ahoverReasonName enterTouchdown ahoverLedShow supervisorStoppedFlight stubDebugPrint enterFault clearParam usecTimestamp ahoverHalFlightCycle noteStepTime stubDebugPrint printBlockedSensors setReason publishCore reportFlight ahoverActuatorMotorsOff enterTouchdown ahoverActuatorSetVelocity ahoverLedShow 
+  Function: ahoverActuatorSetVelocity calls: 
+  Function: ahoverActuatorMotorsOff calls: 
+  Function: ahoverHalFlightCycle calls: 
+  Function: ahoverWatchdogTripped calls: 
+  Function: reportFlight calls: stubDebugPrint insp_mode_name insp_mode_name stubDebugPrint insp_d_free stubDebugPrint ahoverReasonName stubDebugPrint since stubDebugPrint insp_mode_name 
+  Function: enterTouchdown calls: stubDebugPrint finishFlight enterState 
+  Function: supervisorStoppedFlight calls: 
+  Function: servicePreview calls: memcmp since ahoverHalPreviewInit ahoverHalFillInput usecTimestamp ahoverHalPreviewStep noteStepTime sat16 since nowMs publishCore 
+  Function: ahoverHalPreviewStep calls: 
+  Function: ahoverHalFillInput calls: 
+  Function: ahoverHalPreviewInit calls: 
+  Function: memcmp calls: 
+  Function: publishCore calls: ahoverHalFlags ahoverHalAgeMs ahoverHalAgeMs ahoverHalChannelBits ahoverHalChannelBits sat16 sat16 sat16 sat16 sat16 sat16 sat16 sat16 sat16 sat16 ahoverHalWindBits sat8 sat8 
+  Function: ahoverHalWindBits calls: 
+  Function: ahoverHalChannelBits calls: 
+  Function: ahoverHalAgeMs calls: 
+  Function: ahoverHalFlags calls: 
+  Function: noteStepTime calls: usecTimestamp 
+  Function: usecTimestamp calls: 
+  Function: sat8 calls: 
+  Function: sat16 calls: 
+  Function: stepPreflight calls: clearParam abortPreflight ahoverClassifyUp since abortPreflight abortPreflight abortPreflight since abortPreflight since estAtRest stubDebugPrint estRequestReset enterPfPhase stubDebugPrint estBegin estResetAgain stubDebugPrint abortPreflight estResetAgain ahoverConvergenceReset enterPfPhase estResetAgain ahoverConvergenceReset convSample ahoverConvergenceDone reportConvergence printNotConverged abortPreflight ahoverPreflightEvaluate enforcedMask reportAdvisory printPfFailures abortPreflight ahoverPreflightReason printConvergence stubDebugPrint stubDebugPrint ahoverActuatorArm abortPreflight enterPfPhase estResetAgain abortPreflight startFlight abortPreflight 
+  Function: startFlight calls: ahoverHalFlightStart ahoverSummaryFlightStart stubDebugPrint enterState ahoverLedShow 
+  Function: ahoverSummaryFlightStart calls: 
+  Function: ahoverHalFlightStart calls: 
+  Function: ahoverActuatorArm calls: 
+  Function: ahoverClassifyUp calls: 
+  Function: abortPreflight calls: setReason stubDebugPrint ahoverReasonName ahoverActuatorDisarm stubDebugPrint scheduleSessionStop enterIdle 
+  Function: ahoverActuatorDisarm calls: 
+  Function: stepIdle calls: ahoverActuatorHoldDisarmed releaseStaleExternalControl clearParam refreshLimitsAndPlan ahoverPreflightEvaluate enforcedMask reportAdvisory serviceStartRequest beginPreflight ahoverLedShow since printPfFailures stubDebugPrint ahoverLedShow 
+  Function: ahoverPreflightEvaluate calls: 
+  Function: beginPreflight calls: refreshLimitsAndPlan setReason ahoverHalLogParams ahoverDatalogStartSession stubDebugPrint stubDebugPrint insp_d_free stubDebugPrint enterState enterPfPhase ahoverLedShow 
+  Function: insp_d_free calls: 
+  Function: ahoverDatalogStartSession calls: 
+  Function: ahoverHalLogParams calls: 
+  Function: stepInit calls: ahoverActuatorHoldDisarmed since enterFault ahoverSensorsReady ahoverSensorsReady ahoverSensorsIdsOk enterFault enterFault enterFault enterFault enterFault since enterFault ahoverConvergenceReset __builtin___memset_chk __builtin_object_size estBegin stubDebugPrint estResetAgain ahoverConvergenceReset convSample ahoverConvergenceDone since stubDebugPrint stubDebugPrint printNotConverged stubDebugPrint enterIdle 
+  Function: ahoverConvergenceDone calls: 
+  Function: ahoverSensorsIdsOk calls: 
+  Function: ahoverSensorsReady calls: 
+  Function: ahoverActuatorHoldDisarmed calls: 
+  Function: enterFault calls: setReason stubDebugPrint ahoverReasonName finishFlight scheduleSessionStop enterState ahoverLedShow 
+  Function: ahoverLedShow calls: 
+  Function: finishFlight calls: ahoverHalVerdict ahoverSummarySetResult stubDebugPrint insp_mode_name ahoverVerdictName stubDebugPrint stubDebugPrint stubDebugPrint stubDebugPrint stubDebugPrint ahoverWindKnown stubDebugPrint ahoverWindMoveOk stubDebugPrint 
+  Function: ahoverWindMoveOk calls: 
+  Function: ahoverWindKnown calls: 
+  Function: ahoverVerdictName calls: 
+  Function: insp_mode_name calls: 
+  Function: ahoverSummarySetResult calls: 
+  Function: ahoverHalVerdict calls: 
+  Function: resetMission calls: __builtin___memset_chk __builtin_object_size ahoverHalWatchReset ahoverMonitorReset ahoverContractsReset ahoverConvergenceReset __builtin___memset_chk __builtin_object_size enterPfPhase 
+  Function: ahoverConvergenceReset calls: 
+  Function: ahoverContractsReset calls: 
+  Function: ahoverMonitorReset calls: 
+  Function: ahoverHalWatchReset calls: 
+  Function: printNotConverged calls: estFusion stubDebugPrint ahoverConvergenceCauseName ahoverConvergenceDiagnose printConvergence ahoverConvergenceIndex stubDebugPrint 
+  Function: ahoverConvergenceIndex calls: 
+  Function: ahoverConvergenceDiagnose calls: 
+  Function: ahoverConvergenceCauseName calls: 
+  Function: reportConvergence calls: since printConvergence 
+  Function: printConvergence calls: estFusion stubDebugPrint stubDebugPrint ahoverConvergenceSpread ahoverConvergenceSpread ahoverConvergenceSpread ahoverConvergenceSpanMs stubDebugPrint 
+  Function: ahoverConvergenceSpanMs calls: 
+  Function: convSample calls: ahoverConvergenceAdd estFusion ahoverConvergenceSpread capped16 capped16 capped16 
+  Function: ahoverConvergenceSpread calls: 
+  Function: ahoverConvergenceAdd calls: 
+  Function: capped16 calls: 
+  Function: estAtRest calls: ahoverAtRest estimatorEnqueueFlow 
+  Function: estimatorEnqueueFlow calls: 
+  Function: ahoverAtRest calls: 
+  Function: estFusion calls: since 
+  Function: estResetAgain calls: stubDebugPrint since 
+  Function: estRequestReset calls: __builtin___memset_chk __builtin_object_size paramSetInt stubDebugPrint 
+  Function: estBegin calls: 
+  Function: reportAdvisory calls: since stubDebugPrint ahoverReasonName ahoverPreflightReason printBlockedSensors 
+  Function: printPfFailures calls: stubDebugPrint ahoverReasonName ahoverPreflightReason printBlockedSensors 
+  Function: printBlockedSensors calls: stubDebugPrint 
+  Function: serviceSession calls: ahoverDatalogStopSession stubDebugPrint ahoverDatalogCount ahoverSummaryStore ahoverDatalogCount 
+  Function: ahoverSummaryStore calls: 
+  Function: ahoverDatalogCount calls: 
+  Function: ahoverDatalogStopSession calls: 
+  Function: scheduleSessionStop calls: ahoverDatalogIsRecording 
+  Function: ahoverDatalogIsRecording calls: 
+  Function: serviceStartRequest calls: ahoverStarterDecide stubDebugPrint ahoverReasonName ahoverPreflightReason stubDebugPrint ahoverStateName ahoverStartResultName 
+  Function: ahoverStartResultName calls: 
+  Function: ahoverPreflightReason calls: 
+  Function: ahoverReasonName calls: 
+  Function: ahoverStarterDecide calls: 
+  Function: ahoverFlightStartToken calls: 
+  Function: ahoverFlightStartDecision calls: 
+  Function: ahoverFlightPostStart calls: nowMs 
+  Function: enterIdle calls: enterState ahoverStarterNewToken 
+  Function: ahoverStarterNewToken calls: 
+  Function: enterPfPhase calls: 
+  Function: enterState calls: stubDebugPrint ahoverStateName ahoverStateName 
+  Function: ahoverStateName calls: 
+  Function: setReason calls: 
+  Function: refreshLimitsAndPlan calls: ahoverLimitsDefault ahoverLimitsApplyParams ahoverHalBuildParams horizontalAdvisory 
+  Function: ahoverHalBuildParams calls: 
+  Function: ahoverLimitsApplyParams calls: 
+  Function: ahoverLimitsDefault calls: 
+  Function: releaseStaleExternalControl calls: commanderGetInactivityTime commanderRelaxPriority stubDebugPrint stubDebugPrint 
+  Function: commanderRelaxPriority calls: 
+  Function: commanderGetInactivityTime calls: 
+  Function: gatherStatus calls: __builtin___memset_chk __builtin_object_size sensorsAreCalibrated paramGetUint paramGetUint stateEstimatorGetType controllerGetType ahoverActuatorGetStatus commanderGetActivePriority 
+  Function: commanderGetActivePriority calls: 
+  Function: ahoverActuatorGetStatus calls: 
+  Function: controllerGetType calls: 
+  Function: stateEstimatorGetType calls: 
+  Function: paramGetUint calls: 
+  Function: sensorsAreCalibrated calls: 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: clearParam calls: paramSetInt 
+  Function: paramSetInt calls: 
+  Function: resolveParams calls: resolveParam resolveParam resolveParam resolveParam 
+  Function: resolveParam calls: paramGetVarId stubDebugPrint 
+  Function: stubDebugPrint calls: 
+  Function: paramGetVarId calls: 
+  Function: since calls: 
+  Function: nowMs calls: xTaskGetTickCount 
+  Function: xTaskGetTickCount calls: 
+  Function: enforcedMask calls: horizontalAdvisory 
+  Function: horizontalAdvisory calls: 
+  Function: systemWaitStart calls: 
+  Function: __sincospi calls: __sincospi_stret 
+  Function: __sincospi_stret calls: 
+  Function: __sincospif calls: __sincospif_stret 
+  Function: __sincospif_stret calls: 
+  Function: __sincos calls: __sincos_stret 
+  Function: __sincos_stret calls: 
+  Function: __sincosf calls: __sincosf_stret 
+  Function: __sincosf_stret calls: 

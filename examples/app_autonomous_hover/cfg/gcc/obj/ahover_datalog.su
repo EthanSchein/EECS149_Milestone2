@@ -1,0 +1,9 @@
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:54:13:logMemRead	32	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:49:17:logMemGetSize	0	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:76:6:ahoverDatalogInit	16	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:84:6:ahoverDatalogStartSession	24	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:96:6:ahoverDatalogStopSession	16	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:104:6:ahoverDatalogIsRecording	0	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:108:6:ahoverDatalogPublish	16	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:117:6:ahoverDatalogGetLatest	16	static
+/module/examples/app_autonomous_hover/src/ahover_datalog.c:123:10:ahoverDatalogCount	0	static

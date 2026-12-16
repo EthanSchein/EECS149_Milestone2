@@ -1,0 +1,14 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: slot ahoverRingInit ahoverRingClear __builtin___memset_chk __builtin_object_size ahoverRingPush __builtin___memcpy_chk ahoverRingOldestIndex ahoverRingImageSize ahoverRingTouchesRecords ahoverRingMakeHeader ahoverRingReadImage 
+  Function: ahoverRingReadImage calls: ahoverRingImageSize ahoverRingMakeHeader __builtin___memcpy_chk __builtin_object_size __builtin___memcpy_chk __builtin_object_size __builtin___memcpy_chk slot __builtin_object_size 
+  Function: ahoverRingMakeHeader calls: __builtin___memset_chk __builtin_object_size ahoverRingOldestIndex 
+  Function: ahoverRingTouchesRecords calls: ahoverRingImageSize 
+  Function: ahoverRingImageSize calls: 
+  Function: ahoverRingOldestIndex calls: 
+  Function: ahoverRingPush calls: __builtin___memcpy_chk slot __builtin_object_size slot 
+  Function: __builtin___memcpy_chk calls: 
+  Function: ahoverRingInit calls: ahoverRingClear 
+  Function: ahoverRingClear calls: __builtin___memset_chk __builtin_object_size __builtin___memset_chk __builtin_object_size 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: slot calls: 

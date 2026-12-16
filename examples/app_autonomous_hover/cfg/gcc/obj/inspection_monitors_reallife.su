@@ -1,0 +1,5 @@
+/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:7:6:insp_monitor_init	0	static
+/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:16:6:insp_monitor_pause	0	static
+/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:18:6:insp_monitor_track	0	static
+/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:23:6:insp_monitor_step	0	static
+/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:56:6:insp_monitor_guarantees_ok	0	static

@@ -1,0 +1,96 @@
+// CFG 2: stepPreflight() in src/ahover_flight.c. Hand-curated: main statements only.
+digraph cfg2 {
+  graph [fontname="Helvetica-Bold", fontsize=18, labelloc=t, nodesep=0.3, ranksep=0.42,
+         label="CFG 2: stepPreflight()   (abort() = abortPreflight(): disarm, stop the log session, enterIdle with a new token)\n\n"];
+  node  [shape=box, fontname="Menlo", fontsize=10, color="#4a6fa5", penwidth=1.2, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.7];
+
+  entry [label="stepPreflight()", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+  ret   [label="return", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+
+  // ---- checks in every phase
+  d_land  [label="land param?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_land  [label="clearParam(land);\labort(OPERATOR_CANCEL);\l"];
+  d_up    [label="up sensor\ncovered?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_cov   [label="start cover timer (first time);\l"];
+  d_cov   [label="covered\n≥ 0.2 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_cov   [label="abort(OPERATOR_CANCEL);\l"];
+  b_ncov  [label="cancelCoverTiming = false;\l"];
+  d_usb   [label="USB power?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_usb   [label="abort(USB_CONNECTED);\l"];
+  d_sup   [label="tumbled ∨ locked\n∨ crashed?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_sup   [label="abort(SUPERVISOR_NOT_READY);\l"];
+  d_to    [label="τ_pf > 25 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_to    [label="abort(PREFLIGHT_TIMEOUT);\l"];
+  gap     [label="not checked here: external\larm request or external\lsetpoints (report F1)\l", shape=note, color="#b91c1c", fontcolor="#b91c1c", fontname="Helvetica", fontsize=9];
+  b_ph    [label="inPhase = since(pfPhaseEnter);\lestAtRest(snap, sys);\l"];
+  sw      [label="switch\n(pfPhase)", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+
+  // ---- COUNTDOWN
+  c_print [label="COUNTDOWN: print remaining s\l(once per second)\l"];
+  d_c5    [label="inPhase ≥ 5 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  c_go    [label="estRequestReset();   // x, y = 0 here\lenterPfPhase(EST_RESET);\l"];
+
+  // ---- EST_RESET
+  d_seen  [label="EST_RESET:\nreset already\nseen?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  d_kf    [label="Kalman reset\ncount moved?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  e_begin [label="estBegin();  // \"reset done\"\l"];
+  d_e1    [label="inPhase ≥ 1 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_e1    [label="abort(NOT_CONVERGED);\l"];
+  d_eset  [label="seen ∧ inPhase\n≥ 0.3 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  e_go    [label="convergenceReset();\lenterPfPhase(CONVERGE);\l"];
+
+  // ---- CONVERGE
+  v_samp  [label="CONVERGE: (another reset → restart window)\lconvSample(varPX, varPY, varPZ);\l"];
+  d_conv  [label="converged?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  d_v10   [label="inPhase > 10 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_v10   [label="abort(NOT_CONVERGED);\l"];
+  v_eval  [label="failed = preflightEvaluate(FINAL)\l         & enforcedMask;\l// battery, ranges, flow, wall, tilt, ...\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  d_fail  [label="failed?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_fail  [label="print failures;\labort(reason(failed));\l"];
+  v_ref   [label="refX, refY = x, y;\lprint \"all checks passed. Arming\";\l"];
+  d_arm   [label="actuatorArm()\nrejected?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_arm   [label="abort(ARM_REJECTED);\l"];
+  v_go    [label="enterPfPhase(ARM);\l"];
+
+  // ---- ARM
+  d_again [label="ARM: another\nKalman reset?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_again [label="abort(NOT_CONVERGED);\l"];
+  d_fly   [label="supervisor\ncanFly?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  r_start [label="startFlight(now):\lfreeze params; core ← TAKEOFF;\lenterState(FLIGHT); LED flying;\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  d_a2    [label="inPhase > 2 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  a_a2    [label="abort(ARM_TIMEOUT);\l"];
+
+  entry -> d_land;
+  d_land -> a_land [label="T"];  d_land -> d_up [label="F"];
+  d_up -> b_cov [label="T"];  d_up -> b_ncov [label="F"];
+  b_cov -> d_cov;  d_cov -> a_cov [label="T"];  d_cov -> d_usb [label="F"];  b_ncov -> d_usb;
+  d_usb -> a_usb [label="T"];  d_usb -> d_sup [label="F"];
+  d_sup -> a_sup [label="T"];  d_sup -> d_to [label="F"];
+  d_to -> a_to [label="T"];    d_to -> b_ph [label="F"];
+  gap -> b_ph [style=dotted, arrowhead=none, color="#b91c1c"];
+  b_ph -> sw;
+
+  sw -> c_print [label="COUNTDOWN"];  c_print -> d_c5;
+  d_c5 -> c_go [label="T"];  d_c5 -> ret [label="F"];  c_go -> ret;
+
+  sw -> d_seen [label="EST_RESET"];
+  d_seen -> d_kf [label="F"];  d_seen -> d_eset [label="T"];
+  d_kf -> e_begin [label="T"];  d_kf -> d_e1 [label="F"];  e_begin -> d_eset;
+  d_e1 -> a_e1 [label="T"];  d_e1 -> d_eset [label="F"];
+  d_eset -> e_go [label="T"];  d_eset -> ret [label="F"];  e_go -> ret;
+
+  sw -> v_samp [label="CONVERGE"];  v_samp -> d_conv;
+  d_conv -> d_v10 [label="F"];  d_v10 -> a_v10 [label="T"];  d_v10 -> ret [label="F"];
+  d_conv -> v_eval [label="T"];  v_eval -> d_fail;
+  d_fail -> a_fail [label="T"];  d_fail -> v_ref [label="F"];  v_ref -> d_arm;
+  d_arm -> a_arm [label="T"];  d_arm -> v_go [label="F"];  v_go -> ret;
+
+  sw -> d_again [label="ARM"];
+  d_again -> a_again [label="T"];  d_again -> d_fly [label="F"];
+  d_fly -> r_start [label="T"];  d_fly -> d_a2 [label="F"];
+  d_a2 -> a_a2 [label="T"];  d_a2 -> ret [label="F"];  r_start -> ret;
+
+  a_land -> ret; a_cov -> ret; a_usb -> ret; a_sup -> ret; a_to -> ret;
+  a_e1 -> ret; a_v10 -> ret; a_fail -> ret; a_arm -> ret; a_again -> ret; a_a2 -> ret;
+}

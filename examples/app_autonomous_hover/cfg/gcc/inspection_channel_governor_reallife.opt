@@ -1,0 +1,86 @@
+
+;; Function insp_governor_init (insp_governor_init, funcdef_no=0, decl_uid=6297, cgraph_uid=1, symbol_order=0)
+
+void insp_governor_init (struct insp_governor_t * g)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:47] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:59] [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:48] g_2(D)->last_cmd = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:67] return;
+
+}
+
+
+
+;; Function insp_governor_step (insp_governor_step, funcdef_no=1, decl_uid=6302, cgraph_uid=2, symbol_order=1)
+
+struct insp_governor_out_t insp_governor_step (struct insp_governor_t * g, const struct insp_channel_params_t * p, float margin, _Bool valid)
+{
+  float cmd;
+  struct insp_governor_out_t D.6328;
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+  float _10;
+  float _11;
+  float _12;
+  _Bool _14;
+  _Bool _20;
+  _Bool _21;
+  float _22;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:6:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:17] _1 = [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:17] g_16(D)->last_cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:12] _2 = [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:12] p_17(D)->alpha;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:33] _3 = [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:33] p_17(D)->d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:30] _4 = margin_18(D) - _3;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:44] _5 = [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:44] p_17(D)->buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:41] _6 = _4 - _5;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:20] _7 = _2 * _6;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:9:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:10:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:10:6] if (valid_19(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:20] _9 = [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:20] p_17(D)->max_rate;
+  _20 = _7 < _9;
+  _8 = _20 ? _7 : _9;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:17] _10 = [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:17] p_17(D)->max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:15] _11 = -_10;
+  _21 = _8 < _11;
+  _12 = _21 ? _11 : _8;
+  [0:0] goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:5] # DEBUG BEGIN_STMT
+  _14 = _1 < 0.0;
+  _22 = _14 ? _1 : 0.0;
+
+  <bb 5> [local count: 1073741824]:
+  # cmd_13 = PHI <[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:9 discrim 4] _12(3), [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:44 discrim 2] _22(4)>
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:17:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:17:15] [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:17:4] g_16(D)->last_cmd = cmd_13;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:18:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:10] [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:18:4] D.6328.cmd = cmd_13;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:10] [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:4] D.6328.prev_cmd = _1;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:10] [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:4] D.6328.cap = _7;
+  [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:10] return D.6328;
+
+}
+
+

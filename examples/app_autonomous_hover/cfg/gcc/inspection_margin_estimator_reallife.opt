@@ -1,0 +1,287 @@
+
+;; Function insp_margin_init (insp_margin_init, funcdef_no=0, decl_uid=6319, cgraph_uid=1, symbol_order=0)
+
+void insp_margin_init (struct insp_margin_channel_t * m)
+{
+  <bb 2> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:4:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:4:8] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:4:4] m_4(D)->n = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:5:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:5:11] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:5:4] m_4(D)->head = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:6:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:6:23] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:6:4] m_4(D)->last_valid_stamp = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:7:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:7:25] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:7:4] m_4(D)->last_reading_valid = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:8] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:15] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:11] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:6] m_4(D)->buf[0] = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:39 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:15] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:11] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:6] m_4(D)->buf[1] = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:39 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:15] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:11] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:6] m_4(D)->buf[2] = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:39 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:10:1] return;
+
+}
+
+
+
+;; Function insp_median_or_min (insp_median_or_min, funcdef_no=1, decl_uid=6330, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 14
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+Removing basic block 25
+Removing basic block 26
+Removing basic block 27
+float insp_median_or_min (const float * v, int n)
+{
+  float c;
+  float _3;
+  float pretmp_4;
+  _Bool _8;
+  float _9;
+  float pretmp_15;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:13:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:13:6] if (n_5(D) <= 0)
+    goto <bb 15>; [26.36%]
+  else
+    goto <bb 3>; [73.64%]
+
+  <bb 3> [local count: 790703479]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:15:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13] pretmp_4 = *v_7(D);
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:15:6] if (n_5(D) == 1)
+    goto <bb 15>; [20.97%]
+  else
+    goto <bb 4>; [79.03%]
+
+  <bb 4> [local count: 624892957]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:17:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:20] pretmp_15 = MEM[(const float *)v_7(D) + 4B];
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:17:6] if (n_5(D) == 2)
+    goto <bb 5>; [20.97%]
+  else
+    goto <bb 6>; [79.03%]
+
+  <bb 5> [local count: 131040055]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:5] # DEBUG BEGIN_STMT
+  _8 = pretmp_4 < pretmp_15;
+  _9 = _8 ? pretmp_4 : pretmp_15;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31] goto <bb 15>; [100.00%]
+
+  <bb 6> [local count: 493852902]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:12:7] # DEBUG INLINE_ENTRY insp_median_or_min
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:29] c_13 = MEM[(const float *)v_7(D) + 8B];
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:6] if (pretmp_4 <= pretmp_15)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 246926451]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:15 discrim 1] if (c_13 >= pretmp_15)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 8>; [66.00%]
+
+  <bb 8> [local count: 409897908]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:26 discrim 3] if (c_13 <= pretmp_15)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 9> [local count: 204948954]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:37 discrim 4] if (pretmp_4 >= pretmp_15)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 12>; [66.00%]
+
+  <bb 10> [local count: 204948954]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:6] if (pretmp_4 >= pretmp_15)
+    goto <bb 11>; [83.00%]
+  else
+    goto <bb 12>; [17.00%]
+
+  <bb 11> [local count: 170107632]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:15 discrim 1] if (pretmp_4 <= c_13)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 12>; [66.00%]
+
+  <bb 12> [local count: 282378668]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:26 discrim 3] if (pretmp_4 >= c_13)
+    goto <bb 13>; [50.00%]
+  else
+    goto <bb 15>; [50.00%]
+
+  <bb 13> [local count: 141189334]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:37 discrim 4] if (pretmp_4 <= pretmp_15)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 14>; [66.00%]
+
+  <bb 14> [local count: 93184960]:
+
+  <bb 15> [local count: 1073741824]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:14:12] 0.0(2), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13] pretmp_4(13), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31 discrim 4] _9(5), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:25:10] c_13(14), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:22:12] pretmp_15(7), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:22:12] pretmp_15(9), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13] pretmp_4(3), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13] pretmp_4(11), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:25:10] c_13(12)>
+  return _3;
+
+}
+
+
+
+;; Function insp_margin_step (insp_margin_step, funcdef_no=2, decl_uid=6327, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+struct insp_margin_out_t insp_margin_step (struct insp_margin_channel_t * m, const struct insp_ranger_out_t * r, float stamp, float tilt_cos, float sensor_offset, float now, float T)
+{
+  _Bool _1;
+  _Bool _2;
+  float _3;
+  int _5;
+  float _6;
+  int _7;
+  int _8;
+  int _10;
+  int _11;
+  float _12;
+  float _13;
+  float _14;
+  _Bool _15;
+  _Bool _16;
+  float[3] * _17;
+  float _19;
+  int iftmp.2_20;
+  int _23;
+  unsigned char _39;
+  float _43;
+  int prephitmp_44;
+  int pretmp_46;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:8] _1 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:8] r_25(D)->fresh;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:6] if (_1 != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 805306368]:
+  goto <bb 8>; [100.00%]
+
+  <bb 4> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:12] pretmp_46 = m_26(D)->n;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:30] _2 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:30] r_25(D)->valid;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:27] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:6] m_26(D)->last_reading_valid = _2;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:32:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:32:8] if (_2 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 5> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:26] _3 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:26] r_25(D)->raw;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:15] _5 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:15] m_26(D)->head;
+  _43 = -sensor_offset_29(D);
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:43] _6 = .FMA (_3, tilt_cos_28(D), _43);
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:23] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:13] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:8] m_26(D)->buf[_5] = _6;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:26] _7 = _5 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:31] _8 = _7 % 3;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:15] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:8] m_26(D)->head = _8;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:10] if (pretmp_46 <= 2)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 6> [local count: 134217728]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:13] _10 = pretmp_46 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:13] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:10] m_26(D)->n = _10;
+
+  <bb 7> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:37:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:37:27] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:37:8] m_26(D)->last_valid_stamp = stamp_33(D);
+
+  <bb 8> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:17] _11 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:17] m_26(D)->n;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26] if (_11 == 0)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 9> [local count: 475130760]:
+  goto <bb 14>; [100.00%]
+
+  <bb 10> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:37 discrim 2] _12 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:37] m_26(D)->last_valid_stamp;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:34 discrim 2] _13 = now_35(D) - _12;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:64 discrim 2] _14 = T_36(D) * 2.0e+0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26 discrim 2] if (_13 > _14)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 11> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:13 discrim 1] if (_11 > 0)
+    goto <bb 12>; [85.20%]
+  else
+    goto <bb 14>; [14.80%]
+
+  <bb 12> [local count: 475130760]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:43:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:43:10] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:43:6] m_26(D)->n = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:44:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:44:13] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:44:6] m_26(D)->head = 0;
+  goto <bb 9>; [100.00%]
+
+  <bb 13> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:47:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:24 discrim 1] _15 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:24] m_26(D)->last_reading_valid;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20 discrim 1] _23 = (int) _15;
+
+  <bb 14> [local count: 1073741824]:
+  # iftmp.2_20 = PHI <[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20 discrim 3] _23(13), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20 discrim 4] 0(11), [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20 discrim 4] 0(9)>
+  # prephitmp_44 = PHI <_11(13), _11(11), 0(9)>
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:3 discrim 6] _16 = (_Bool) iftmp.2_20;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:11 discrim 6] _39 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:11 discrim 6] VIEW_CONVERT_EXPR<unsigned char>(_16);
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:34] _17 = [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:34] &[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:34] m_26(D)->buf;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:14] _19 = insp_median_or_min (_17, prephitmp_44);
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:10] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:4] <retval>.margin = _19;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:10] [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:10] MEM <unsigned char> [(struct  *)&<retval> + 4B] = _39;
+  [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:10] return <retval>;
+
+}
+
+

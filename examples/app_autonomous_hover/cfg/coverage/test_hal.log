@@ -1,0 +1,45 @@
+adapter: parameters
+adapter: input, output, telemetry
+adapter: preview on the ground
+adapter: log record of a core step
+flight: take off, settle on both standoffs, land on the mission time
+flight: along the wall to the end, hold, land
+flight: the staged test procedure's parameter sets
+flight: 2 m along the corridor, 1.5 m from the wall
+  start 1.50 gust +0.00: x 2.01 m, wall at the end 1.50 m (smallest 1.50), min height 0.48, 18.6 s
+  start 1.30 gust +0.00: x 2.01 m, wall at the end 1.50 m (smallest 1.30), min height 0.48, 18.6 s
+  start 1.70 gust +0.00: x 2.01 m, wall at the end 1.50 m (smallest 1.50), min height 0.48, 18.6 s
+  start 1.50 gust +0.15: x 2.01 m, wall at the end 1.50 m (smallest 1.35), min height 0.48, 18.6 s
+  start 1.50 gust -0.15: x 2.01 m, wall at the end 1.50 m (smallest 1.50), min height 0.48, 18.6 s
+flight: 2.0 m along a 1.44 m wide space, 0.5 m from the wall
+  start 0.60 gust +0.00: x 2.01 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 18.6 s
+  start 0.75 gust +0.00: x 2.01 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 18.6 s
+  start 0.90 gust +0.00: x 2.01 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 18.6 s
+  start 0.75 gust +0.15: x 2.01 m, wall at the end 0.50 m (smallest 0.35), height at most 0.84, then 0.48, 18.6 s
+  start 0.75 gust -0.15: x 2.01 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 18.6 s
+flight: 1.5 m along a 1.44 m wide space, 0.5 m from the wall
+  start 0.60 gust +0.00: x 1.51 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 16.1 s
+  start 0.75 gust +0.00: x 1.51 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 16.1 s
+  start 0.90 gust +0.00: x 1.51 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 16.1 s
+  start 0.75 gust +0.15: x 1.51 m, wall at the end 0.50 m (smallest 0.35), height at most 0.84, then 0.48, 16.1 s
+  start 0.75 gust -0.15: x 1.51 m, wall at the end 0.50 m (smallest 0.50), height at most 0.84, then 0.48, 16.1 s
+flight: A9 refuses a start closer than 0.5 m to the wall
+flight: wall reading lost -> stop closing -> HOVER -> LAND
+flight: Multi-ranger driver stops publishing (value frozen)
+flight: short dropout is ridden out, but the run is excluded
+flight: A6 battery
+flight: pushed toward the wall -> RETREAT, then on with the mission
+flight: sensed clearance reaches d_min -> RETREAT finishes, then land; FAIL
+flight: a governor guarantee breaks -> hold, land; FAIL
+flight: non-finite controller output -> hold, land
+flight: sensor accuracy: one outlier is counted; a lasting one -> hold, land; FAIL
+flight: latency: decision 80 ms after acquisition -> hold, land; FAIL. 40 ms: within
+flight: operator land
+flight: envelope trips land through the core
+flight: no lift -> takeoff timeout
+flight: landing without the floor ranger; backstop
+flight: the landing keeps its distance from the wall
+contract W: ratings, movement, position estimate, lean
+flight: wind: still air holds; a side wind is noticed; declared above the rating
+flight logs for the offline checker
+737 checks, 0 failures

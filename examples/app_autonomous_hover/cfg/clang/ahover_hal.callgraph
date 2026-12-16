@@ -1,0 +1,61 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: __sincosf __sincosf_stret __sincos __sincos_stret __sincospif __sincospif_stret __sincospi __sincospi_stret ahoverHalParamsDefault insp_default_params buildChannel ahoverClampOr ahoverHalBuildParams insp_d_free fabsf relSeconds fillRange ahoverHalFillInput cosf sinf limit ahoverHalConvertOutput __builtin___memset_chk __builtin_object_size isLanding ahoverHalWatchReset ahoverHalRequestLand ahoverHalAfterStep ahoverHalMonitorBits ahoverHalVerdict insp_monitor_guarantees_ok ahoverContractsViolated ahoverContractsOutliers ahoverWindKnown ahoverWindMoveOk ahoverVerdictName ahoverHalFlightStart insp_init ahoverMonitorReset ahoverContractsReset flightRequestLand ahoverHalFlightCycle ahoverMonitorUpdate insp_step ahoverContractsStep ahoverContractsBits ahoverWindStep ahoverHalChannelBits ahoverHalWindBits ahoverWindPosRated ahoverWindMoveRated ahoverHalFlags ahoverHalAgeMs toI16 ahoverHalLogParams ahoverHalRecordSnapshot ahoverHalRecordCore ahoverHalPreviewInit ahoverHalPreviewStep 
+  Function: ahoverHalPreviewStep calls: insp_step insp_init 
+  Function: ahoverHalPreviewInit calls: insp_init 
+  Function: ahoverHalRecordCore calls: toI16 toI16 toI16 toI16 toI16 toI16 toI16 ahoverHalMonitorBits ahoverHalMonitorBits ahoverContractsBits ahoverContractsBits ahoverHalAgeMs ahoverHalAgeMs 
+  Function: ahoverHalRecordSnapshot calls: __builtin___memset_chk __builtin_object_size toI16 toI16 toI16 toI16 toI16 toI16 toI16 toI16 toI16 
+  Function: ahoverHalLogParams calls: __builtin___memset_chk __builtin_object_size 
+  Function: toI16 calls: 
+  Function: ahoverHalAgeMs calls: 
+  Function: ahoverHalFlags calls: 
+  Function: ahoverHalWindBits calls: ahoverWindPosRated ahoverWindMoveRated 
+  Function: ahoverWindMoveRated calls: 
+  Function: ahoverWindPosRated calls: 
+  Function: ahoverHalChannelBits calls: ahoverHalMonitorBits ahoverContractsBits 
+  Function: ahoverHalFlightCycle calls: ahoverHalFillInput ahoverMonitorUpdate flightRequestLand insp_step ahoverContractsStep ahoverContractsBits ahoverContractsBits ahoverHalAfterStep flightRequestLand ahoverHalConvertOutput flightRequestLand __builtin___memset_chk __builtin_object_size isLanding ahoverWindStep 
+  Function: ahoverWindStep calls: 
+  Function: ahoverContractsBits calls: 
+  Function: ahoverContractsStep calls: 
+  Function: insp_step calls: 
+  Function: ahoverMonitorUpdate calls: 
+  Function: flightRequestLand calls: ahoverHalRequestLand 
+  Function: ahoverHalFlightStart calls: __builtin___memset_chk __builtin_object_size insp_init ahoverHalWatchReset ahoverMonitorReset ahoverContractsReset 
+  Function: ahoverContractsReset calls: 
+  Function: ahoverMonitorReset calls: 
+  Function: insp_init calls: 
+  Function: ahoverVerdictName calls: 
+  Function: ahoverHalVerdict calls: insp_monitor_guarantees_ok insp_monitor_guarantees_ok ahoverContractsViolated ahoverContractsOutliers ahoverWindKnown ahoverWindMoveOk 
+  Function: ahoverWindMoveOk calls: 
+  Function: ahoverWindKnown calls: 
+  Function: ahoverContractsOutliers calls: 
+  Function: ahoverContractsViolated calls: 
+  Function: insp_monitor_guarantees_ok calls: 
+  Function: ahoverHalAfterStep calls: isLanding isLanding ahoverHalMonitorBits ahoverHalMonitorBits 
+  Function: ahoverHalMonitorBits calls: 
+  Function: ahoverHalRequestLand calls: isLanding 
+  Function: ahoverHalWatchReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: isLanding calls: 
+  Function: ahoverHalConvertOutput calls: __builtin___memset_chk __builtin_object_size limit limit limit limit 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: limit calls: 
+  Function: ahoverHalFillInput calls: relSeconds fillRange fillRange cosf sinf 
+  Function: sinf calls: 
+  Function: cosf calls: 
+  Function: fillRange calls: relSeconds 
+  Function: relSeconds calls: 
+  Function: ahoverHalBuildParams calls: ahoverHalParamsDefault insp_default_params ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr buildChannel buildChannel ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr ahoverClampOr insp_d_free fabsf 
+  Function: fabsf calls: 
+  Function: insp_d_free calls: 
+  Function: buildChannel calls: ahoverClampOr ahoverClampOr ahoverClampOr 
+  Function: ahoverClampOr calls: 
+  Function: ahoverHalParamsDefault calls: insp_default_params 
+  Function: insp_default_params calls: 
+  Function: __sincospi calls: __sincospi_stret 
+  Function: __sincospi_stret calls: 
+  Function: __sincospif calls: __sincospif_stret 
+  Function: __sincospif_stret calls: 
+  Function: __sincos calls: __sincos_stret 
+  Function: __sincos_stret calls: 
+  Function: __sincosf calls: __sincosf_stret 
+  Function: __sincosf_stret calls: 

@@ -1,0 +1,9 @@
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:69:13:ahoverActuatorName	0	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:73:6:ahoverActuatorPeriodic	0	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:77:6:ahoverActuatorGetStatus	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:87:6:ahoverActuatorArm	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:94:6:ahoverActuatorDisarm	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:103:6:ahoverActuatorHoldDisarmed	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:110:6:ahoverActuatorSetVelocity	152	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:125:6:ahoverActuatorMotorsOff	136	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:132:6:ahoverActuatorRelease	0	static

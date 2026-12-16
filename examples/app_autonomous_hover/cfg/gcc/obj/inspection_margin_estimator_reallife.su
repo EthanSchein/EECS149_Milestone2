@@ -1,0 +1,3 @@
+/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:3:6:insp_margin_init	0	static
+/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:12:7:insp_median_or_min	0	static
+/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:28:19:insp_margin_step	8	static

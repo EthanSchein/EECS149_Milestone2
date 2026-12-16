@@ -1,0 +1,8 @@
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:118:13:resolve	16	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:265:13:ahoverSensorTask	232	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:307:6:ahoverSensorsInit	24	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:314:6:ahoverSensorsIdsOk	0	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:318:6:ahoverSensorsReady	0	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:322:6:ahoverSensorsGetSnapshot	16	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:328:6:ahoverSensorsGetRangeStat	16	static
+/module/examples/app_autonomous_hover/src/ahover_sensors.c:338:6:ahoverSensorsResetRangeStats	8	static

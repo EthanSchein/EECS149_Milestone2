@@ -1,0 +1,3 @@
+/module/examples/app_autonomous_hover/src/ahover_rangestats.c:10:13:inc	0	static
+/module/examples/app_autonomous_hover/src/ahover_rangestats.c:16:6:ahoverRangeStatsReset	8	static
+/module/examples/app_autonomous_hover/src/ahover_rangestats.c:25:6:ahoverRangeStatsUpdate	32	static

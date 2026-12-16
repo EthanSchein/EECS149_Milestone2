@@ -1,0 +1,5 @@
+/module/examples/app_autonomous_hover/src/ahover_trigger.c:8:6:ahoverTriggerDefaultConfig	0	static
+/module/examples/app_autonomous_hover/src/ahover_trigger.c:18:17:ahoverClassifyUp	0	static
+/module/examples/app_autonomous_hover/src/ahover_trigger.c:47:6:ahoverTriggerReset	0	static
+/module/examples/app_autonomous_hover/src/ahover_trigger.c:51:6:ahoverTriggerLockout	0	static
+/module/examples/app_autonomous_hover/src/ahover_trigger.c:55:19:ahoverTriggerUpdate	16	static

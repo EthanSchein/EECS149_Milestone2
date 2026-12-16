@@ -1,0 +1,43 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c"
+node: { title: "ahoverActuatorName" label: "ahoverActuatorName\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:69:13\n0 bytes (static)" }
+node: { title: "ahoverActuatorPeriodic" label: "ahoverActuatorPeriodic\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:73:6\n0 bytes (static)" }
+node: { title: "ahoverActuatorGetStatus" label: "ahoverActuatorGetStatus\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:77:6\n8 bytes (static)" }
+node: { title: "supervisorCanArm" label: "supervisorCanArm\n/module/src/modules/interface/supervisor.h:104:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorCanArm" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:78:19" }
+node: { title: "supervisorIsArmed" label: "supervisorIsArmed\n/module/src/modules/interface/supervisor.h:112:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsArmed" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:79:19" }
+node: { title: "supervisorCanFly" label: "supervisorCanFly\n/module/src/modules/interface/supervisor.h:70:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorCanFly" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:80:19" }
+node: { title: "supervisorIsFlying" label: "supervisorIsFlying\n/module/src/modules/interface/supervisor.h:78:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsFlying" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:81:19" }
+node: { title: "supervisorIsTumbled" label: "supervisorIsTumbled\n/module/src/modules/interface/supervisor.h:86:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsTumbled" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:82:19" }
+node: { title: "supervisorIsLocked" label: "supervisorIsLocked\n/module/src/modules/interface/supervisor.h:120:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsLocked" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:83:19" }
+node: { title: "supervisorIsCrashed" label: "supervisorIsCrashed\n/module/src/modules/interface/supervisor.h:128:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorGetStatus" targetname: "supervisorIsCrashed" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:84:19" }
+node: { title: "ahoverActuatorArm" label: "ahoverActuatorArm\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:87:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverActuatorArm" targetname: "supervisorCanArm" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:88:8" }
+node: { title: "supervisorRequestArming" label: "supervisorRequestArming\n/module/src/modules/interface/supervisor.h:96:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorArm" targetname: "supervisorRequestArming" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:91:10" }
+node: { title: "ahoverActuatorDisarm" label: "ahoverActuatorDisarm\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:94:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverActuatorDisarm" targetname: "supervisorIsFlying" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:97:7" }
+edge: { sourcename: "ahoverActuatorDisarm" targetname: "supervisorRequestArming" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:100:10" }
+node: { title: "ahoverActuatorHoldDisarmed" label: "ahoverActuatorHoldDisarmed\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:103:6\n8 bytes (static)" }
+edge: { sourcename: "ahoverActuatorHoldDisarmed" targetname: "supervisorIsArmed" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:7" }
+edge: { sourcename: "ahoverActuatorHoldDisarmed" targetname: "supervisorIsFlying" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:104:31" }
+edge: { sourcename: "ahoverActuatorHoldDisarmed" targetname: "supervisorRequestArming" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:105:5" }
+node: { title: "eprintf" label: "eprintf\n/module/src/utils/interface/eprintf.h:32:5" shape : ellipse }
+edge: { sourcename: "ahoverActuatorHoldDisarmed" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:106:5" }
+node: { title: "ahoverActuatorSetVelocity" label: "ahoverActuatorSetVelocity\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:110:6\n152 bytes (static)" }
+node: { title: "memset" label: "__builtin_memset\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "memset" }
+node: { title: "commanderSetSetpoint" label: "commanderSetSetpoint\n/module/src/modules/interface/commander.h:48:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorSetVelocity" targetname: "commanderSetSetpoint" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:122:3" }
+node: { title: "ahoverActuatorMotorsOff" label: "ahoverActuatorMotorsOff\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:125:6\n136 bytes (static)" }
+edge: { sourcename: "ahoverActuatorMotorsOff" targetname: "memset" }
+edge: { sourcename: "ahoverActuatorMotorsOff" targetname: "commanderSetSetpoint" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:129:3" }
+node: { title: "ahoverActuatorRelease" label: "ahoverActuatorRelease\n/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:132:6\n0 bytes (static)" }
+node: { title: "commanderRelaxPriority" label: "commanderRelaxPriority\n/module/src/modules/interface/commander.h:53:6" shape : ellipse }
+edge: { sourcename: "ahoverActuatorRelease" targetname: "commanderRelaxPriority" label: "/module/examples/app_autonomous_hover/src/ahover_actuator_flight.c:133:3" }
+}

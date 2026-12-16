@@ -1,0 +1,138 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/inspection_channel_governor_reallife.cfg" {
+overlap=false;
+subgraph "cluster_insp_governor_init" {
+	style="dashed";
+	color="black";
+	label="insp_governor_init ()";
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:47]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:59]\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:48]\ g-\>last_cmd\ =\ 0.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:67]\ return;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_insp_governor_step" {
+	style="dashed";
+	color="black";
+	label="insp_governor_step ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:6:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:17]\ _1\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:17]\ g-\>last_cmd;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:14]\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:7:4]\ o.prev_cmd\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:12]\ _2\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:12]\ p-\>alpha;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:33]\ _3\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:33]\ p-\>d_min;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:30]\ _4\ =\ margin\ -\ _3;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:44]\ _5\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:44]\ p-\>buffer;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:41]\ _6\ =\ _4\ -\ _5;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:20]\ _7\ =\ _2\ *\ _6;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:9]\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:8:4]\ o.cap\ =\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:9:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:10:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:10:6]\ if\ (valid\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:12]\ _8\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:12]\ o.cap;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:20]\ _9\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:20]\ p-\>max_rate;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:39]\ if\ (_8\ \<\ _9)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:39\ discrim\ 1]\ iftmp.0\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:34]\ o.cap;\l\
+[0:0]\ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:39\ discrim\ 2]\ iftmp.0\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:42]\ p-\>max_rate;\l\
+}"];
+
+	fn_1_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:11:9\ discrim\ 4]\ cmd\ =\ iftmp.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:17]\ _10\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:17]\ p-\>max_retreat;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:15]\ _11\ =\ -_10;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:12:8]\ if\ (cmd\ \<\ _11)\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:13:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:13:15]\ _12\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:13:15]\ p-\>max_retreat;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:13:11]\ cmd\ =\ -_12;\l\
+goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:12]\ _13\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:12]\ g-\>last_cmd;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:44]\ if\ (_13\ \<\ 0.0)\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:44\ discrim\ 1]\ iftmp.1\ =\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:33]\ g-\>last_cmd;\l\
+[0:0]\ goto\ \<bb\ 11\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:44\ discrim\ 2]\ iftmp.1\ =\ 0.0;\l\
+}"];
+
+	fn_1_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:15:9\ discrim\ 4]\ cmd\ =\ iftmp.1;\l\
+}"];
+
+	fn_1_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:17:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:17:15]\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:17:4]\ g-\>last_cmd\ =\ cmd;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:18:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:18:9]\ [/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:18:4]\ o.cmd\ =\ cmd;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:10]\ D.6328\ =\ o;\l\
+|o\ =\ \{CLOBBER(eos)\};\l\
+|[/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:19:10]\ return\ D.6328;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_3:s -> fn_1_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_3:s -> fn_1_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_4:s -> fn_1_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_5:s -> fn_1_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_6:s -> fn_1_basic_block_7:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_6:s -> fn_1_basic_block_12:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_7:s -> fn_1_basic_block_12:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_8:s -> fn_1_basic_block_9:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_8:s -> fn_1_basic_block_10:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_9:s -> fn_1_basic_block_11:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_10:s -> fn_1_basic_block_11:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_11:s -> fn_1_basic_block_12:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_12:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+}

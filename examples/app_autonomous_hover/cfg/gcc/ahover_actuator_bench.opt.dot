@@ -1,0 +1,340 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/ahover_actuator_bench.opt" {
+overlap=false;
+subgraph "cluster_ahoverActuatorName" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorName ()";
+	fn_6_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_6_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_6_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:60:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:60:10\ discrim\ 1]\ return\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:60:10]\ \"BENCH\ image\ (motors\ disabled,\ flight\ is\ simulated)\";\l\
+}"];
+
+	fn_6_basic_block_0:s -> fn_6_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_6_basic_block_2:s -> fn_6_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_6_basic_block_0:s -> fn_6_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorPeriodic" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorPeriodic ()";
+	fn_7_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_7_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_7_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:7]\ _1\ =\ supervisorIsArmed\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:6\ discrim\ 1]\ if\ (_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [33.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [67.00%]\l\
+}"];
+
+	fn_7_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:354334800\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:66:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:66:5]\ supervisorRequestArming\ (0);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5]\ \"AHOVER:\ [BENCH]\ arming\ request\ reverted:\ bench\ images\ never\ arm\\n\");\l\
+}"];
+
+	fn_7_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:16]\ simPhase.0_2\ =\ simPhase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:6]\ if\ (simPhase.0_2\ ==\ 2)\l\
+\ \ goto\ \<bb\ 5\>;\ [34.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [66.00%]\l\
+}"];
+
+	fn_7_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:365072224\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:50\ discrim\ 1]\ simPhaseStartMs.1_3\ =\ simPhaseStartMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:50\ discrim\ 1]\ _4\ =\ now_11(D)\ -\ simPhaseStartMs.1_3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:32\ discrim\ 1]\ if\ (_4\ \>\ 1999)\l\
+\ \ goto\ \<bb\ 6\>;\ [50.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [50.00%]\l\
+}"];
+
+	fn_7_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:182536112\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:71:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:71:14]\ simPhase\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:72:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:72:21]\ simPhaseStartMs\ =\ now_11(D);\l\
+}"];
+
+	fn_7_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:74:1]\ return;\l\
+}"];
+
+	fn_7_basic_block_0:s -> fn_7_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_7_basic_block_2:s -> fn_7_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[33%]"];
+	fn_7_basic_block_2:s -> fn_7_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[67%]"];
+	fn_7_basic_block_3:s -> fn_7_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_7_basic_block_4:s -> fn_7_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[34%]"];
+	fn_7_basic_block_4:s -> fn_7_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[66%]"];
+	fn_7_basic_block_5:s -> fn_7_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[50%]"];
+	fn_7_basic_block_5:s -> fn_7_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[50%]"];
+	fn_7_basic_block_6:s -> fn_7_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_7_basic_block_7:s -> fn_7_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_7_basic_block_0:s -> fn_7_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorGetStatus" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorGetStatus ()";
+	fn_8_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_8_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_8_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:18]\ _1\ =\ supervisorCanArm\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:16\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:6]\ sys_11(D)-\>canArm\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:18]\ _2\ =\ supervisorIsTumbled\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:16\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:6]\ sys_11(D)-\>tumbled\ =\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:18]\ _3\ =\ supervisorIsLocked\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:16\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:6]\ sys_11(D)-\>locked\ =\ _3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:18]\ _4\ =\ supervisorIsCrashed\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:16\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:6]\ sys_11(D)-\>crashed\ =\ _4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:14]\ simArmed.2_5\ =\ simArmed;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:14]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:6]\ sys_11(D)-\>armed\ =\ simArmed.2_5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:85:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:85:15]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:85:6]\ sys_11(D)-\>canFly\ =\ simArmed.2_5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:44]\ simPhase.4_6\ =\ simPhase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:44]\ _7\ =\ simPhase.4_6\ +\ 255;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:3]\ _8\ =\ _7\ \<=\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:17]\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:6]\ sys_11(D)-\>isFlying\ =\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:87:1]\ return;\l\
+}"];
+
+	fn_8_basic_block_0:s -> fn_8_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_8_basic_block_2:s -> fn_8_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_8_basic_block_0:s -> fn_8_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorArm" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorArm ()";
+	fn_9_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_9_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_9_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:8]\ _1\ =\ supervisorCanArm\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:6\ discrim\ 1]\ if\ (_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [48.88%]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [51.12%]\l\
+}"];
+
+	fn_9_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:524845000\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:93:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:93:12]\ simArmed\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3]\ \"AHOVER:\ [BENCH]\ would\ arm\ the\ supervisor\ now\\n\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:95:3]\ #\ DEBUG\ BEGIN_STMT\l\
+}"];
+
+	fn_9_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 4\>:\l\
+|#\ _2\ =\ PHI\ \<[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:91:12]\ _1(2),\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:95:10]\ _1(3)\>\l\
+|return\ _2;\l\
+}"];
+
+	fn_9_basic_block_0:s -> fn_9_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_9_basic_block_2:s -> fn_9_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[51%]"];
+	fn_9_basic_block_2:s -> fn_9_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[48%]"];
+	fn_9_basic_block_3:s -> fn_9_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_9_basic_block_4:s -> fn_9_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_9_basic_block_0:s -> fn_9_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorDisarm" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorDisarm ()";
+	fn_10_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_10_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_10_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741822\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:99:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:99:16]\ simPhase.5_1\ =\ simPhase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:99:6]\ if\ (simPhase.5_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 6\>;\ [34.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 3\>;\ [66.00%]\l\
+}"];
+
+	fn_10_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:708669599\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:102:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:102:7]\ simArmed.6_2\ =\ simArmed;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:102:6]\ if\ (simArmed.6_2\ !=\ 0)\l\
+\ \ goto\ \<bb\ 4\>;\ [33.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [67.00%]\l\
+}"];
+
+	fn_10_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:233860966\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5]\ \"AHOVER:\ [BENCH]\ would\ disarm\ the\ supervisor\ now\\n\");\l\
+}"];
+
+	fn_10_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:708669600\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:105:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:105:12]\ simArmed\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:106:3]\ #\ DEBUG\ BEGIN_STMT\l\
+}"];
+
+	fn_10_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 6\>:\l\
+|#\ _3\ =\ PHI\ \<[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:100:12]\ 0(2),\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:106:10]\ 1(5)\>\l\
+|return\ _3;\l\
+}"];
+
+	fn_10_basic_block_0:s -> fn_10_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_10_basic_block_2:s -> fn_10_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[34%]"];
+	fn_10_basic_block_2:s -> fn_10_basic_block_3:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[66%]"];
+	fn_10_basic_block_3:s -> fn_10_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[33%]"];
+	fn_10_basic_block_3:s -> fn_10_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[67%]"];
+	fn_10_basic_block_4:s -> fn_10_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_10_basic_block_5:s -> fn_10_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_10_basic_block_6:s -> fn_10_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_10_basic_block_0:s -> fn_10_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorHoldDisarmed" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorHoldDisarmed ()";
+	fn_11_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_11_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_11_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:111:1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:111:1]\ return;\l\
+}"];
+
+	fn_11_basic_block_0:s -> fn_11_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_11_basic_block_2:s -> fn_11_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_11_basic_block_0:s -> fn_11_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorSetVelocity" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorSetVelocity ()";
+	fn_12_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_12_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_12_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:114:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:115:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:115:7]\ simArmed.7_1\ =\ simArmed;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:115:6]\ if\ (simArmed.7_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [66.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [34.00%]\l\
+}"];
+
+	fn_12_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:708669600\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:120:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:120:16]\ simPhase.8_2\ =\ simPhase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:120:6]\ if\ (simPhase.8_2\ !=\ 1)\l\
+\ \ goto\ \<bb\ 4\>;\ [48.88%]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [51.12%]\l\
+}"];
+
+	fn_12_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:346397698\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ _3\ =\ (double)\ vx_8(D);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ _4\ =\ (double)\ vy_9(D);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ _5\ =\ (double)\ vz_10(D);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5]\ \"AHOVER:\ [BENCH]\ would\ start\ flying:\ first\ setpoint\ vx\ %.2f\ vy\ %.2f\ vz\ %.2f\ m/s\\n\",\ _3,\ _4,\ _5);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:123:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:123:14]\ simPhase\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:124:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:55:17]\ #\ DEBUG\ INLINE_ENTRY\ nowMs\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:10]\ _14\ =\ xTaskGetTickCount\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:124:21\ discrim\ 1]\ simPhaseStartMs\ =\ _14;\l\
+}"];
+
+	fn_12_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 5\>:\l\
+|return;\l\
+}"];
+
+	fn_12_basic_block_0:s -> fn_12_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_12_basic_block_2:s -> fn_12_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[34%]"];
+	fn_12_basic_block_2:s -> fn_12_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[66%]"];
+	fn_12_basic_block_3:s -> fn_12_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[48%]"];
+	fn_12_basic_block_3:s -> fn_12_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[51%]"];
+	fn_12_basic_block_4:s -> fn_12_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_12_basic_block_5:s -> fn_12_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_12_basic_block_0:s -> fn_12_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorMotorsOff" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorMotorsOff ()";
+	fn_13_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_13_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_13_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:129:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:129:16]\ simPhase.9_1\ =\ simPhase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:129:6]\ if\ (simPhase.9_1\ ==\ 1)\l\
+\ \ goto\ \<bb\ 3\>;\ [20.24%]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [79.76%]\l\
+}"];
+
+	fn_13_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:217325344\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5]\ \"AHOVER:\ [BENCH]\ would\ stop\ the\ motors\ now\\n\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:131:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:131:14]\ simPhase\ =\ 2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:132:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:55:17]\ #\ DEBUG\ INLINE_ENTRY\ nowMs\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:10]\ _7\ =\ xTaskGetTickCount\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:132:21\ discrim\ 1]\ simPhaseStartMs\ =\ _7;\l\
+}"];
+
+	fn_13_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:134:1]\ return;\l\
+}"];
+
+	fn_13_basic_block_0:s -> fn_13_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_13_basic_block_2:s -> fn_13_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[20%]"];
+	fn_13_basic_block_2:s -> fn_13_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[79%]"];
+	fn_13_basic_block_3:s -> fn_13_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_13_basic_block_4:s -> fn_13_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_13_basic_block_0:s -> fn_13_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverActuatorRelease" {
+	style="dashed";
+	color="black";
+	label="ahoverActuatorRelease ()";
+	fn_16_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_16_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_16_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|return;\l\
+}"];
+
+	fn_16_basic_block_0:s -> fn_16_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_16_basic_block_2:s -> fn_16_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_16_basic_block_0:s -> fn_16_basic_block_1:n [style="invis",constraint=true];
+}
+}

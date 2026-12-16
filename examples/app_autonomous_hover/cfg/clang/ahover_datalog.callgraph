@@ -1,0 +1,19 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: logMemGetSize ahoverRingImageSize logMemRead ahoverFlightGetState ahoverRingTouchesRecords ahoverRingReadImage ahoverDatalogInit ahoverRingInit memoryRegisterHandler ahoverDatalogStartSession ahoverRingClear ahoverDatalogStopSession ahoverDatalogIsRecording ahoverDatalogPublish ahoverRingPush ahoverDatalogGetLatest ahoverDatalogCount 
+  Function: ahoverDatalogCount calls: 
+  Function: ahoverDatalogGetLatest calls: 
+  Function: ahoverDatalogPublish calls: ahoverRingPush 
+  Function: ahoverRingPush calls: 
+  Function: ahoverDatalogIsRecording calls: 
+  Function: ahoverDatalogStopSession calls: 
+  Function: ahoverDatalogStartSession calls: ahoverRingClear 
+  Function: ahoverRingClear calls: 
+  Function: ahoverDatalogInit calls: ahoverRingInit memoryRegisterHandler 
+  Function: memoryRegisterHandler calls: 
+  Function: ahoverRingInit calls: 
+  Function: logMemRead calls: ahoverFlightGetState ahoverRingTouchesRecords ahoverRingReadImage 
+  Function: ahoverRingReadImage calls: 
+  Function: ahoverRingTouchesRecords calls: 
+  Function: ahoverFlightGetState calls: 
+  Function: logMemGetSize calls: ahoverRingImageSize 
+  Function: ahoverRingImageSize calls: 

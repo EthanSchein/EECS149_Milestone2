@@ -1,0 +1,51 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: __sincosf __sincosf_stret __sincos __sincos_stret __sincospif __sincospif_stret __sincospi __sincospi_stret ahoverStateName ahoverReasonName ahoverLimitsDefault __builtin___memset_chk __builtin_object_size ahoverClampOr ahoverLimitsApplyParams ahoverClampClearHoriz ahoverRangeRawIsValid rangeValid rangeM ahoverRangeIsClear ahoverHorizontalBlockedMask horizontalClear ahoverFlightBlockedMask ahoverClearanceReset ahoverClearanceUpdate isStale ahoverPreflightEvaluate fabsf ahoverPreflightReason ahoverMonitorReset persist ahoverMonitorUpdate sqrtf __builtin___memcpy_chk cosf ahoverFailsafeStart ahoverFailsafeStep ahoverConvergenceReset ahoverConvergenceAdd ahoverConvergenceIndex ahoverConvergenceSpanMs ahoverConvergenceSpread __builtin_nanf __builtin_huge_valf windowFull ahoverConvergenceDone ahoverConvergenceDiagnose ahoverAtRest ahoverConvergenceCauseName 
+  Function: ahoverConvergenceCauseName calls: 
+  Function: ahoverAtRest calls: fabsf fabsf fabsf fabsf fabsf rangeValid 
+  Function: ahoverConvergenceDiagnose calls: ahoverConvergenceDone windowFull ahoverConvergenceSpread ahoverConvergenceSpread ahoverConvergenceSpread 
+  Function: ahoverConvergenceDone calls: windowFull ahoverConvergenceSpread 
+  Function: windowFull calls: ahoverConvergenceSpanMs 
+  Function: ahoverConvergenceSpread calls: __builtin_nanf __builtin_huge_valf __builtin_huge_valf ahoverConvergenceIndex __builtin_nanf 
+  Function: __builtin_huge_valf calls: 
+  Function: __builtin_nanf calls: 
+  Function: ahoverConvergenceSpanMs calls: ahoverConvergenceIndex 
+  Function: ahoverConvergenceIndex calls: 
+  Function: ahoverConvergenceAdd calls: 
+  Function: ahoverConvergenceReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: ahoverFailsafeStep calls: rangeValid 
+  Function: ahoverFailsafeStart calls: __builtin___memset_chk __builtin_object_size 
+  Function: ahoverMonitorUpdate calls: sqrtf rangeValid __builtin___memcpy_chk __builtin_object_size persist isStale persist persist persist persist ahoverRangeIsClear persist persist fabsf fabsf persist sqrtf persist fabsf fabsf persist persist ahoverFlightBlockedMask rangeValid cosf cosf rangeM fabsf persist persist persist 
+  Function: cosf calls: 
+  Function: __builtin___memcpy_chk calls: 
+  Function: sqrtf calls: 
+  Function: persist calls: 
+  Function: ahoverMonitorReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: ahoverPreflightReason calls: 
+  Function: ahoverPreflightEvaluate calls: isStale fabsf fabsf rangeValid rangeM horizontalClear ahoverRangeIsClear fabsf fabsf 
+  Function: fabsf calls: 
+  Function: isStale calls: 
+  Function: ahoverClearanceUpdate calls: ahoverHorizontalBlockedMask ahoverRangeIsClear 
+  Function: ahoverClearanceReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: ahoverFlightBlockedMask calls: ahoverRangeIsClear ahoverRangeIsClear ahoverRangeIsClear 
+  Function: horizontalClear calls: ahoverHorizontalBlockedMask 
+  Function: ahoverHorizontalBlockedMask calls: ahoverRangeIsClear 
+  Function: ahoverRangeIsClear calls: rangeValid rangeM 
+  Function: rangeM calls: 
+  Function: rangeValid calls: 
+  Function: ahoverRangeRawIsValid calls: 
+  Function: ahoverLimitsApplyParams calls: ahoverClampOr ahoverClampClearHoriz ahoverClampOr ahoverClampOr 
+  Function: ahoverClampClearHoriz calls: ahoverClampOr 
+  Function: ahoverClampOr calls: 
+  Function: ahoverLimitsDefault calls: __builtin___memset_chk __builtin_object_size 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: ahoverReasonName calls: 
+  Function: ahoverStateName calls: 
+  Function: __sincospi calls: __sincospi_stret 
+  Function: __sincospi_stret calls: 
+  Function: __sincospif calls: __sincospif_stret 
+  Function: __sincospif_stret calls: 
+  Function: __sincos calls: __sincos_stret 
+  Function: __sincos_stret calls: 
+  Function: __sincosf calls: __sincosf_stret 
+  Function: __sincosf_stret calls: 

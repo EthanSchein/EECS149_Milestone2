@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" font-family="Helvetica, Arial, sans-serif">
+  <!-- Poster version of drone_fsm.svg: every state kept, guards replaced by short descriptions.
+       Exact guards and source lines: FSM.md and edges.csv in this folder. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937"/>
+    </marker>
+    <style>
+      .e { fill: none; stroke: #1f2937; stroke-width: 1.4; marker-end: url(#a); }
+      .l { font-size: 11px; fill: #374151; }
+      .n { font-size: 13px; font-weight: bold; text-anchor: middle; dominant-baseline: central; }
+      .o { fill: #eef2ff; stroke: #1e3a8a; stroke-width: 1.5; }
+      .i { fill: #ecfdf5; stroke: #166534; stroke-width: 1.5; }
+      .f { fill: #fee2e2; stroke: #991b1b; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <!-- ===== outer states ===== -->
+  <circle cx="14" cy="60" r="5" fill="#1f2937"/>
+  <path d="M19 60 H38" class="e"/>
+  <rect x="40" y="40" width="120" height="40" rx="9" class="o"/><text x="100" y="60" class="n">INIT</text>
+  <rect x="250" y="40" width="120" height="40" rx="9" class="o"/><text x="310" y="60" class="n">IDLE</text>
+  <rect x="460" y="40" width="120" height="40" rx="9" class="o"/><text x="520" y="60" class="n">PREFLIGHT</text>
+  <rect x="740" y="40" width="120" height="40" rx="9" class="f"/>
+  <rect x="744" y="44" width="112" height="32" rx="7" fill="none" stroke="#991b1b"/>
+  <text x="800" y="60" class="n">FAULT</text>
+  <rect x="740" y="300" width="120" height="40" rx="9" class="o"/><text x="800" y="320" class="n">TOUCHDOWN</text>
+  <rect x="740" y="440" width="120" height="40" rx="9" class="o"/><text x="800" y="460" class="n">DONE</text>
+
+  <!-- outer transitions -->
+  <path d="M160 60 H248" class="e"/><text x="204" y="53" class="l" text-anchor="middle">sensors ready</text>
+  <path d="M370 53 H458" class="e"/><text x="414" y="46" class="l" text-anchor="middle">START</text>
+  <path d="M460 67 H372" class="e"/><text x="414" y="81" class="l" text-anchor="middle">abort / check fails</text>
+  <path d="M100 40 V20 H800 V38" class="e"/><text x="680" y="15" class="l" text-anchor="middle">missing deck / bad setup</text>
+  <path d="M520 80 V118" class="e"/><text x="528" y="104" class="l">armed</text>
+  <path d="M650 150 L758 82" class="e"/><text x="712" y="135" class="l">crash / e-stop</text>
+  <path d="M650 310 H738" class="e"/><text x="694" y="289" class="l" text-anchor="middle">software froze,</text><text x="694" y="303" class="l" text-anchor="middle">backup lands it</text>
+  <path d="M440 458 H700 V330 H738" class="e"/><text x="560" y="451" class="l" text-anchor="middle">down, motors off</text>
+  <path d="M820 300 V82" class="e"/><text x="828" y="190" class="l">crash /</text><text x="828" y="204" class="l">6 s timeout</text>
+  <path d="M800 340 V438" class="e"/><text x="808" y="393" class="l">disarmed</text>
+  <path d="M800 480 V545 H15 V100 H290 V82" class="e"/>
+
+  <!-- ===== FLIGHT, refined by the core's modes ===== -->
+  <rect x="30" y="120" width="620" height="400" rx="14" fill="#f7fdf9" stroke="#15803d" stroke-width="2"/>
+  <text x="46" y="142" font-size="14" font-weight="bold" fill="#14532d">FLIGHT</text>
+  <text x="104" y="142" font-size="11" fill="#14532d">the core flies the mission</text>
+  <rect x="48" y="163" width="557" height="172" rx="10" fill="none" stroke="#9ca3af" stroke-dasharray="5 4"/>
+  <text x="598" y="329" font-size="10" font-style="italic" fill="#6b7280" text-anchor="end">airborne</text>
+
+  <circle cx="115" cy="155" r="4" fill="#1f2937"/>
+  <path d="M115 159 V173" class="e"/>
+  <rect x="60" y="175" width="110" height="36" rx="8" class="i"/><text x="115" y="193" class="n">TAKEOFF</text>
+  <rect x="270" y="175" width="110" height="36" rx="8" class="i"/><text x="325" y="193" class="n">GOVERNED</text>
+  <rect x="480" y="175" width="110" height="36" rx="8" class="i"/><text x="535" y="193" class="n">DONE</text>
+  <rect x="175" y="285" width="110" height="36" rx="8" class="i"/><text x="230" y="303" class="n">RETREAT</text>
+  <rect x="400" y="285" width="110" height="36" rx="8" class="i"/><text x="455" y="303" class="n">HOVER</text>
+  <rect x="60" y="440" width="110" height="36" rx="8" class="f"/>
+  <rect x="64" y="444" width="102" height="28" rx="6" fill="none" stroke="#991b1b"/>
+  <text x="115" y="458" class="n">REFUSED</text>
+  <rect x="330" y="440" width="110" height="36" rx="8" class="f"/>
+  <rect x="334" y="444" width="102" height="28" rx="6" fill="none" stroke="#991b1b"/>
+  <text x="385" y="458" class="n">LAND</text>
+
+  <!-- inner transitions -->
+  <path d="M170 193 H268" class="e"/><text x="219" y="186" class="l" text-anchor="middle">room to fly</text>
+  <path d="M380 193 H478" class="e"/><text x="429" y="186" class="l" text-anchor="middle">reached end</text>
+  <path d="M295 211 L218 283" class="e"/><text x="243" y="240" class="l" text-anchor="end">too close</text>
+  <path d="M248 285 L320 213" class="e"/><text x="292" y="264" class="l">clear</text>
+  <path d="M345 211 L424 283" class="e"/><text x="380" y="262" class="l" text-anchor="end">blind</text>
+  <path d="M285 303 H398" class="e"/><text x="342" y="296" class="l" text-anchor="middle">blind</text>
+  <path d="M458 285 Q446 232 382 207" class="e"/><text x="452" y="243" class="l">sees again</text>
+  <path d="M530 211 L492 283" class="e"/><text x="517" y="256" class="l">blind</text>
+  <path d="M115 211 V438" class="e"/><text x="123" y="390" class="l">at height,</text><text x="123" y="404" class="l">no room</text>
+  <path d="M385 335 V438" class="e" stroke-width="2"/>
+  <text x="393" y="380" class="l">safety trip, low battery, LAND</text>
+  <text x="393" y="394" class="l">command, time up, blind too long</text>
+</svg>

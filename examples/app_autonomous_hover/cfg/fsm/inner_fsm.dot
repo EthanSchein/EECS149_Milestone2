@@ -1,0 +1,39 @@
+digraph inner_fsm {
+  graph [fontname="Helvetica", fontsize=11, rankdir=TB, compound=true, nodesep=0.45, ranksep=0.7,
+         newrank=true, labelloc=t, label=<<b>Inner machine: the core's modes during FLIGHT (inspection_drone_reallife.c)</b><br/><font point-size="10">flight image · one reaction every 100 ms · edges: guard / action · ids from layer3/transitions.csv · <font color="#c0262d">red: no host test runs it</font> (dashed red: some of the grouped ids)</font>>];
+  node  [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", color="#374151",
+         penwidth=1.2, margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=10, color="#1f2937", arrowsize=0.8];
+
+  inner_init [shape=point, width=0.12, color="#111827"];
+  TAKEOFF [label=<<b>TAKEOFF</b><br/><font point-size="9">climb at takeoff_rate</font>>, fillcolor="#ecfdf5"];
+  GOVERNED [label=<<b>GOVERNED</b><br/><font point-size="9">cruise 0.2 m/s along the wall;<br/>governors hold 0.5 m standoff</font>>, fillcolor="#ecfdf5"];
+  RETREAT [label=<<b>RETREAT</b><br/><font point-size="9">back away on the<br/>too-close channel</font>>, fillcolor="#ecfdf5"];
+  HOVER [label=<<b>HOVER</b><br/><font point-size="9">blind: hold, back off<br/>a surface last seen close</font>>, fillcolor="#ecfdf5"];
+  IDONE [label=<<b>DONE</b><br/><font point-size="9">hold at x = end_x</font>>, fillcolor="#ecfdf5"];
+  LAND [label=<<b>LAND</b><br/><font point-size="9">slow descent;<br/>motors_off when down</font>>, fillcolor="#fde8e8", peripheries=2];
+  REFUSED [label=<<b>REFUSED</b><br/><font point-size="9">A9 failed: descends<br/>like LAND</font>>, fillcolor="#fde8e8", peripheries=2];
+  subgraph cluster_airborne {
+    label=<<font point-size="10"><i>airborne modes</i></font>>; style="dashed,rounded"; color="#9ca3af"; labeljust=l;
+    TAKEOFF; GOVERNED; RETREAT; HOVER; IDONE;
+  }
+  inner_init -> TAKEOFF;
+  TAKEOFF -> GOVERNED [label=<<font point-size="9"><font color="#6b7280">C3</font></font><br/>floor ≥ 0.8 m ∧ A9 ok<br/>(wall ≥ 0.5 m, floor ≥ D_free)<br/><i>/ a9_checked</i>>, color="#1f2937", style=solid];
+  TAKEOFF -> REFUSED [label=<<font point-size="9"><font color="#6b7280">C4</font></font><br/>floor ≥ 0.8 m ∧ ¬A9<br/><i>/ a9_checked</i>>, color="#1f2937", style=solid];
+  TAKEOFF -> LAND [label=<<font point-size="9"><font color="#6b7280">C2</font> <font color="#6b7280">P5</font></font><br/>floor invalid &gt; 3 steps<br/>∨ takeoff &gt; 5.7 s>, color="#1f2937", style=solid];
+  GOVERNED -> HOVER [label=<<font point-size="9"><font color="#6b7280">C5</font></font><br/>1: a channel invalid &gt; 3 steps>, color="#1f2937", style=solid];
+  GOVERNED -> RETREAT [label=<<font point-size="9"><font color="#6b7280">C6</font></font><br/>2: margin ≤ d_min + ε>, color="#1f2937", style=solid];
+  GOVERNED -> IDONE [label=<<font point-size="9"><font color="#6b7280">C7</font></font><br/>3: x ≥ end_x (1.5 m)<br/><i>/ done_x := x</i>>, color="#1f2937", style=solid];
+  GOVERNED -> LAND [label=<<font point-size="9"><font color="#6b7280">P7</font> <font color="#6b7280">P9</font> <font color="#6b7280">P10</font></font><br/>G5 ∨ G1c/G2c ∨ GL1 &gt; 50 ms ∨ GL2 &gt; 150 ms<br/><i>/ hold zero velocity this step</i>>, color="#1f2937", style=solid];
+  RETREAT -> HOVER [label=<<font point-size="9"><font color="#c0262d"><b>C8</b></font></font><br/>1: a channel invalid &gt; 3 steps>, color="#c0262d", style=solid];
+  RETREAT -> GOVERNED [label=<<font point-size="9"><font color="#6b7280">C9</font></font><br/>2: both margins ≥ 0.4 m>, color="#1f2937", style=solid];
+  RETREAT -> LAND [label=<<font point-size="9"><font color="#6b7280">P8</font></font><br/>retreat &gt; 3 s ∨ clearance<br/>broken while not retreating>, color="#1f2937", style=solid];
+  HOVER -> GOVERNED [label=<<font point-size="9"><font color="#6b7280">C10</font></font><br/>1: both channels valid>, color="#1f2937", style=solid];
+  HOVER -> LAND [label=<<font point-size="9"><font color="#6b7280">C11</font></font><br/>2: blind &gt; 2 s>, color="#1f2937", style=solid];
+  IDONE -> HOVER [label=<<font point-size="9"><font color="#6b7280">C12</font></font><br/>a channel invalid &gt; 3 steps>, color="#1f2937", style=solid];
+  IDONE -> LAND [label=<<font point-size="9"><font color="#6b7280">P11</font></font><br/>held 2 s>, color="#1f2937", style=solid];
+  GOVERNED -> LAND [ltail=cluster_airborne, label=<<font point-size="9"><font color="#6b7280">C1</font> <font color="#6b7280">P1</font> <font color="#6b7280">P2</font> <font color="#6b7280">P3</font> <font color="#c0262d"><b>P4</b></font> <font color="#c0262d"><b>P6</b></font> <font color="#6b7280">P12</font> <font color="#6b7280">P13</font></font><br/>A6 (vbat &lt; 3.2 V ∨ flow quality low) ∨ envelope trip<br/>∨ operator LAND ∨ estimator/controller switched<br/>∨ mission 25 s ∨ 60 s cap ∨ output not finite>, color="#c0262d", fontcolor="#1f2937", style=dashed, penwidth=1.6];
+  {rank=same; LAND; REFUSED;}
+  exit [shape=plaintext, label=<<font point-size="10">motors_off → outer FLIGHT → TOUCHDOWN (T27)</font>>];
+  LAND -> exit [style=dotted, arrowhead=none]; REFUSED -> exit [style=dotted, arrowhead=none];
+}

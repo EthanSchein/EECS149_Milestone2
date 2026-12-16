@@ -1,0 +1,19 @@
+digraph "ahoverSensorTask" {
+  label="ahoverSensorTask  (GCC 14.2.1 GIMPLE CFG, flight-image flags)\nred: loop back edge   orange: block calls the firmware   dashed: exceptional/abnormal";
+  labelloc=t; node [shape=box, fontname="Helvetica", fontsize=9];
+  fn_152_basic_block_4 [label="bb 4\nL273-274\ncalls: vTaskDelay", style=filled, fillcolor="#fbd7a8"];
+  fn_152_basic_block_6 [label="bb 6\nL280-301\ncalls: vTaskDelayUntil", style=filled, fillcolor="#fbd7a8"];
+  fn_152_basic_block_0 [label="ENTRY", shape=Mdiamond];
+  fn_152_basic_block_1 [label="EXIT", shape=doublecircle];
+  fn_152_basic_block_2 [label="bb 2\nL266-271\nif (_3 != 0)"];
+  fn_152_basic_block_3 [label="bb 3\nL272\ncalls: eprintf", style=filled, fillcolor="#fbd7a8"];
+  fn_152_basic_block_5 [label="bb 5\nL278-279\ncalls: xTaskGetTickCount", style=filled, fillcolor="#fbd7a8"];
+  fn_152_basic_block_0 -> fn_152_basic_block_2 [];
+  fn_152_basic_block_2 -> fn_152_basic_block_3 [];
+  fn_152_basic_block_2 -> fn_152_basic_block_5 [];
+  fn_152_basic_block_3 -> fn_152_basic_block_4 [];
+  fn_152_basic_block_4 -> fn_152_basic_block_4 [color=red, penwidth=2, style=dashed];
+  fn_152_basic_block_5 -> fn_152_basic_block_6 [];
+  fn_152_basic_block_6 -> fn_152_basic_block_6 [color=red, penwidth=2, style=dashed];
+  fn_152_basic_block_0 -> fn_152_basic_block_1 [];
+}

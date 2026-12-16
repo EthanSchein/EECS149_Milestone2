@@ -1,0 +1,292 @@
+
+;; Function ahoverActuatorName (ahoverActuatorName, funcdef_no=6, decl_uid=6385, cgraph_uid=7, symbol_order=9)
+
+__attribute__((returns_nonnull))
+const char * ahoverActuatorName ()
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:60:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:60:10 discrim 1] return [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:60:10] "BENCH image (motors disabled, flight is simulated)";
+
+}
+
+
+
+;; Function ahoverActuatorPeriodic (ahoverActuatorPeriodic, funcdef_no=7, decl_uid=6387, cgraph_uid=8, symbol_order=10)
+
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+void ahoverActuatorPeriodic (uint32_t now)
+{
+  _Bool _1;
+  <unnamed type> simPhase.0_2;
+  long unsigned int simPhaseStartMs.1_3;
+  long unsigned int _4;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:7] _1 = supervisorIsArmed ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:65:6 discrim 1] if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:66:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:66:5] supervisorRequestArming (0);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5] eprintf ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5] consolePutchar, [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:67:5] "AHOVER: [BENCH] arming request reverted: bench images never arm\n");
+
+  <bb 4> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:16] simPhase.0_2 = simPhase;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:6] if (simPhase.0_2 == 2)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 7>; [66.00%]
+
+  <bb 5> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:50 discrim 1] simPhaseStartMs.1_3 = simPhaseStartMs;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:50 discrim 1] _4 = now_11(D) - simPhaseStartMs.1_3;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:70:32 discrim 1] if (_4 > 1999)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 6> [local count: 182536112]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:71:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:71:14] simPhase = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:72:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:72:21] simPhaseStartMs = now_11(D);
+
+  <bb 7> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:74:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorGetStatus (ahoverActuatorGetStatus, funcdef_no=8, decl_uid=6389, cgraph_uid=9, symbol_order=11)
+
+void ahoverActuatorGetStatus (struct ahoverSystemStatus_t * sys)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  _Bool simArmed.2_5;
+  <unnamed type> simPhase.4_6;
+  unsigned char _7;
+  _Bool _8;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:18] _1 = supervisorCanArm ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:16 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:78:6] sys_11(D)->canArm = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:18] _2 = supervisorIsTumbled ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:16 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:79:6] sys_11(D)->tumbled = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:18] _3 = supervisorIsLocked ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:16 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:80:6] sys_11(D)->locked = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:18] _4 = supervisorIsCrashed ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:16 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:81:6] sys_11(D)->crashed = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:14] simArmed.2_5 = simArmed;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:14] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:84:6] sys_11(D)->armed = simArmed.2_5;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:85:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:85:15] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:85:6] sys_11(D)->canFly = simArmed.2_5;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:44] simPhase.4_6 = simPhase;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:44] _7 = simPhase.4_6 + 255;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:3] _8 = _7 <= 1;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:17] [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:86:6] sys_11(D)->isFlying = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:87:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorArm (ahoverActuatorArm, funcdef_no=9, decl_uid=6391, cgraph_uid=10, symbol_order=12)
+
+Removing basic block 5
+_Bool ahoverActuatorArm ()
+{
+  _Bool _1;
+  _Bool _2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:8] _1 = supervisorCanArm ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:90:6 discrim 1] if (_1 != 0)
+    goto <bb 3>; [48.88%]
+  else
+    goto <bb 4>; [51.12%]
+
+  <bb 3> [local count: 524845000]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:93:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:93:12] simArmed = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3] eprintf ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3] consolePutchar, [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:94:3] "AHOVER: [BENCH] would arm the supervisor now\n");
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:95:3] # DEBUG BEGIN_STMT
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:91:12] _1(2), [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:95:10] _1(3)>
+  return _2;
+
+}
+
+
+
+;; Function ahoverActuatorDisarm (ahoverActuatorDisarm, funcdef_no=10, decl_uid=6393, cgraph_uid=11, symbol_order=13)
+
+Removing basic block 7
+Removing basic block 8
+_Bool ahoverActuatorDisarm ()
+{
+  <unnamed type> simPhase.5_1;
+  _Bool simArmed.6_2;
+  _Bool _3;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:99:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:99:16] simPhase.5_1 = simPhase;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:99:6] if (simPhase.5_1 != 0)
+    goto <bb 6>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669599]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:102:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:102:7] simArmed.6_2 = simArmed;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:102:6] if (simArmed.6_2 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 233860966]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5] eprintf ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5] consolePutchar, [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:103:5] "AHOVER: [BENCH] would disarm the supervisor now\n");
+
+  <bb 5> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:105:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:105:12] simArmed = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:106:3] # DEBUG BEGIN_STMT
+
+  <bb 6> [local count: 1073741824]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:100:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:106:10] 1(5)>
+  return _3;
+
+}
+
+
+
+;; Function ahoverActuatorHoldDisarmed (ahoverActuatorHoldDisarmed, funcdef_no=11, decl_uid=6395, cgraph_uid=12, symbol_order=14)
+
+void ahoverActuatorHoldDisarmed ()
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:111:1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:111:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorSetVelocity (ahoverActuatorSetVelocity, funcdef_no=12, decl_uid=6400, cgraph_uid=13, symbol_order=15)
+
+Removing basic block 6
+Removing basic block 7
+void ahoverActuatorSetVelocity (float vx, float vy, float vz, float yawRateDps)
+{
+  _Bool simArmed.7_1;
+  <unnamed type> simPhase.8_2;
+  double _3;
+  double _4;
+  double _5;
+  long unsigned int _14;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:114:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:115:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:115:7] simArmed.7_1 = simArmed;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:115:6] if (simArmed.7_1 != 0)
+    goto <bb 3>; [66.00%]
+  else
+    goto <bb 5>; [34.00%]
+
+  <bb 3> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:120:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:120:16] simPhase.8_2 = simPhase;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:120:6] if (simPhase.8_2 != 1)
+    goto <bb 4>; [48.88%]
+  else
+    goto <bb 5>; [51.12%]
+
+  <bb 4> [local count: 346397698]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] _3 = (double) vx_8(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] _4 = (double) vy_9(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] _5 = (double) vz_10(D);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] eprintf ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] consolePutchar, [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:121:5] "AHOVER: [BENCH] would start flying: first setpoint vx %.2f vy %.2f vz %.2f m/s\n", _3, _4, _5);
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:123:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:123:14] simPhase = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:124:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:55:17] # DEBUG INLINE_ENTRY nowMs
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:10] _14 = xTaskGetTickCount ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:124:21 discrim 1] simPhaseStartMs = _14;
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function ahoverActuatorMotorsOff (ahoverActuatorMotorsOff, funcdef_no=13, decl_uid=6402, cgraph_uid=14, symbol_order=16)
+
+Removing basic block 5
+void ahoverActuatorMotorsOff ()
+{
+  <unnamed type> simPhase.9_1;
+  long unsigned int _7;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:129:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:129:16] simPhase.9_1 = simPhase;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:129:6] if (simPhase.9_1 == 1)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5] eprintf ([/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5] consolePutchar, [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:130:5] "AHOVER: [BENCH] would stop the motors now\n");
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:131:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:131:14] simPhase = 2;
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:132:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:55:17] # DEBUG INLINE_ENTRY nowMs
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:56:10] _7 = xTaskGetTickCount ();
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:132:21 discrim 1] simPhaseStartMs = _7;
+
+  <bb 4> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:134:1] return;
+
+}
+
+
+
+;; Function ahoverActuatorRelease (ahoverActuatorRelease, funcdef_no=16, decl_uid=6404, cgraph_uid=15, symbol_order=17)
+
+void ahoverActuatorRelease ()
+{
+  <bb 2> [local count: 1073741824]:
+  return;
+
+}
+
+

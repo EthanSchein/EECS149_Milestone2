@@ -1,0 +1,39 @@
+digraph tasks {
+  label="Inter-task and timing graph, flight image (FreeRTOS 1 kHz tick, preemptive, time-sliced)\nPriorities from src/config/config.h and src/ahover_config.h. Plain arrows: data or wake-ups. Bold: the control path.";
+  labelloc=t; rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=8];
+  subgraph cluster_app { label="App Layer (this app)"; style=rounded;
+    SENS [shape=box, style=filled, fillcolor="#fde2c4", label="AHV-SENS  prio 2, stack 400 w\nvTaskDelayUntil 100 ms\nacquire() -> snapshot\nnotify FLT; watchdog + failsafe lander"];
+    FLT  [shape=box, style=filled, fillcolor="#fde2c4", label="AHV-FLT  prio 2, stack 800 w\nulTaskNotifyTake(150 ms)\nflightTaskCycle: envelope -> insp_step -> responses -> setpoint"];
+    LINK [shape=box, style=filled, fillcolor="#fff2b3", label="AHV-LINK  prio 1, stack 300 w\nappchannelReceive(1000 ms)\nSTATUS INSP LIVE RANGES LAND START"];
+    snap [shape=cylinder, label="latest snapshot\nsnapLock (mutex, prio inheritance)\nheld: one struct copy + rangestats update"];
+    dlog [shape=cylinder, label="datalog ring\nmutex: one 72-B record copy"];
+    startslot [shape=cylinder, label="START slot\ntaskENTER_CRITICAL"];
+    landp [shape=cylinder, label="ahoverParams.land\n(uint8, no lock)"];
+    hb [shape=cylinder, label="heartbeat\n(volatile u32)"];
+  }
+  subgraph cluster_fw { label="firmware"; style=rounded;
+    STAB [shape=box, style=filled, fillcolor="#dde8f7", label="stabilizer  prio 5, 1 kHz\nKalman state -> commander -> supervisor -> PID 500/100 Hz -> motors"];
+    KAL [shape=box, style=filled, fillcolor="#dde8f7", label="Kalman task  prio 2\n(time-sliced with SENS, FLT)"];
+    CMD [shape=cylinder, label="commander setpoint\n(queue overwrite, priority EXTRX)"];
+    SUP [shape=box, style=filled, fillcolor="#dde8f7", label="supervisor\ntumble; setpoint age > 0.5 s warn, > 2 s shutdown;\nCRTP e-stop; assertFail -> motorsStop, reset"];
+    DRV [shape=box, style=filled, fillcolor="#dde8f7", label="multiranger / flow / ToF drivers  prio 2-3\npublish ranges + timestamps"];
+    PARAM [shape=box, style=filled, fillcolor="#dde8f7", label="CRTP rx prio 2, param/mem tasks prio 1\nsyslink prio 3 (BLE via nRF51)"];
+  }
+  DRV -> SENS [label="log vars, 25-100 ms"];
+  SENS -> snap [label="write, every 100 ms"];
+  snap -> FLT [label="copy at cycle start"];
+  SENS -> FLT [label="xTaskNotifyGive\n(GL1: acquisition -> decision <= 50 ms)", style=bold];
+  FLT -> hb [label="++ per cycle"];
+  hb -> SENS [label="watchdog: no change > 350 ms in FLIGHT\n-> failsafe descent from SENS"];
+  SENS -> CMD [label="failsafe only:\nSetVelocity / MotorsOff", style=dashed, color=red];
+  FLT -> CMD [label="one setpoint per cycle\n(GL2: publication -> decision <= 150 ms)", style=bold];
+  CMD -> STAB [style=bold];
+  STAB -> SUP; SUP -> FLT [label="canFly/tumbled/locked\nread each cycle", style=dashed];
+  KAL -> STAB [label="state"];
+  KAL -> SENS [label="estimate via log vars"];
+  FLT -> dlog [label="1 record / cycle"]; dlog -> LINK [label="LIVE / download"];
+  snap -> LINK [label="RANGES (copy)"];
+  PARAM -> LINK [label="app channel packets"];
+  LINK -> startslot [label="post START"]; startslot -> FLT [label="decided next cycle\n(expires after 500 ms)"];
+  LINK -> landp [label="LAND: land = 1"]; PARAM -> landp [label="param write ahover.land"]; landp -> FLT [label="read + cleared in the cycle"];
+}

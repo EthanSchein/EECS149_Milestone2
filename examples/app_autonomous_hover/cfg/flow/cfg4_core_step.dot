@@ -1,0 +1,103 @@
+// CFG 4: insp_step() in src/inspection/inspection_drone_reallife.c (the core). Hand-curated: main statements only.
+digraph cfg4 {
+  graph [fontname="Helvetica-Bold", fontsize=18, labelloc=t, nodesep=0.3, ranksep=0.42,
+         label="CFG 4: insp_step(): one step of the core (perception, governors, monitors, mode logic, actuation)\n\n"];
+  node  [shape=box, fontname="Menlo", fontsize=10, color="#4a6fa5", penwidth=1.2, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.7];
+
+  entry [label="insp_step(d, in, out)", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+  ret   [label="return", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+
+  p_per [label="Perception:\ltilt_ok = |roll|,|pitch| ≤ θmax  (wall also |yaw| ≤ ψmax);\lrw, rf = insp_ranger_step(...);   // valid / stale readings\lwall, floor = insp_margin_step(...);   // margins, tilt-corrected\lupdate invalid_steps counters;\l"];
+  p_gov [label="Governors (always run):\lwall_gov, floor_gov = insp_governor_step(...);\l"];
+  d_mon [label="mode ∈ {GOVERNED,\nRETREAT}?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  m_on  [label="insp_monitor_step(wall), (floor);\l// G-contracts judged\l"];
+  m_off [label="insp_monitor_pause(wall), (floor);\l"];
+  p_a6  [label="airborne = ¬TAKEOFF ∨ floor > 0.1 m;\lflow_low_steps = squal < q_min ? +1 : 0;\l"];
+  d_a6  [label="¬landing ∧ (airborne ∧\nvbat < 3.2 V ∨ flow low\n≥ q_steps)?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  s_a6  [label="a6_violated = true;\lset_mode(LAND);   // A6\l"];
+  p_fl  [label="too_close = margin ≤ d_min + ε;\llost = a channel invalid > 3 steps;\l"];
+  sw    [label="switch\n(mode)", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+
+  // TAKEOFF
+  t_d1 [label="TAKEOFF:\nfloor invalid\n> 3 steps?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  t_l  [label="set_mode(LAND);\l"];
+  t_d2 [label="floor ≥\ntakeoff height\n(0.8 m)?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  t_a9 [label="a9_ok = wall ≥ 0.5 m ∧ floor ≥ D_free;\l"];
+  t_d3 [label="a9_ok?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  t_g  [label="set_mode(GOVERNED);\l"];
+  t_r  [label="set_mode(REFUSED);\l"];
+
+  // GOVERNED
+  g_d1 [label="GOVERNED:\nlost?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  g_h  [label="set_mode(HOVER);\l"];
+  g_d2 [label="too close?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  g_r  [label="set_mode(RETREAT);\l"];
+  g_d3 [label="x ≥ end_x\n(1.5 m)?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  g_dn [label="done_x = x;\lset_mode(DONE);\l"];
+
+  // RETREAT
+  r_d1 [label="RETREAT:\nlost?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  r_h  [label="set_mode(HOVER);\l"];
+  r_d2 [label="both valid ∧\nmargins ≥ 0.4 m?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  r_g  [label="set_mode(GOVERNED);\l"];
+
+  // HOVER
+  h_d1 [label="HOVER:\nboth valid?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  h_g  [label="set_mode(GOVERNED);\l"];
+  h_d2 [label="blind > 2 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  h_l  [label="set_mode(LAND);\l"];
+
+  // DONE
+  n_d1 [label="DONE:\nlost?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  n_h  [label="set_mode(HOVER);\l"];
+
+  ll   [label="LAND / REFUSED:\l(no exits)\l"];
+
+  join [label="if not landing: land_wall = last wall margin;\l"];
+  act  [label="Actuation, one velocity command per mode:\lTAKEOFF   (0, 0, climb)\lGOVERNED  (cruise, wall_gov, floor_gov)\lRETREAT   (cruise, back off the close channel)\lHOVER     (0, back off surfaces last seen close)\lDONE      (hold x at done_x, governors)\lLAND/REF. (0, keep wall distance, descend)\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  d_ld [label="mode ∈ {LAND,\nREFUSED}?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  d_dn [label="floor ≤ cutoff 3 steps ∨\nstill 10 steps after 8 s?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  s_off [label="motors_stopped = true;\l"];
+  s_out [label="out.motors_off = motors_stopped;\l"];
+  d_g6 [label="mode ∈ {GOVERNED,\nRETREAT}?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  s_g6 [label="insp_monitor_track(...);   // G6\l"];
+
+  entry -> p_per -> p_gov -> d_mon;
+  d_mon -> m_on [label="T"];  d_mon -> m_off [label="F"];
+  m_on -> p_a6;  m_off -> p_a6;  p_a6 -> d_a6;
+  d_a6 -> s_a6 [label="T"];  d_a6 -> p_fl [label="F"];  s_a6 -> p_fl;
+  p_fl -> sw;
+
+  sw -> t_d1 [label="TAKEOFF"];
+  t_d1 -> t_l [label="T"];  t_d1 -> t_d2 [label="F"];
+  t_d2 -> t_a9 [label="T"];  t_d2 -> join [label="F"];
+  t_a9 -> t_d3;  t_d3 -> t_g [label="T"];  t_d3 -> t_r [label="F"];
+  t_l -> join;  t_g -> join;  t_r -> join;
+
+  sw -> g_d1 [label="GOVERNED"];
+  g_d1 -> g_h [label="T"];  g_d1 -> g_d2 [label="F"];
+  g_d2 -> g_r [label="T"];  g_d2 -> g_d3 [label="F"];
+  g_d3 -> g_dn [label="T"]; g_d3 -> join [label="F"];
+  g_h -> join;  g_r -> join;  g_dn -> join;
+
+  sw -> r_d1 [label="RETREAT"];
+  r_d1 -> r_h [label="T"];  r_d1 -> r_d2 [label="F"];
+  r_d2 -> r_g [label="T"];  r_d2 -> join [label="F"];
+  r_h -> join;  r_g -> join;
+
+  sw -> h_d1 [label="HOVER"];
+  h_d1 -> h_g [label="T"];  h_d1 -> h_d2 [label="F"];
+  h_d2 -> h_l [label="T"];  h_d2 -> join [label="F"];
+  h_g -> join;  h_l -> join;
+
+  sw -> n_d1 [label="DONE"];
+  n_d1 -> n_h [label="T"];  n_d1 -> join [label="F"];  n_h -> join;
+
+  sw -> ll [label="LAND /\nREFUSED"];  ll -> join;
+
+  join -> act -> d_ld;
+  d_ld -> d_dn [label="T"];  d_ld -> d_g6 [label="F"];
+  d_dn -> s_off [label="T"];  d_dn -> s_out [label="F"];  s_off -> s_out;  s_out -> d_g6;
+  d_g6 -> s_g6 [label="T"];  d_g6 -> ret [label="F"];  s_g6 -> ret;
+}

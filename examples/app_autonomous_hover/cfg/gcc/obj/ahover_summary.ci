@@ -1,0 +1,22 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_summary.c"
+node: { title: "ahoverSummaryLoad" label: "ahoverSummaryLoad\n/module/examples/app_autonomous_hover/src/ahover_summary.c:87:6\n40 bytes (static)" }
+node: { title: "storageFetch" label: "storageFetch\n/module/src/hal/interface/storage.h:78:8" shape : ellipse }
+edge: { sourcename: "ahoverSummaryLoad" targetname: "storageFetch" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:89:20" }
+node: { title: "ahoverSummaryFlightStart" label: "ahoverSummaryFlightStart\n/module/examples/app_autonomous_hover/src/ahover_summary.c:96:6\n0 bytes (static)" }
+node: { title: "ahoverSummaryUpdate" label: "ahoverSummaryUpdate\n/module/examples/app_autonomous_hover/src/ahover_summary.c:113:6\n16 bytes (static)" }
+node: { title: "fmaxf" label: "fmaxf\n/usr/include/newlib/math.h:413:14" shape : ellipse }
+edge: { sourcename: "ahoverSummaryUpdate" targetname: "fmaxf" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:117:10" }
+node: { title: "fminf" label: "fminf\n/usr/include/newlib/math.h:414:14" shape : ellipse }
+edge: { sourcename: "ahoverSummaryUpdate" targetname: "fminf" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:119:15" }
+edge: { sourcename: "ahoverSummaryUpdate" targetname: "fmaxf" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:123:14" }
+edge: { sourcename: "ahoverSummaryUpdate" targetname: "fmaxf" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:124:13" }
+edge: { sourcename: "ahoverSummaryUpdate" targetname: "fmaxf" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:124:13" }
+node: { title: "ahoverSummarySetResult" label: "ahoverSummarySetResult\n/module/examples/app_autonomous_hover/src/ahover_summary.c:135:6\n0 bytes (static)" }
+node: { title: "ahoverSummaryStore" label: "ahoverSummaryStore\n/module/examples/app_autonomous_hover/src/ahover_summary.c:150:6\n56 bytes (static)" }
+node: { title: "memset" label: "__builtin_memset\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverSummaryStore" targetname: "memset" }
+node: { title: "storageStore" label: "storageStore\n/module/src/hal/interface/storage.h:65:6" shape : ellipse }
+edge: { sourcename: "ahoverSummaryStore" targetname: "storageStore" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:177:7" }
+node: { title: "eprintf" label: "eprintf\n/module/src/utils/interface/eprintf.h:32:5" shape : ellipse }
+edge: { sourcename: "ahoverSummaryStore" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_summary.c:180:5" }
+}

@@ -1,0 +1,6 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c"
+node: { title: "insp_margin_init" label: "insp_margin_init\n/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:3:6\n0 bytes (static)" }
+node: { title: "insp_median_or_min" label: "insp_median_or_min\n/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:12:7\n0 bytes (static)" }
+node: { title: "insp_margin_step" label: "insp_margin_step\n/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:28:19\n8 bytes (static)" }
+edge: { sourcename: "insp_margin_step" targetname: "insp_median_or_min" label: "/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:14" }
+}

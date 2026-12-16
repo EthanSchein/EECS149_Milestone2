@@ -1,0 +1,3 @@
+Frame size of every app function: GCC -fstack-usage (.su) vs the prologue in cf2.elf.
+functions compared: 145, differing: 0
+(.su counts the frame after the prologue the same way; a function inlined everywhere has no ELF symbol and is not compared.)

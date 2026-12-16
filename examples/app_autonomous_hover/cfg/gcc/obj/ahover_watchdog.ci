@@ -1,0 +1,22 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c"
+node: { title: "ahoverWatchdogCheck" label: "ahoverWatchdogCheck\n/module/examples/app_autonomous_hover/src/ahover_watchdog.c:29:6\n64 bytes (static)" }
+node: { title: "ahoverFlightHeartbeat" label: "ahoverFlightHeartbeat\n/module/examples/app_autonomous_hover/src/ahover_flight.h:35:10" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverFlightHeartbeat" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:31:23" }
+node: { title: "ahoverFlightGetState" label: "ahoverFlightGetState\n/module/examples/app_autonomous_hover/src/ahover_flight.h:29:9" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverFlightGetState" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:38:25" }
+node: { title: "ahoverFlightPlan" label: "ahoverFlightPlan\n/module/examples/app_autonomous_hover/src/ahover_flight.h:38:14" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverFlightPlan" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:48:31" }
+node: { title: "ahoverFailsafeStart" label: "ahoverFailsafeStart\n/module/examples/app_autonomous_hover/src/ahover_safety.h:259:6" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverFailsafeStart" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:52:5" }
+node: { title: "eprintf" label: "eprintf\n/module/src/utils/interface/eprintf.h:32:5" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:55:5" }
+node: { title: "ahoverFailsafeStep" label: "ahoverFailsafeStep\n/module/examples/app_autonomous_hover/src/ahover_safety.h:263:6" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverFailsafeStep" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:60:7" }
+node: { title: "ahoverActuatorMotorsOff" label: "ahoverActuatorMotorsOff\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:53:6" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverActuatorMotorsOff" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:61:5" }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "eprintf" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:64:7" }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverFlightPlan" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:44" }
+node: { title: "ahoverActuatorSetVelocity" label: "ahoverActuatorSetVelocity\n/module/examples/app_autonomous_hover/src/ahover_actuator.h:48:6" shape : ellipse }
+edge: { sourcename: "ahoverWatchdogCheck" targetname: "ahoverActuatorSetVelocity" label: "/module/examples/app_autonomous_hover/src/ahover_watchdog.c:67:5" }
+node: { title: "ahoverWatchdogTripped" label: "ahoverWatchdogTripped\n/module/examples/app_autonomous_hover/src/ahover_watchdog.c:71:6\n0 bytes (static)" }
+}

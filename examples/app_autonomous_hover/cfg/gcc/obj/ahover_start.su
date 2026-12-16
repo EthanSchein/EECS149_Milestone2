@@ -1,0 +1,4 @@
+/module/examples/app_autonomous_hover/src/ahover_start.c:16:6:ahoverStarterInit	16	static
+/module/examples/app_autonomous_hover/src/ahover_start.c:21:6:ahoverStarterNewToken	0	static
+/module/examples/app_autonomous_hover/src/ahover_start.c:25:6:ahoverStarterDecide	32	static
+/module/examples/app_autonomous_hover/src/ahover_start.c:65:13:ahoverStartResultName	0	static

@@ -1,0 +1,440 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/inspection_margin_estimator_reallife.cfg" {
+overlap=false;
+subgraph "cluster_insp_margin_init" {
+	style="dashed";
+	color="black";
+	label="insp_margin_init ()";
+	subgraph cluster_0_1 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 1";
+	labeljust=l;
+	penwidth=2;
+	fn_0_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:21\ discrim\ 1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:21\ discrim\ 1]\ if\ (i\ \<=\ 2)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:15]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:11]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:9:6]\ m-\>buf[i]\ =\ 0.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:39\ discrim\ 3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:39\ discrim\ 3]\ i\ =\ i\ +\ 1;\l\
+}"];
+
+	}
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:4:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:4:8]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:4:4]\ m-\>n\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:5:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:5:11]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:5:4]\ m-\>head\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:6:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:6:23]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:6:4]\ m-\>last_valid_stamp\ =\ 0.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:7:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:7:25]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:7:4]\ m-\>last_reading_valid\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:8]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:12]\ i\ =\ 0;\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:8:3]\ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_0_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:10:1]\ return;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_3:s -> fn_0_basic_block_4:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_0_basic_block_4:s -> fn_0_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_0_basic_block_4:s -> fn_0_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_0_basic_block_5:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_insp_median_or_min" {
+	style="dashed";
+	color="black";
+	label="insp_median_or_min ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:13:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:13:6]\ if\ (n\ \<=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:14:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:14:12]\ D.6360\ =\ 0.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:14:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:14:12]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:15:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:15:6]\ if\ (n\ ==\ 1)\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13]\ D.6360\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13]\ *v;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:16:13]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:17:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:17:6]\ if\ (n\ ==\ 2)\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 11\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:13]\ _1\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:13]\ *v;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:20]\ _2\ =\ v\ +\ 4;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:20]\ _3\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:20]\ *_2;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31]\ if\ (_1\ \<\ _3)\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31\ discrim\ 1]\ iftmp.0\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:27]\ *v;\l\
+[0:0]\ goto\ \<bb\ 10\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:34\ discrim\ 2]\ _4\ =\ v\ +\ 4;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31\ discrim\ 2]\ iftmp.0\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:34]\ *_4;\l\
+}"];
+
+	fn_1_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31\ discrim\ 4]\ D.6360\ =\ iftmp.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31\ discrim\ 4]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:18:31]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:9]\ a\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:14]\ *v;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:24]\ _5\ =\ v\ +\ 4;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:19]\ b\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:24]\ *_5;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:34]\ _6\ =\ v\ +\ 8;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:29]\ c\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:20:34]\ *_6;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:6]\ if\ (a\ \<=\ b)\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:15\ discrim\ 1]\ if\ (b\ \<=\ c)\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:26\ discrim\ 3]\ if\ (c\ \<=\ b)\l\
+\ \ goto\ \<bb\ 14\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:21:37\ discrim\ 4]\ if\ (b\ \<=\ a)\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_15 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 15\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:22:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:22:12]\ D.6360\ =\ b;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:22:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:22:12]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_16 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 16\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:6]\ if\ (b\ \<=\ a)\l\
+\ \ goto\ \<bb\ 17\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 18\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_17 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 17\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:15\ discrim\ 1]\ if\ (a\ \<=\ c)\l\
+\ \ goto\ \<bb\ 20\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 18\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_18 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 18\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:26\ discrim\ 3]\ if\ (c\ \<=\ a)\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 21\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_19 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 19\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:23:37\ discrim\ 4]\ if\ (a\ \<=\ b)\l\
+\ \ goto\ \<bb\ 20\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 21\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_20 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 20\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:24:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:24:12]\ D.6360\ =\ a;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:24:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:24:12]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_21 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 21\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:25:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:25:10]\ D.6360\ =\ c;\l\
+}"];
+
+	fn_1_basic_block_22 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 22\>:\l\
+|return\ D.6360;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_3:s -> fn_1_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_4:s -> fn_1_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_4:s -> fn_1_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_5:s -> fn_1_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_6:s -> fn_1_basic_block_7:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_6:s -> fn_1_basic_block_11:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_7:s -> fn_1_basic_block_8:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_7:s -> fn_1_basic_block_9:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_8:s -> fn_1_basic_block_10:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_9:s -> fn_1_basic_block_10:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_10:s -> fn_1_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_11:s -> fn_1_basic_block_12:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_11:s -> fn_1_basic_block_13:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_12:s -> fn_1_basic_block_15:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_12:s -> fn_1_basic_block_13:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_13:s -> fn_1_basic_block_14:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_13:s -> fn_1_basic_block_16:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_14:s -> fn_1_basic_block_15:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_14:s -> fn_1_basic_block_16:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_15:s -> fn_1_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_16:s -> fn_1_basic_block_17:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_16:s -> fn_1_basic_block_18:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_17:s -> fn_1_basic_block_20:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_17:s -> fn_1_basic_block_18:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_18:s -> fn_1_basic_block_19:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_18:s -> fn_1_basic_block_21:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_19:s -> fn_1_basic_block_20:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_19:s -> fn_1_basic_block_21:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_20:s -> fn_1_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_21:s -> fn_1_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_22:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_insp_margin_step" {
+	style="dashed";
+	color="black";
+	label="insp_margin_step ()";
+	fn_2_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_2_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_2_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:8]\ _1\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:8]\ r-\>fresh;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:30:6]\ if\ (_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:30]\ _2\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:30]\ r-\>valid;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:27]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:31:6]\ m-\>last_reading_valid\ =\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:32:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:32:10]\ _3\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:32:10]\ r-\>valid;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:32:8]\ if\ (_3\ !=\ 0)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:26]\ _4\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:26]\ r-\>raw;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:32]\ _5\ =\ tilt_cos\ *\ _4;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:15]\ _6\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:15]\ m-\>head;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:43]\ _7\ =\ _5\ -\ sensor_offset;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:23]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:13]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:33:8]\ m-\>buf[_6]\ =\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:19]\ _8\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:19]\ m-\>head;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:26]\ _9\ =\ _8\ +\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:31]\ _10\ =\ _9\ %\ 3;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:15]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:34:8]\ m-\>head\ =\ _10;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:12]\ _11\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:12]\ m-\>n;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:35:10]\ if\ (_11\ \<=\ 2)\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:10]\ _12\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:10]\ m-\>n;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:13]\ _13\ =\ _12\ +\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:13]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:36:10]\ m-\>n\ =\ _13;\l\
+}"];
+
+	fn_2_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:37:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:37:27]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:37:8]\ m-\>last_valid_stamp\ =\ stamp;\l\
+}"];
+
+	fn_2_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:17]\ _14\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:17]\ m-\>n;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26]\ if\ (_14\ ==\ 0)\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:37\ discrim\ 2]\ _15\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:37]\ m-\>last_valid_stamp;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:34\ discrim\ 2]\ _16\ =\ now\ -\ _15;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:64\ discrim\ 2]\ _17\ =\ T\ *\ 2.0e+0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26\ discrim\ 2]\ if\ (_16\ \>\ _17)\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26\ discrim\ 3]\ iftmp.1\ =\ 1;\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26]\ goto\ \<bb\ 11\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:26\ discrim\ 4]\ iftmp.1\ =\ 0;\l\
+}"];
+
+	fn_2_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:41:8\ discrim\ 6]\ stale\ =\ (_Bool)\ iftmp.1;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:6]\ if\ (stale\ !=\ 0)\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 14\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:17\ discrim\ 1]\ _18\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:17]\ m-\>n;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:42:13\ discrim\ 1]\ if\ (_18\ \>\ 0)\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 14\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:43:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:43:10]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:43:6]\ m-\>n\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:44:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:44:13]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:44:6]\ m-\>head\ =\ 0;\l\
+}"];
+
+	fn_2_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:47:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:13]\ _19\ =\ ~stale;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20]\ if\ (_19\ !=\ 0)\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 17\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_15 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 15\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:24\ discrim\ 1]\ _20\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:24]\ m-\>last_reading_valid;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20\ discrim\ 1]\ if\ (_20\ !=\ 0)\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 17\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_16 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 16\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20\ discrim\ 3]\ iftmp.2\ =\ 1;\l\
+[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20]\ goto\ \<bb\ 18\>;\ [INV]\l\
+}"];
+
+	fn_2_basic_block_17 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 17\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:20\ discrim\ 4]\ iftmp.2\ =\ 0;\l\
+}"];
+
+	fn_2_basic_block_18 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 18\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:3\ discrim\ 6]\ _21\ =\ (_Bool)\ iftmp.2;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:11\ discrim\ 6]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:48:4]\ o.valid\ =\ _21;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:34]\ _22\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:34]\ &[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:34]\ m-\>buf;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:14]\ _23\ =\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:14]\ m-\>n;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:14]\ _24\ =\ insp_median_or_min\ (_22,\ _23);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:49:4]\ o.margin\ =\ _24;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:10]\ \<retval\>\ =\ o;\l\
+|o\ =\ \{CLOBBER(eos)\};\l\
+|[/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.c:50:10]\ return\ \<retval\>;\l\
+}"];
+
+	fn_2_basic_block_0:s -> fn_2_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_2:s -> fn_2_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_2:s -> fn_2_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_3:s -> fn_2_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_3:s -> fn_2_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_4:s -> fn_2_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_4:s -> fn_2_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_5:s -> fn_2_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_6:s -> fn_2_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_7:s -> fn_2_basic_block_9:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_7:s -> fn_2_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_8:s -> fn_2_basic_block_9:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_8:s -> fn_2_basic_block_10:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_9:s -> fn_2_basic_block_11:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_10:s -> fn_2_basic_block_11:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_11:s -> fn_2_basic_block_12:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_11:s -> fn_2_basic_block_14:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_12:s -> fn_2_basic_block_13:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_12:s -> fn_2_basic_block_14:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_13:s -> fn_2_basic_block_14:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_14:s -> fn_2_basic_block_15:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_14:s -> fn_2_basic_block_17:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_15:s -> fn_2_basic_block_16:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_2_basic_block_15:s -> fn_2_basic_block_17:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_2_basic_block_16:s -> fn_2_basic_block_18:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_17:s -> fn_2_basic_block_18:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_18:s -> fn_2_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_2_basic_block_0:s -> fn_2_basic_block_1:n [style="invis",constraint=true];
+}
+}

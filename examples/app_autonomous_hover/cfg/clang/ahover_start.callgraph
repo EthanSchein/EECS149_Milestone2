@@ -1,0 +1,9 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: nextToken ahoverStarterInit __builtin___memset_chk __builtin_object_size ahoverStarterNewToken ahoverStarterDecide ahoverStartResultName 
+  Function: ahoverStartResultName calls: 
+  Function: ahoverStarterDecide calls: __builtin___memset_chk __builtin_object_size nextToken 
+  Function: ahoverStarterNewToken calls: nextToken 
+  Function: ahoverStarterInit calls: __builtin___memset_chk __builtin_object_size 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: nextToken calls: 

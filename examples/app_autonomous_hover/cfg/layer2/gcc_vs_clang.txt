@@ -1,0 +1,39 @@
+TUs compared: 18; GCC edges 301, Clang edges 539
+GCC edges with no Clang path, explained by the host stubs (a firmware macro the stub defines differently): 29
+  abortPreflight -> eprintf
+  ahoverDatalogInit -> xQueueCreateMutexStatic
+  ahoverDatalogPublish -> xQueueGenericSend
+  ahoverDatalogPublish -> xQueueSemaphoreTake
+  ahoverDatalogStartSession -> xQueueGenericSend
+  ahoverDatalogStartSession -> xQueueSemaphoreTake
+  ahoverFlightNotifySample -> xTaskGenericNotify
+  ahoverFlightPostStart -> vPortEnterCritical
+  ahoverFlightPostStart -> vPortExitCritical
+  ahoverFlightTask -> eprintf
+  ahoverFlightTask -> ulTaskGenericNotifyTake
+  ahoverWatchdogCheck -> eprintf
+  enterFault -> eprintf
+  enterState -> eprintf
+  estResetAgain -> eprintf
+  finishFlight -> eprintf
+  flightTaskCycle -> eprintf
+  handlePacket -> eprintf
+  logMemRead -> xQueueGenericSend
+  logMemRead -> xQueueSemaphoreTake
+  printBlockedSensors -> eprintf
+  printConvergence -> eprintf
+  printNotConverged -> eprintf
+  printPfFailures -> eprintf
+  releaseStaleExternalControl -> eprintf
+  resolveParam -> eprintf
+  serviceStartRequest -> eprintf
+  serviceStartRequest -> vPortEnterCritical
+  serviceStartRequest -> vPortExitCritical
+GCC edges with no Clang path, unexplained (must be 0): 0
+(a GCC edge is checked against the transitive Clang graph: -Os inlining hoists callees' calls)
+Clang edges GCC replaced by inlining at that call site although the callee also has an out-of-line copy (used elsewhere, e.g. nowMs as ext->clockMs): 5
+  ahoverFlightPostStart -> nowMs
+  ahoverRingReadImage -> ahoverRingImageSize
+  ahoverRingTouchesRecords -> ahoverRingImageSize
+  enterFault -> finishFlight
+  flightTaskCycle -> nowMs

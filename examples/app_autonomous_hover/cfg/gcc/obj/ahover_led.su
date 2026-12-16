@@ -1,0 +1,2 @@
+/module/examples/app_autonomous_hover/src/ahover_led.c:79:6:ahoverLedInit	16	static
+/module/examples/app_autonomous_hover/src/ahover_led.c:89:6:ahoverLedShow	40	static

@@ -1,0 +1,40 @@
+Filename                                   Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ahover_proto.c                                 143               100    30.07%          16                 8    50.00%         195               128    34.36%          52                44    15.38%
+ahover_watchdog.c                               29                 0   100.00%           2                 0   100.00%          39                 0   100.00%          18                 0   100.00%
+ahover_flight.c                                773                83    89.26%          62                 3    95.16%         955                92    90.37%         394                89    77.41%
+ahover_link.c                                  125                67    46.40%          11                 8    27.27%         190               121    36.32%          74                41    44.59%
+ahover_datalog.c                                42                 8    80.95%           9                 2    77.78%          60                11    81.67%          10                 5    50.00%
+ahover_start.c                                  46                 3    93.48%           5                 0   100.00%          52                 0   100.00%          22                 3    86.36%
+ahover_contracts.c                             196                12    93.88%          19                 0   100.00%         216                20    90.74%         138                29    78.99%
+ahover_ringlog.c                                95                38    60.00%           9                 1    88.89%         100                28    72.00%          44                27    38.64%
+inspection/inspection_drone_reallife.c         198                66    66.67%           8                 0   100.00%         241                49    79.67%         210                88    58.10%
+inspection/margin_estimator_reallife.c          53                 3    94.34%           3                 0   100.00%          43                 4    90.70%          44                10    77.27%
+inspection/actuation_reallife.c                  1                 0   100.00%           1                 0   100.00%           7                 0   100.00%           0                 0         -
+inspection/ranger_reallife.c                    11                 0   100.00%           2                 0   100.00%          15                 0   100.00%          12                 5    58.33%
+inspection/channel_governor_reallife.c          13                 4    69.23%           2                 0   100.00%          17                 2    88.24%           8                 3    62.50%
+inspection/monitors_reallife.c                  49                 8    83.67%           6                 0   100.00%          43                10    76.74%          38                14    63.16%
+ahover_safety.c                                424                56    86.79%          33                 0   100.00%         440                53    87.95%         282               100    64.54%
+ahover_rangestats.c                             53                53     0.00%           3                 3     0.00%          53                53     0.00%          36                36     0.00%
+ahover_trigger.c                                59                43    27.12%           7                 5    28.57%          87                70    19.54%          44                40     9.09%
+ahover_hal.c                                   412                88    78.64%          28                 0   100.00%         515                79    84.66%         258                89    65.50%
+inspection/inspection_drone_reallife.c         198                66    66.67%           8                 0   100.00%         241                49    79.67%         210                88    58.10%
+inspection/margin_estimator_reallife.c          53                 3    94.34%           3                 0   100.00%          43                 4    90.70%          44                10    77.27%
+inspection/actuation_reallife.c                  1                 0   100.00%           1                 0   100.00%           7                 0   100.00%           0                 0         -
+inspection/ranger_reallife.c                    11                 0   100.00%           2                 0   100.00%          15                 0   100.00%          12                 5    58.33%
+inspection/channel_governor_reallife.c          13                 4    69.23%           2                 0   100.00%          17                 2    88.24%           8                 3    62.50%
+inspection/monitors_reallife.c                  49                 8    83.67%           6                 0   100.00%          43                10    76.74%          38                14    63.16%
+
+Files which contain no functions:
+ahover_rangestats.h                              0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_safety.h                                  0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_hal.h                                     0                 0         -           0                 0         -           0                 0         -           0                 0         -
+inspection/inspection_types_reallife.h           0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_types.h                                   0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_proto.h                                   0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_config.h                                  0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_start.h                                   0                 0         -           0                 0         -           0                 0         -           0                 0         -
+ahover_ringlog.h                                 0                 0         -           0                 0         -           0                 0         -           0                 0         -
+inspection/inspection_types_reallife.h           0                 0         -           0                 0         -           0                 0         -           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                         3047               713    76.60%         248                30    87.90%        3634               785    78.40%        1996               743    62.78%

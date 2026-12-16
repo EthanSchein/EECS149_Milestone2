@@ -1,0 +1,1248 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/ahover_sensors.cfg" {
+overlap=false;
+subgraph "cluster_ahoverSensorsInit" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorsInit ()";
+	fn_153_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_153_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_153_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:308:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:308:14]\ _1\ =\ xQueueCreateMutexStatic\ (1,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:308:14]\ &snapLockBuffer);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:308:12\ discrim\ 1]\ snapLock\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:309:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:309:3]\ memset\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:309:10]\ &latest,\ 0,\ 164);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:310:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:310:3]\ ahoverRangeStatsReset\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:310:3]\ &rangeStats);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:311:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:311:3]\ xTaskCreateStatic\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:311:3]\ ahoverSensorTask,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:311:3]\ \"AHV-SENS\",\ 400,\ 0B,\ 2,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:311:3]\ &osSys_ahoverSensorTaskStackBuffer,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:311:3]\ &osSys_ahoverSensorTaskTaskBuffer);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:312:1]\ return;\l\
+}"];
+
+	fn_153_basic_block_0:s -> fn_153_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_153_basic_block_2:s -> fn_153_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_153_basic_block_0:s -> fn_153_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverSensorTask" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorTask ()";
+	subgraph cluster_152_2 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 2";
+	labeljust=l;
+	penwidth=2;
+	fn_152_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:273:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:274:7\ discrim\ 1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:274:7\ discrim\ 1]\ vTaskDelay\ (4294967295);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:273:11]\ #\ DEBUG\ BEGIN_STMT\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:274:7]\ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	}
+	subgraph cluster_152_1 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 1";
+	labeljust=l;
+	penwidth=2;
+	fn_152_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:280:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:284:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:284:5]\ vTaskDelayUntil\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:284:5]\ &lastWake,\ 100);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:286:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:287:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:287:5]\ seq\ =\ seq\ +\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:287:5]\ acquire\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:287:5]\ &s,\ seq);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:289:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:289:5]\ snapLock.1_5\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:289:5]\ xQueueSemaphoreTake\ (snapLock.1_5,\ 4294967295);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:290:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:290:12]\ latest\ =\ s;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:5]\ _6\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:5]\ ahoverParams.clearHoriz;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:5]\ _7\ =\ ahoverClampClearHoriz\ (_6);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:5\ discrim\ 1]\ ahoverRangeStatsUpdate\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:5]\ &rangeStats,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:291:41]\ &s,\ _7);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:292:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:292:5]\ snapLock.2_8\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:292:5]\ xQueueGenericSend\ (snapLock.2_8,\ 0B,\ 0,\ 0);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:295:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:295:5]\ ahoverFlightNotifySample\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:298:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:298:5]\ ahoverWatchdogCheck\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:298:25]\ &s);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:300:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:300:23]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:300:14]\ ahoverTlm.samples\ =\ seq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:301:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:301:29]\ _9\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:301:29]\ s.rangeValid;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:301:26]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:301:14]\ ahoverTlm.rangeValid\ =\ _9;\l\
+|s\ =\ \{CLOBBER(eos)\};\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:280:9]\ #\ DEBUG\ BEGIN_STMT\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:280:13]\ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	}
+	fn_152_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_152_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_152_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:266:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:267:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:267:3]\ systemWaitStart\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:269:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:269:11]\ _1\ =\ resolveIds\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:269:9\ discrim\ 1]\ idsOk\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:270:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:270:15]\ idsResolved\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:271:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:271:7]\ idsOk.0_2\ =\ idsOk;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:271:7]\ _3\ =\ ~idsOk.0_2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:271:6]\ if\ (_3\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_152_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:272:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:272:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:272:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:272:5]\ \"AHOVER:\ sensor\ acquisition\ disabled:\ firmware\ does\ not\ provide\ the\ expected\ log\ variables\\n\");\l\
+}"];
+
+	fn_152_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:278:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:278:12]\ seq\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:279:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:279:25]\ _4\ =\ xTaskGetTickCount\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:279:14\ discrim\ 1]\ lastWake\ =\ _4;\l\
+}"];
+
+	fn_152_basic_block_0:s -> fn_152_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_152_basic_block_2:s -> fn_152_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_152_basic_block_2:s -> fn_152_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_152_basic_block_3:s -> fn_152_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_152_basic_block_4:s -> fn_152_basic_block_4:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_152_basic_block_5:s -> fn_152_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_152_basic_block_6:s -> fn_152_basic_block_6:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_152_basic_block_0:s -> fn_152_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_resolveIds" {
+	style="dashed";
+	color="black";
+	label="resolveIds ()";
+	fn_150_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_150_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_150_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:151:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:151:8]\ ok\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:9]\ D.13462\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:27]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:21]\ ids.range[0],\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:9]\ \"range\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:9]\ \"front\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:6\ discrim\ 1]\ _1\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:9\ discrim\ 1]\ _2\ =\ (int)\ D.13462;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:6\ discrim\ 1]\ _3\ =\ _1\ &\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:152:6\ discrim\ 1]\ ok\ =\ _3\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:9]\ D.13463\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:27]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:21]\ ids.range[1],\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:9]\ \"range\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:9]\ \"back\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:6\ discrim\ 1]\ _4\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:9\ discrim\ 1]\ _5\ =\ (int)\ D.13463;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:6\ discrim\ 1]\ _6\ =\ _4\ &\ _5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:153:6\ discrim\ 1]\ ok\ =\ _6\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:9]\ D.13464\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:27]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:21]\ ids.range[2],\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:9]\ \"range\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:9]\ \"left\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:6\ discrim\ 1]\ _7\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:9\ discrim\ 1]\ _8\ =\ (int)\ D.13464;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:6\ discrim\ 1]\ _9\ =\ _7\ &\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:154:6\ discrim\ 1]\ ok\ =\ _9\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:9]\ D.13465\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:27]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:21]\ ids.range[3],\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:9]\ \"range\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:9]\ \"right\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:6\ discrim\ 1]\ _10\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:9\ discrim\ 1]\ _11\ =\ (int)\ D.13465;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:6\ discrim\ 1]\ _12\ =\ _10\ &\ _11;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:155:6\ discrim\ 1]\ ok\ =\ _12\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:9]\ D.13466\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:27]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:21]\ ids.range[4],\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:9]\ \"range\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:9]\ \"up\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:6\ discrim\ 1]\ _13\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:9\ discrim\ 1]\ _14\ =\ (int)\ D.13466;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:6\ discrim\ 1]\ _15\ =\ _13\ &\ _14;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:156:6\ discrim\ 1]\ ok\ =\ _15\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:9]\ D.13467\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:27]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:21]\ ids.range[5],\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:9]\ \"range\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:9]\ \"zrange\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:6\ discrim\ 1]\ _16\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:9\ discrim\ 1]\ _17\ =\ (int)\ D.13467;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:6\ discrim\ 1]\ _18\ =\ _16\ &\ _17;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:157:6\ discrim\ 1]\ ok\ =\ _18\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:9]\ D.13468\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:21]\ ids.flowDx,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:9]\ \"motion\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:9]\ \"deltaX\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:6\ discrim\ 1]\ _19\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:9\ discrim\ 1]\ _20\ =\ (int)\ D.13468;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:6\ discrim\ 1]\ _21\ =\ _19\ &\ _20;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:158:6\ discrim\ 1]\ ok\ =\ _21\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:9]\ D.13469\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:21]\ ids.flowDy,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:9]\ \"motion\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:9]\ \"deltaY\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:6\ discrim\ 1]\ _22\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:9\ discrim\ 1]\ _23\ =\ (int)\ D.13469;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:6\ discrim\ 1]\ _24\ =\ _22\ &\ _23;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:159:6\ discrim\ 1]\ ok\ =\ _24\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:9]\ D.13470\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:21]\ ids.flowSqual,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:9]\ \"motion\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:9]\ \"squal\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:6\ discrim\ 1]\ _25\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:9\ discrim\ 1]\ _26\ =\ (int)\ D.13470;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:6\ discrim\ 1]\ _27\ =\ _25\ &\ _26;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:160:6\ discrim\ 1]\ ok\ =\ _27\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:9]\ D.13471\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:21]\ ids.flowMotion,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:9]\ \"motion\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:9]\ \"motion\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:6\ discrim\ 1]\ _28\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:9\ discrim\ 1]\ _29\ =\ (int)\ D.13471;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:6\ discrim\ 1]\ _30\ =\ _28\ &\ _29;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:161:6\ discrim\ 1]\ ok\ =\ _30\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:9]\ D.13472\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:21]\ ids.x,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:9]\ \"x\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:6\ discrim\ 1]\ _31\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:9\ discrim\ 1]\ _32\ =\ (int)\ D.13472;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:6\ discrim\ 1]\ _33\ =\ _31\ &\ _32;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:162:6\ discrim\ 1]\ ok\ =\ _33\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:9]\ D.13473\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:21]\ ids.y,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:9]\ \"y\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:6\ discrim\ 1]\ _34\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:9\ discrim\ 1]\ _35\ =\ (int)\ D.13473;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:6\ discrim\ 1]\ _36\ =\ _34\ &\ _35;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:163:6\ discrim\ 1]\ ok\ =\ _36\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:9]\ D.13474\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:21]\ ids.z,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:9]\ \"z\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:6\ discrim\ 1]\ _37\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:9\ discrim\ 1]\ _38\ =\ (int)\ D.13474;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:6\ discrim\ 1]\ _39\ =\ _37\ &\ _38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:164:6\ discrim\ 1]\ ok\ =\ _39\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:9]\ D.13475\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:21]\ ids.vx,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:9]\ \"vx\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:6\ discrim\ 1]\ _40\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:9\ discrim\ 1]\ _41\ =\ (int)\ D.13475;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:6\ discrim\ 1]\ _42\ =\ _40\ &\ _41;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:165:6\ discrim\ 1]\ ok\ =\ _42\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:9]\ D.13476\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:21]\ ids.vy,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:9]\ \"vy\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:6\ discrim\ 1]\ _43\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:9\ discrim\ 1]\ _44\ =\ (int)\ D.13476;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:6\ discrim\ 1]\ _45\ =\ _43\ &\ _44;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:166:6\ discrim\ 1]\ ok\ =\ _45\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:9]\ D.13477\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:21]\ ids.vz,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:9]\ \"vz\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:6\ discrim\ 1]\ _46\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:9\ discrim\ 1]\ _47\ =\ (int)\ D.13477;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:6\ discrim\ 1]\ _48\ =\ _46\ &\ _47;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:167:6\ discrim\ 1]\ ok\ =\ _48\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:9]\ D.13478\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:21]\ ids.roll,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:9]\ \"roll\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:6\ discrim\ 1]\ _49\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:9\ discrim\ 1]\ _50\ =\ (int)\ D.13478;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:6\ discrim\ 1]\ _51\ =\ _49\ &\ _50;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:168:6\ discrim\ 1]\ ok\ =\ _51\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:9]\ D.13479\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:21]\ ids.pitch,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:9]\ \"pitch\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:6\ discrim\ 1]\ _52\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:9\ discrim\ 1]\ _53\ =\ (int)\ D.13479;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:6\ discrim\ 1]\ _54\ =\ _52\ &\ _53;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:169:6\ discrim\ 1]\ ok\ =\ _54\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:9]\ D.13480\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:21]\ ids.yaw,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:9]\ \"stateEstimate\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:9]\ \"yaw\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:6\ discrim\ 1]\ _55\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:9\ discrim\ 1]\ _56\ =\ (int)\ D.13480;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:6\ discrim\ 1]\ _57\ =\ _55\ &\ _56;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:170:6\ discrim\ 1]\ ok\ =\ _57\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:9]\ D.13481\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:21]\ ids.gyroX,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:9]\ \"gyro\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:9]\ \"x\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:6\ discrim\ 1]\ _58\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:9\ discrim\ 1]\ _59\ =\ (int)\ D.13481;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:6\ discrim\ 1]\ _60\ =\ _58\ &\ _59;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:171:6\ discrim\ 1]\ ok\ =\ _60\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:9]\ D.13482\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:21]\ ids.gyroY,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:9]\ \"gyro\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:9]\ \"y\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:6\ discrim\ 1]\ _61\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:9\ discrim\ 1]\ _62\ =\ (int)\ D.13482;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:6\ discrim\ 1]\ _63\ =\ _61\ &\ _62;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:172:6\ discrim\ 1]\ ok\ =\ _63\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:9]\ D.13483\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:21]\ ids.gyroZ,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:9]\ \"gyro\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:9]\ \"z\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:6\ discrim\ 1]\ _64\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:9\ discrim\ 1]\ _65\ =\ (int)\ D.13483;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:6\ discrim\ 1]\ _66\ =\ _64\ &\ _65;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:173:6\ discrim\ 1]\ ok\ =\ _66\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:9]\ D.13484\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:21]\ ids.varPX,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:9]\ \"varPX\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:6\ discrim\ 1]\ _67\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:9\ discrim\ 1]\ _68\ =\ (int)\ D.13484;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:6\ discrim\ 1]\ _69\ =\ _67\ &\ _68;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:174:6\ discrim\ 1]\ ok\ =\ _69\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:9]\ D.13485\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:21]\ ids.varPY,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:9]\ \"varPY\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:6\ discrim\ 1]\ _70\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:9\ discrim\ 1]\ _71\ =\ (int)\ D.13485;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:6\ discrim\ 1]\ _72\ =\ _70\ &\ _71;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:175:6\ discrim\ 1]\ ok\ =\ _72\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:9]\ D.13486\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:21]\ ids.varPZ,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:9]\ \"varPZ\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:6\ discrim\ 1]\ _73\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:9\ discrim\ 1]\ _74\ =\ (int)\ D.13486;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:6\ discrim\ 1]\ _75\ =\ _73\ &\ _74;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:176:6\ discrim\ 1]\ ok\ =\ _75\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:9]\ D.13487\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:21]\ ids.varZ,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:9]\ \"varZ\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:6\ discrim\ 1]\ _76\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:9\ discrim\ 1]\ _77\ =\ (int)\ D.13487;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:6\ discrim\ 1]\ _78\ =\ _76\ &\ _77;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:177:6\ discrim\ 1]\ ok\ =\ _78\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:9]\ D.13488\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:21]\ ids.kfResets,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:9]\ \"nReset\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:6\ discrim\ 1]\ _79\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:9\ discrim\ 1]\ _80\ =\ (int)\ D.13488;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:6\ discrim\ 1]\ _81\ =\ _79\ &\ _80;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:178:6\ discrim\ 1]\ ok\ =\ _81\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:9]\ D.13489\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:21]\ ids.kfResetsOob,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:9]\ \"nResetOob\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:6\ discrim\ 1]\ _82\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:9\ discrim\ 1]\ _83\ =\ (int)\ D.13489;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:6\ discrim\ 1]\ _84\ =\ _82\ &\ _83;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:179:6\ discrim\ 1]\ ok\ =\ _84\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:9]\ D.13490\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:21]\ ids.kfFlow,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:9]\ \"nFlow\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:6\ discrim\ 1]\ _85\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:9\ discrim\ 1]\ _86\ =\ (int)\ D.13490;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:6\ discrim\ 1]\ _87\ =\ _85\ &\ _86;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:180:6\ discrim\ 1]\ ok\ =\ _87\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:9]\ D.13491\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:21]\ ids.kfTof,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:9]\ \"kalman\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:9]\ \"nTof\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:6\ discrim\ 1]\ _88\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:9\ discrim\ 1]\ _89\ =\ (int)\ D.13491;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:6\ discrim\ 1]\ _90\ =\ _88\ &\ _89;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:181:6\ discrim\ 1]\ ok\ =\ _90\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:9]\ D.13492\ =\ resolve\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:9]\ &[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:21]\ ids.vbat,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:9]\ \"pm\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:9]\ \"vbat\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:6\ discrim\ 1]\ _91\ =\ (int)\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:9\ discrim\ 1]\ _92\ =\ (int)\ D.13492;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:6\ discrim\ 1]\ _93\ =\ _91\ &\ _92;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:182:6\ discrim\ 1]\ ok\ =\ _93\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:183:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:183:3]\ resolveThrustIds\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:184:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:184:10]\ D.13493\ =\ ok;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:184:10\ discrim\ 1]\ return\ D.13493;\l\
+}"];
+
+	fn_150_basic_block_0:s -> fn_150_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_150_basic_block_2:s -> fn_150_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_150_basic_block_0:s -> fn_150_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_resolve" {
+	style="dashed";
+	color="black";
+	label="resolve ()";
+	fn_148_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_148_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_148_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:119:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:119:9]\ _1\ =\ logGetVarId\ (group,\ name);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:119:7\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:119:3]\ *id\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:120:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:120:8]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:120:8]\ *id;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:120:8]\ _3\ =\ logVarIdIsValid\ (_2);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:120:7\ discrim\ 1]\ _4\ =\ ~_3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:120:6\ discrim\ 1]\ if\ (_4\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_148_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:121:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:121:5]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:121:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:121:5]\ \"AHOVER:\ missing\ log\ variable\ %s.%s\\n\",\ group,\ name);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:122:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:122:12]\ D.13497\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:122:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:122:12]\ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_148_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:124:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:124:10]\ D.13497\ =\ 1;\l\
+}"];
+
+	fn_148_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|return\ D.13497;\l\
+}"];
+
+	fn_148_basic_block_0:s -> fn_148_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_148_basic_block_2:s -> fn_148_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_148_basic_block_2:s -> fn_148_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_148_basic_block_3:s -> fn_148_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_148_basic_block_4:s -> fn_148_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_148_basic_block_5:s -> fn_148_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_148_basic_block_0:s -> fn_148_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_logVarIdIsValid" {
+	style="dashed";
+	color="black";
+	label="logVarIdIsValid ()";
+	fn_5_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_5_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_5_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/src/modules/interface/log.h:62:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/src/modules/interface/log.h:62:16]\ D.13499\ =\ varId\ !=\ 65535;\l\
+|[/module/src/modules/interface/log.h:62:16\ discrim\ 1]\ return\ D.13499;\l\
+}"];
+
+	fn_5_basic_block_0:s -> fn_5_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_5_basic_block_2:s -> fn_5_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_5_basic_block_0:s -> fn_5_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_resolveThrustIds" {
+	style="dashed";
+	color="black";
+	label="resolveThrustIds ()";
+	subgraph cluster_149_1 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 1";
+	labeljust=l;
+	penwidth=2;
+	fn_149_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:21\ discrim\ 1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:21\ discrim\ 1]\ if\ (i\ \<=\ 3)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:22]\ _13\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:22]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:41]\ ids.motor[i];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:22]\ D.13501\ =\ logVarIdIsValid\ (_13);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:8\ discrim\ 1]\ _14\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:8]\ ids.haveMotor;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:8\ discrim\ 1]\ _15\ =\ (int)\ _14;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:22\ discrim\ 1]\ _16\ =\ (int)\ D.13501;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:19\ discrim\ 1]\ _17\ =\ _15\ &\ _16;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:5\ discrim\ 1]\ _18\ =\ _17\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:141:8]\ ids.haveMotor\ =\ _18;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:25]\ _19\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:25]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:44]\ ids.motorReq[i];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:25]\ D.13502\ =\ logVarIdIsValid\ (_19);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:8\ discrim\ 1]\ _20\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:8]\ ids.haveMotorReq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:8\ discrim\ 1]\ _21\ =\ (int)\ _20;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:25\ discrim\ 1]\ _22\ =\ (int)\ D.13502;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:22\ discrim\ 1]\ _23\ =\ _21\ &\ _22;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:5\ discrim\ 1]\ _24\ =\ _23\ !=\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:22\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:142:8]\ ids.haveMotorReq\ =\ _24;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:27\ discrim\ 3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:27\ discrim\ 3]\ i\ =\ i\ +\ 1;\l\
+}"];
+
+	}
+	fn_149_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_149_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_149_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:129:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:129:21]\ _1\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:129:21]\ \"stabilizer\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:129:21]\ \"thrust\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:129:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:129:6]\ ids.thrust\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:21]\ _2\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:21]\ \"m1\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:12]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:130:6]\ ids.motor[0]\ =\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:21]\ _3\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:21]\ \"m2\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:12]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:131:6]\ ids.motor[1]\ =\ _3;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:21]\ _4\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:21]\ \"m3\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:12]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:132:6]\ ids.motor[2]\ =\ _4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:21]\ _5\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:21]\ \"m4\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:12]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:133:6]\ ids.motor[3]\ =\ _5;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:21]\ _6\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:21]\ \"m1req\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:15]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:134:6]\ ids.motorReq[0]\ =\ _6;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:21]\ _7\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:21]\ \"m2req\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:15]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:135:6]\ ids.motorReq[1]\ =\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:21]\ _8\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:21]\ \"m3req\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:15]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:136:6]\ ids.motorReq[2]\ =\ _8;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:21]\ _9\ =\ logGetVarId\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:21]\ \"motor\",\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:21]\ \"m4req\");\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:19\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:15]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:137:6]\ ids.motorReq[3]\ =\ _9;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:138:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:138:20]\ _10\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:138:20]\ ids.thrust;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:138:20]\ _11\ =\ logVarIdIsValid\ (_10);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:138:18\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:138:6]\ ids.haveThrust\ =\ _11;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:36]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:22]\ ids.haveMotorReq\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:22]\ _12\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:22]\ ids.haveMotorReq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:17]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:139:6]\ ids.haveMotor\ =\ _12;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:8]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:12]\ i\ =\ 0;\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:140:3]\ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:12]\ _25\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:12]\ ids.haveThrust;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:9]\ _26\ =\ ~_25;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:6]\ if\ (_26\ !=\ 0)\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:30\ discrim\ 1]\ _27\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:30]\ ids.haveMotor;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:24\ discrim\ 1]\ _28\ =\ ~_27;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:24\ discrim\ 1]\ if\ (_28\ !=\ 0)\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:47\ discrim\ 2]\ _29\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:47]\ ids.haveMotorReq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:41\ discrim\ 2]\ _30\ =\ ~_29;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:144:7\ discrim\ 2]\ if\ (_30\ !=\ 0)\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 18\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ _31\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ ids.haveThrust;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ if\ (_31\ !=\ 0)\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 1]\ iftmp.3\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"\";\l\
+[0:0]\ goto\ \<bb\ 11\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 2]\ iftmp.3\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"\ stabilizer.thrust\";\l\
+}"];
+
+	fn_149_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 4]\ _32\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ ids.haveMotor;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 4]\ if\ (_32\ !=\ 0)\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 5]\ iftmp.4\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"\";\l\
+[0:0]\ goto\ \<bb\ 14\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 6]\ iftmp.4\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"\ motor.m1-m4\";\l\
+}"];
+
+	fn_149_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 8]\ _33\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ ids.haveMotorReq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 8]\ if\ (_33\ !=\ 0)\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_15 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 15\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 9]\ iftmp.5\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"\";\l\
+[0:0]\ goto\ \<bb\ 17\>;\ [INV]\l\
+}"];
+
+	fn_149_basic_block_16 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 16\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 10]\ iftmp.5\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"\ motor.m1req-m4req\";\l\
+}"];
+
+	fn_149_basic_block_17 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 17\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5\ discrim\ 12]\ eprintf\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ consolePutchar,\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:145:5]\ \"AHOVER:\ thrust\ not\ logged:%s%s%s\\n\",\ iftmp.3,\ iftmp.4,\ iftmp.5);\l\
+}"];
+
+	fn_149_basic_block_18 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 18\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:148:1]\ return;\l\
+}"];
+
+	fn_149_basic_block_0:s -> fn_149_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_2:s -> fn_149_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_3:s -> fn_149_basic_block_4:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_149_basic_block_4:s -> fn_149_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_4:s -> fn_149_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_5:s -> fn_149_basic_block_8:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_5:s -> fn_149_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_6:s -> fn_149_basic_block_8:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_6:s -> fn_149_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_7:s -> fn_149_basic_block_8:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_7:s -> fn_149_basic_block_18:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_8:s -> fn_149_basic_block_9:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_8:s -> fn_149_basic_block_10:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_9:s -> fn_149_basic_block_11:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_10:s -> fn_149_basic_block_11:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_11:s -> fn_149_basic_block_12:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_11:s -> fn_149_basic_block_13:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_12:s -> fn_149_basic_block_14:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_13:s -> fn_149_basic_block_14:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_14:s -> fn_149_basic_block_15:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_149_basic_block_14:s -> fn_149_basic_block_16:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_149_basic_block_15:s -> fn_149_basic_block_17:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_16:s -> fn_149_basic_block_17:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_17:s -> fn_149_basic_block_18:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_149_basic_block_18:s -> fn_149_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_149_basic_block_0:s -> fn_149_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_acquire" {
+	style="dashed";
+	color="black";
+	label="acquire ()";
+	subgraph cluster_151_3 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 3";
+	labeljust=l;
+	penwidth=2;
+	fn_151_basic_block_32 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 32\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:23\ discrim\ 1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:23\ discrim\ 1]\ if\ (i\ \<=\ 3)\l\
+\ \ goto\ \<bb\ 29\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 33\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_29 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 29\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:257:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:257:11]\ _118\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:257:11]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:257:24]\ ids.motorReq[i];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:257:11]\ _119\ =\ logGetInt\ (_118);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:257:10\ discrim\ 1]\ if\ (_119\ \>\ 65535)\l\
+\ \ goto\ \<bb\ 30\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 31\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_30 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 30\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:10]\ _120\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:10]\ s-\>thrustBits;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:67]\ _121\ =\ i\ +\ 4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:39]\ _122\ =\ 1\ \<\<\ _121;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:26]\ _123\ =\ (unsigned\ char)\ _122;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:23]\ _124\ =\ _120\ \|\ _123;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:23]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:258:10]\ s-\>thrustBits\ =\ _124;\l\
+}"];
+
+	fn_151_basic_block_31 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 31\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:29\ discrim\ 2]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:29\ discrim\ 2]\ i\ =\ i\ +\ 1;\l\
+}"];
+
+	}
+	subgraph cluster_151_2 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 2";
+	labeljust=l;
+	penwidth=2;
+	fn_151_basic_block_25 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 25\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:23\ discrim\ 1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:23\ discrim\ 1]\ if\ (i\ \<=\ 3)\l\
+\ \ goto\ \<bb\ 24\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 26\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_24 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 24\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:34]\ _112\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:34]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:48]\ ids.motor[i];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:34]\ _113\ =\ logGetUint\ (_112);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:24\ discrim\ 1]\ _114\ =\ (short\ unsigned\ int)\ _113;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:22\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:18]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:251:8]\ s-\>motorPwm[i]\ =\ _114;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:29\ discrim\ 3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:29\ discrim\ 3]\ i\ =\ i\ +\ 1;\l\
+}"];
+
+	}
+	subgraph cluster_151_1 {
+	style="filled";
+	color="darkgreen";
+	fillcolor="grey88";
+	label="loop 1";
+	labeljust=l;
+	penwidth=2;
+	fn_151_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:21\ discrim\ 1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:21\ discrim\ 1]\ if\ (i\ \<=\ 5)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 9\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:196:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:196:21]\ _2\ =\ (\<unnamed\ type\>)\ i;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:196:21]\ tick\ =\ rangeGetUpdateTick\ (_2);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:197:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:197:29]\ _3\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:197:29]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:197:43]\ ids.range[i];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:197:29]\ _4\ =\ logGetUint\ (_3);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:197:14\ discrim\ 1]\ mm\ =\ (uint16_t)\ _4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:198:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:198:32]\ _5\ =\ (\<unnamed\ type\>)\ i;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:198:32]\ tickAfter\ =\ rangeGetUpdateTick\ (_5);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:199:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:199:8]\ if\ (tickAfter\ !=\ tick)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:200:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:200:22]\ _6\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:200:22]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:200:36]\ ids.range[i];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:200:22]\ _7\ =\ logGetUint\ (_6);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:200:10\ discrim\ 1]\ mm\ =\ (uint16_t)\ _7;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:201:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:201:12]\ tick\ =\ tickAfter;\l\
+}"];
+
+	fn_151_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:203:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:203:19]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:203:15]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:203:6]\ s-\>rangeMm[i]\ =\ mm;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:204:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:204:25]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:204:21]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:204:6]\ s-\>rangeUpdateMs[i]\ =\ tick;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:205:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:205:9]\ _8\ =\ ahoverRangeRawIsValid\ (mm);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:205:8\ discrim\ 1]\ if\ (_8\ !=\ 0)\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:8]\ _9\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:8]\ s-\>rangeValid;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:37]\ _10\ =\ 1\ \<\<\ i;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:24]\ _11\ =\ (unsigned\ char)\ _10;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:21]\ _12\ =\ _9\ \|\ _11;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:21]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:206:8]\ s-\>rangeValid\ =\ _12;\l\
+}"];
+
+	fn_151_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:44\ discrim\ 2]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:44\ discrim\ 2]\ i\ =\ i\ +\ 1;\l\
+}"];
+
+	}
+	fn_151_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_151_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_151_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:188:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:188:3]\ memset\ (s,\ 0,\ 164);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:189:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:189:15]\ _1\ =\ xTaskGetTickCount\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:189:13\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:189:4]\ s-\>timeMs\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:190:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:190:10]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:190:4]\ s-\>seq\ =\ seq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:8]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:12]\ i\ =\ 0;\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:192:3]\ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:28]\ _13\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:28]\ ids.flowDx;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:28]\ _14\ =\ logGetInt\ (_13);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:19\ discrim\ 1]\ _15\ =\ (short\ int)\ _14;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:210:4]\ s-\>flowDx\ =\ _15;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:28]\ _16\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:28]\ ids.flowDy;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:28]\ _17\ =\ logGetInt\ (_16);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:19\ discrim\ 1]\ _18\ =\ (short\ int)\ _17;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:211:4]\ s-\>flowDy\ =\ _18;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:28]\ _19\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:28]\ ids.flowSqual;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:28]\ _20\ =\ logGetUint\ (_19);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:19\ discrim\ 1]\ _21\ =\ (unsigned\ char)\ _20;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:212:4]\ s-\>flowSqual\ =\ _21;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:28]\ _22\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:28]\ ids.flowMotion;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:28]\ _23\ =\ logGetUint\ (_22);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:19\ discrim\ 1]\ _24\ =\ (unsigned\ char)\ _23;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:213:4]\ s-\>flowMotion\ =\ _24;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:215:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:215:14]\ _25\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:215:14]\ ids.x;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:215:14]\ _26\ =\ logGetFloat\ (_25);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:215:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:215:4]\ s-\>x\ =\ _26;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:216:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:216:14]\ _27\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:216:14]\ ids.y;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:216:14]\ _28\ =\ logGetFloat\ (_27);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:216:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:216:4]\ s-\>y\ =\ _28;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:217:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:217:14]\ _29\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:217:14]\ ids.z;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:217:14]\ _30\ =\ logGetFloat\ (_29);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:217:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:217:4]\ s-\>z\ =\ _30;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:218:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:218:14]\ _31\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:218:14]\ ids.vx;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:218:14]\ _32\ =\ logGetFloat\ (_31);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:218:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:218:4]\ s-\>vx\ =\ _32;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:219:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:219:14]\ _33\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:219:14]\ ids.vy;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:219:14]\ _34\ =\ logGetFloat\ (_33);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:219:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:219:4]\ s-\>vy\ =\ _34;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:220:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:220:14]\ _35\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:220:14]\ ids.vz;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:220:14]\ _36\ =\ logGetFloat\ (_35);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:220:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:220:4]\ s-\>vz\ =\ _36;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:221:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:221:14]\ _37\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:221:14]\ ids.roll;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:221:14]\ _38\ =\ logGetFloat\ (_37);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:221:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:221:4]\ s-\>roll\ =\ _38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:222:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:222:14]\ _39\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:222:14]\ ids.pitch;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:222:14]\ _40\ =\ logGetFloat\ (_39);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:222:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:222:4]\ s-\>pitch\ =\ _40;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:223:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:223:14]\ _41\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:223:14]\ ids.yaw;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:223:14]\ _42\ =\ logGetFloat\ (_41);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:223:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:223:4]\ s-\>yaw\ =\ _42;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:224:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:224:14]\ _43\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:224:14]\ ids.gyroX;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:224:14]\ _44\ =\ logGetFloat\ (_43);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:224:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:224:4]\ s-\>gyroX\ =\ _44;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:225:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:225:14]\ _45\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:225:14]\ ids.gyroY;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:225:14]\ _46\ =\ logGetFloat\ (_45);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:225:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:225:4]\ s-\>gyroY\ =\ _46;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:226:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:226:14]\ _47\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:226:14]\ ids.gyroZ;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:226:14]\ _48\ =\ logGetFloat\ (_47);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:226:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:226:4]\ s-\>gyroZ\ =\ _48;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:227:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:227:14]\ _49\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:227:14]\ ids.varPX;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:227:14]\ _50\ =\ logGetFloat\ (_49);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:227:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:227:4]\ s-\>varPX\ =\ _50;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:228:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:228:14]\ _51\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:228:14]\ ids.varPY;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:228:14]\ _52\ =\ logGetFloat\ (_51);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:228:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:228:4]\ s-\>varPY\ =\ _52;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:229:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:229:14]\ _53\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:229:14]\ ids.varPZ;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:229:14]\ _54\ =\ logGetFloat\ (_53);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:229:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:229:4]\ s-\>varPZ\ =\ _54;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:230:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:230:14]\ _55\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:230:14]\ ids.varZ;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:230:14]\ _56\ =\ logGetFloat\ (_55);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:230:12\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:230:4]\ s-\>varZ\ =\ _56;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:231:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:231:20]\ _57\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:231:20]\ ids.kfResets;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:231:20]\ _58\ =\ logGetUint\ (_57);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:231:18\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:231:4]\ s-\>kfResets\ =\ _58;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:232:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:232:20]\ _59\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:232:20]\ ids.kfResetsOob;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:232:20]\ _60\ =\ logGetUint\ (_59);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:232:18\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:232:4]\ s-\>kfResetsOob\ =\ _60;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:233:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:233:20]\ _61\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:233:20]\ ids.kfFlow;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:233:20]\ _62\ =\ logGetUint\ (_61);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:233:18\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:233:4]\ s-\>kfFlow\ =\ _62;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:234:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:234:20]\ _63\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:234:20]\ ids.kfTof;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:234:20]\ _64\ =\ logGetUint\ (_63);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:234:18\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:234:4]\ s-\>kfTof\ =\ _64;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:23]\ _65\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:23]\ s-\>x;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:23]\ _66\ =\ ABS_EXPR\ \<_65\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63]\ _67\ =\ _66\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63]\ _68\ =\ ~_67;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63]\ if\ (_68\ !=\ 0)\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:41]\ _69\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:41]\ s-\>y;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:41]\ _70\ =\ ABS_EXPR\ \<_69\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:38]\ _71\ =\ _70\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:38]\ _72\ =\ ~_71;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:38]\ if\ (_72\ !=\ 0)\l\
+\ \ goto\ \<bb\ 11\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:59\ discrim\ 1]\ _73\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:59]\ s-\>z;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:59\ discrim\ 1]\ _74\ =\ ABS_EXPR\ \<_73\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:56\ discrim\ 1]\ _75\ =\ _74\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:56\ discrim\ 1]\ _76\ =\ ~_75;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:56\ discrim\ 1]\ if\ (_76\ !=\ 0)\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:23]\ _77\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:23]\ s-\>vx;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:23]\ _78\ =\ ABS_EXPR\ \<_77\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:74\ discrim\ 2]\ _79\ =\ _78\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:74\ discrim\ 2]\ _80\ =\ ~_79;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:74\ discrim\ 2]\ if\ (_80\ !=\ 0)\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:42]\ _81\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:42]\ s-\>vy;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:42]\ _82\ =\ ABS_EXPR\ \<_81\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:39]\ _83\ =\ _82\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:39]\ _84\ =\ ~_83;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:39]\ if\ (_84\ !=\ 0)\l\
+\ \ goto\ \<bb\ 14\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:61\ discrim\ 1]\ _85\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:61]\ s-\>vz;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:61\ discrim\ 1]\ _86\ =\ ABS_EXPR\ \<_85\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:58\ discrim\ 1]\ _87\ =\ _86\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:58\ discrim\ 1]\ _88\ =\ ~_87;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:58\ discrim\ 1]\ if\ (_88\ !=\ 0)\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_15 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 15\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:23]\ _89\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:23]\ s-\>roll;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:23]\ _90\ =\ ABS_EXPR\ \<_89\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:77\ discrim\ 2]\ _91\ =\ _90\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:77\ discrim\ 2]\ _92\ =\ ~_91;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:236:77\ discrim\ 2]\ if\ (_92\ !=\ 0)\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_16 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 16\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:44\ discrim\ 3]\ _93\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:44]\ s-\>pitch;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:44\ discrim\ 3]\ _94\ =\ ABS_EXPR\ \<_93\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:41\ discrim\ 3]\ _95\ =\ _94\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:41\ discrim\ 3]\ _96\ =\ ~_95;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:41\ discrim\ 3]\ if\ (_96\ !=\ 0)\l\
+\ \ goto\ \<bb\ 17\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_17 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 17\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:66\ discrim\ 2]\ _97\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:66]\ s-\>yaw;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:66\ discrim\ 2]\ _98\ =\ ABS_EXPR\ \<_97\>;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63\ discrim\ 2]\ _99\ =\ _98\ u\>\ 3.4028234663852885981170418348451692544e+38;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63\ discrim\ 2]\ _100\ =\ ~_99;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63\ discrim\ 2]\ if\ (_100\ !=\ 0)\l\
+\ \ goto\ \<bb\ 18\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_18 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 18\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63\ discrim\ 4]\ iftmp.6\ =\ 1;\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63]\ goto\ \<bb\ 20\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_19 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 19\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:63\ discrim\ 5]\ iftmp.6\ =\ 0;\l\
+}"];
+
+	fn_151_basic_block_20 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 20\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:237:23\ discrim\ 7]\ _101\ =\ (_Bool)\ iftmp.6;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:21]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:235:4]\ s-\>estimateFinite\ =\ _101;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:241:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:241:19]\ _102\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:241:19]\ ids.vbat;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:241:19]\ _103\ =\ logGetFloat\ (_102);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:241:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:241:4]\ s-\>vbat\ =\ _103;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:242:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:242:19]\ _104\ =\ pmIsChargerConnected\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:242:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:242:4]\ s-\>usbPower\ =\ _104;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:243:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:243:19]\ _105\ =\ pmIsBatteryLow\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:243:17\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:243:4]\ s-\>batteryLow\ =\ _105;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:245:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:245:10]\ _106\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:245:10]\ ids.haveThrust;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:245:6]\ if\ (_106\ !=\ 0)\l\
+\ \ goto\ \<bb\ 21\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_21 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 21\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:246:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:246:20]\ _107\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:246:20]\ ids.thrust;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:246:20]\ _108\ =\ logGetFloat\ (_107);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:246:18\ discrim\ 1]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:246:6]\ s-\>thrustCmd\ =\ _108;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:247:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:247:6]\ _109\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:247:6]\ s-\>thrustBits;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:247:19]\ _110\ =\ _109\ \|\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:247:19]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:247:6]\ s-\>thrustBits\ =\ _110;\l\
+}"];
+
+	fn_151_basic_block_22 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 22\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:249:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:249:10]\ _111\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:249:10]\ ids.haveMotor;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:249:6]\ if\ (_111\ !=\ 0)\l\
+\ \ goto\ \<bb\ 23\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 27\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_23 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 23\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:10]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:14]\ i\ =\ 0;\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:250:5]\ goto\ \<bb\ 25\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_26 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 26\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:253:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:253:6]\ _115\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:253:6]\ s-\>thrustBits;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:253:19]\ _116\ =\ _115\ \|\ 2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:253:19]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:253:6]\ s-\>thrustBits\ =\ _116;\l\
+}"];
+
+	fn_151_basic_block_27 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 27\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:255:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:255:10]\ _117\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:255:10]\ ids.haveMotorReq;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:255:6]\ if\ (_117\ !=\ 0)\l\
+\ \ goto\ \<bb\ 28\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 34\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_28 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 28\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:10]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:14]\ i\ =\ 0;\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:256:5]\ goto\ \<bb\ 32\>;\ [INV]\l\
+}"];
+
+	fn_151_basic_block_33 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 33\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:261:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:261:6]\ _125\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:261:6]\ s-\>thrustBits;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:261:19]\ _126\ =\ _125\ \|\ 4;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:261:19]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:261:6]\ s-\>thrustBits\ =\ _126;\l\
+}"];
+
+	fn_151_basic_block_34 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 34\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:263:1]\ return;\l\
+}"];
+
+	fn_151_basic_block_0:s -> fn_151_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_2:s -> fn_151_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_3:s -> fn_151_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_3:s -> fn_151_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_4:s -> fn_151_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_5:s -> fn_151_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_5:s -> fn_151_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_6:s -> fn_151_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_7:s -> fn_151_basic_block_8:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_151_basic_block_8:s -> fn_151_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_8:s -> fn_151_basic_block_9:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_9:s -> fn_151_basic_block_10:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_9:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_10:s -> fn_151_basic_block_11:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_10:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_11:s -> fn_151_basic_block_12:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_11:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_12:s -> fn_151_basic_block_13:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_12:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_13:s -> fn_151_basic_block_14:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_13:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_14:s -> fn_151_basic_block_15:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_14:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_15:s -> fn_151_basic_block_16:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_15:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_16:s -> fn_151_basic_block_17:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_16:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_17:s -> fn_151_basic_block_18:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_17:s -> fn_151_basic_block_19:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_18:s -> fn_151_basic_block_20:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_19:s -> fn_151_basic_block_20:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_20:s -> fn_151_basic_block_21:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_20:s -> fn_151_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_21:s -> fn_151_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_22:s -> fn_151_basic_block_23:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_22:s -> fn_151_basic_block_27:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_23:s -> fn_151_basic_block_25:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_24:s -> fn_151_basic_block_25:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_151_basic_block_25:s -> fn_151_basic_block_24:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_25:s -> fn_151_basic_block_26:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_26:s -> fn_151_basic_block_27:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_27:s -> fn_151_basic_block_28:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_27:s -> fn_151_basic_block_34:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_28:s -> fn_151_basic_block_32:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_29:s -> fn_151_basic_block_30:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_29:s -> fn_151_basic_block_31:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_30:s -> fn_151_basic_block_31:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_31:s -> fn_151_basic_block_32:n [style="dotted,bold",color=blue,weight=10,constraint=false];
+	fn_151_basic_block_32:s -> fn_151_basic_block_29:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_151_basic_block_32:s -> fn_151_basic_block_33:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_151_basic_block_33:s -> fn_151_basic_block_34:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_151_basic_block_34:s -> fn_151_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_151_basic_block_0:s -> fn_151_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverSensorsIdsOk" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorsIdsOk ()";
+	fn_154_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_154_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_154_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:315:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:315:10]\ D.13543\ =\ idsOk;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:315:10\ discrim\ 1]\ return\ D.13543;\l\
+}"];
+
+	fn_154_basic_block_0:s -> fn_154_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_154_basic_block_2:s -> fn_154_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_154_basic_block_0:s -> fn_154_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverSensorsReady" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorsReady ()";
+	fn_155_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_155_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_155_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:319:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:319:10]\ D.13545\ =\ idsResolved;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:319:10\ discrim\ 1]\ return\ D.13545;\l\
+}"];
+
+	fn_155_basic_block_0:s -> fn_155_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_155_basic_block_2:s -> fn_155_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_155_basic_block_0:s -> fn_155_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverSensorsGetSnapshot" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorsGetSnapshot ()";
+	fn_156_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_156_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_156_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:323:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:323:3]\ snapLock.7_1\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:323:3]\ xQueueSemaphoreTake\ (snapLock.7_1,\ 4294967295);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:324:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:324:9]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:324:3]\ *snap\ =\ latest;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:325:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:325:3]\ snapLock.8_2\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:325:3]\ xQueueGenericSend\ (snapLock.8_2,\ 0B,\ 0,\ 0);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:326:1]\ return;\l\
+}"];
+
+	fn_156_basic_block_0:s -> fn_156_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_156_basic_block_2:s -> fn_156_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_156_basic_block_0:s -> fn_156_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverSensorsGetRangeStat" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorsGetRangeStat ()";
+	fn_157_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_157_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_157_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:329:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:329:15]\ dir.9_1\ =\ (unsigned\ int)\ dir;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:329:6]\ if\ (dir.9_1\ \>\ 5)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_157_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:330:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:330:5]\ memset\ (out,\ 0,\ 20);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:331:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:331:5]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_sensors.c:331:5]\ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_157_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:333:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:333:3]\ snapLock.10_2\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:333:3]\ xQueueSemaphoreTake\ (snapLock.10_2,\ 4294967295);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:334:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:334:8]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:334:3]\ *out\ =\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:334:24]\ [/module/examples/app_autonomous_hover/src/ahover_sensors.c:334:20]\ rangeStats.dir[dir];\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:335:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:335:3]\ snapLock.11_3\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:335:3]\ xQueueGenericSend\ (snapLock.11_3,\ 0B,\ 0,\ 0);\l\
+}"];
+
+	fn_157_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|return;\l\
+}"];
+
+	fn_157_basic_block_0:s -> fn_157_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_157_basic_block_2:s -> fn_157_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_157_basic_block_2:s -> fn_157_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_157_basic_block_3:s -> fn_157_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_157_basic_block_4:s -> fn_157_basic_block_5:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_157_basic_block_5:s -> fn_157_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_157_basic_block_0:s -> fn_157_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverSensorsResetRangeStats" {
+	style="dashed";
+	color="black";
+	label="ahoverSensorsResetRangeStats ()";
+	fn_158_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_158_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_158_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:339:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:339:3]\ snapLock.12_1\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:339:3]\ xQueueSemaphoreTake\ (snapLock.12_1,\ 4294967295);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:340:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:340:3]\ ahoverRangeStatsReset\ ([/module/examples/app_autonomous_hover/src/ahover_sensors.c:340:3]\ &rangeStats);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:341:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:341:3]\ snapLock.13_2\ =\ snapLock;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:341:3]\ xQueueGenericSend\ (snapLock.13_2,\ 0B,\ 0,\ 0);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_sensors.c:342:1]\ return;\l\
+}"];
+
+	fn_158_basic_block_0:s -> fn_158_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_158_basic_block_2:s -> fn_158_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_158_basic_block_0:s -> fn_158_basic_block_1:n [style="invis",constraint=true];
+}
+}

@@ -1,0 +1,21 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: put16 put32 get16 get32 ahoverProtoEncodeStatus ahoverProtoDecodeStatus __builtin___memset_chk __builtin_object_size ahoverProtoEncodeRanges ahoverProtoDecodeRanges ahoverProtoEncodeStat ahoverProtoDecodeStat ahoverProtoEncodeInsp ahoverProtoDecodeInsp ahoverProtoEncodeLive __builtin___memcpy_chk ahoverProtoDecodeLive ahoverProtoEncodeStartReply ahoverProtoDecodeStartReply 
+  Function: ahoverProtoDecodeStartReply calls: __builtin___memset_chk __builtin_object_size get32 
+  Function: ahoverProtoEncodeStartReply calls: put32 
+  Function: ahoverProtoDecodeLive calls: 
+  Function: ahoverProtoEncodeLive calls: __builtin___memcpy_chk __builtin_object_size 
+  Function: __builtin___memcpy_chk calls: 
+  Function: ahoverProtoDecodeInsp calls: __builtin___memset_chk __builtin_object_size get16 get16 get16 
+  Function: ahoverProtoEncodeInsp calls: put16 put16 put16 
+  Function: ahoverProtoDecodeStat calls: __builtin___memset_chk __builtin_object_size get16 
+  Function: ahoverProtoEncodeStat calls: put16 
+  Function: ahoverProtoDecodeRanges calls: __builtin___memset_chk __builtin_object_size get16 
+  Function: ahoverProtoEncodeRanges calls: put16 
+  Function: ahoverProtoDecodeStatus calls: __builtin___memset_chk __builtin_object_size get16 get16 get32 get16 get16 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: ahoverProtoEncodeStatus calls: put16 put16 put32 put16 put16 
+  Function: get32 calls: 
+  Function: get16 calls: 
+  Function: put32 calls: 
+  Function: put16 calls: 

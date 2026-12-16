@@ -1,0 +1,437 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/ahover_trigger.cfg" {
+overlap=false;
+subgraph "cluster_ahoverTriggerDefaultConfig" {
+	style="dashed";
+	color="black";
+	label="ahoverTriggerDefaultConfig ()";
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:9:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:9:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:9:6]\ cfg-\>coverMm\ =\ 200;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:10:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:10:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:10:6]\ cfg-\>clearMm\ =\ 500;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:11:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:11:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:11:6]\ cfg-\>holdMs\ =\ 1000;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:12:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:12:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:12:6]\ cfg-\>holdMaxMs\ =\ 3000;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:13:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:13:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:13:6]\ cfg-\>releaseStableMs\ =\ 300;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:14:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:14:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:14:6]\ cfg-\>releaseWindowMs\ =\ 2000;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:15:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:15:24]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:15:6]\ cfg-\>lockoutClearMs\ =\ 1000;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:16:1]\ return;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_0_basic_block_2:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverClassifyUp" {
+	style="dashed";
+	color="black";
+	label="ahoverClassifyUp ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:7]\ _1\ =\ ~valid;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:6]\ if\ (_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:26\ discrim\ 1]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:26]\ cfg-\>clearMm;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:14\ discrim\ 1]\ if\ (mm\ \>=\ _2)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:20:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:20:12]\ D.6333\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:20:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:20:12]\ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:16]\ _3\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:16]\ cfg-\>coverMm;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:6]\ if\ (mm\ \<=\ _3)\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:23:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:23:12]\ D.6333\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:23:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:23:12]\ goto\ \<bb\ 8\>;\ [INV]\l\
+}"];
+
+	fn_1_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:25:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:25:10]\ D.6333\ =\ 2;\l\
+}"];
+
+	fn_1_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|return\ D.6333;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_2:s -> fn_1_basic_block_3:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_3:s -> fn_1_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_3:s -> fn_1_basic_block_5:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_4:s -> fn_1_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_5:s -> fn_1_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_1_basic_block_5:s -> fn_1_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_1_basic_block_6:s -> fn_1_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_7:s -> fn_1_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_1_basic_block_8:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverTriggerReset" {
+	style="dashed";
+	color="black";
+	label="ahoverTriggerReset ()";
+	fn_4_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_4_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_4_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:48:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:48:3]\ enter\ (t,\ 0,\ nowMs);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:49:1]\ return;\l\
+}"];
+
+	fn_4_basic_block_0:s -> fn_4_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_4_basic_block_2:s -> fn_4_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_4_basic_block_0:s -> fn_4_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_enter" {
+	style="dashed";
+	color="black";
+	label="enter ()";
+	fn_2_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_2_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_2_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4]\ t-\>phase\ =\ phase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4]\ t-\>phaseStartMs\ =\ nowMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4]\ t-\>clearTiming\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:32:1]\ return;\l\
+}"];
+
+	fn_2_basic_block_0:s -> fn_2_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_2_basic_block_2:s -> fn_2_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_2_basic_block_0:s -> fn_2_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverTriggerLockout" {
+	style="dashed";
+	color="black";
+	label="ahoverTriggerLockout ()";
+	fn_5_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_5_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_5_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:52:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:52:3]\ enter\ (t,\ 4,\ nowMs);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:53:1]\ return;\l\
+}"];
+
+	fn_5_basic_block_0:s -> fn_5_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_5_basic_block_2:s -> fn_5_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_5_basic_block_0:s -> fn_5_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_ahoverTriggerUpdate" {
+	style="dashed";
+	color="black";
+	label="ahoverTriggerUpdate ()";
+	fn_6_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_6_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_6_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:48]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:48]\ t-\>phaseStartMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:18]\ inPhase\ =\ nowMs\ -\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:12]\ _2\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:12]\ t-\>phase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:12]\ _3\ =\ (int)\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:3]\ switch\ (_3)\ \<[/module/examples/app_autonomous_hover/src/ahover_trigger.c:104:5]\ default:\ \<L33\>\ [INV],\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:60:5]\ case\ 0:\ \<L0\>\ [INV],\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:66:5]\ case\ 1:\ \<L3\>\ [INV],\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:74:5]\ case\ 2:\ \<L9\>\ [INV],\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:87:5]\ case\ 3:\ \<L17\>\ [INV],\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:97:5]\ case\ 4:\ \<L26\>\ [INV]\>\l\
+}"];
+
+	fn_6_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:60:5]\ \<L0\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:61:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:61:10]\ if\ (up\ ==\ 1)\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:62:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:62:9]\ enter\ (t,\ 1,\ nowMs);\l\
+goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:66:5]\ \<L3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:67:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:67:10]\ if\ (up\ !=\ 1)\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:68:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:68:9]\ enter\ (t,\ 0,\ nowMs);\l\
+[0:0]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:14]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:32]\ _4\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:32]\ cfg-\>holdMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:17]\ if\ (inPhase\ \>=\ _4)\l\
+\ \ goto\ \<bb\ 8\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 8\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:70:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:70:18]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:70:10]\ t-\>phase\ =\ 2;\l\
+goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_9 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:74:5]\ \<L9\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:75:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:75:10]\ if\ (up\ ==\ 1)\l\
+\ \ goto\ \<bb\ 10\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 12\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_10 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 10\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:26]\ _5\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:26]\ cfg-\>holdMaxMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:12]\ if\ (inPhase\ \>\ _5)\l\
+\ \ goto\ \<bb\ 11\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_11 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 11\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:77:11]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:77:11]\ enter\ (t,\ 4,\ nowMs);\l\
+goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_12 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 12\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:80:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:80:9]\ enter\ (t,\ 3,\ nowMs);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:13]\ _6\ =\ clearFor\ (t,\ nowMs,\ up);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:42\ discrim\ 1]\ _7\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:42]\ cfg-\>releaseStableMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:12\ discrim\ 1]\ if\ (_6\ \>=\ _7)\l\
+\ \ goto\ \<bb\ 13\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_13 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 13\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:82:11]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:82:20]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:82:12]\ t-\>phase\ =\ 5;\l\
+goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_14 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 14\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:87:5]\ \<L17\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:88:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:88:10]\ if\ (up\ ==\ 1)\l\
+\ \ goto\ \<bb\ 15\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 16\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_15 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 15\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:89:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:89:9]\ enter\ (t,\ 4,\ nowMs);\l\
+[0:0]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_16 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 16\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:14]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:18]\ _8\ =\ clearFor\ (t,\ nowMs,\ up);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:47\ discrim\ 1]\ _9\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:47]\ cfg-\>releaseStableMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:17\ discrim\ 1]\ if\ (_8\ \>=\ _9)\l\
+\ \ goto\ \<bb\ 17\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 18\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_17 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 17\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:91:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:91:18]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:91:10]\ t-\>phase\ =\ 5;\l\
+[0:0]\ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_18 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 18\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:14]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:31]\ _10\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:31]\ cfg-\>releaseWindowMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:17]\ if\ (inPhase\ \>\ _10)\l\
+\ \ goto\ \<bb\ 19\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_19 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 19\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:93:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:93:9]\ enter\ (t,\ 0,\ nowMs);\l\
+goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_20 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 20\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:97:5]\ \<L26\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:7]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:11]\ _11\ =\ clearFor\ (t,\ nowMs,\ up);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:40\ discrim\ 1]\ _12\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:40]\ cfg-\>lockoutClearMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:10\ discrim\ 1]\ if\ (_11\ \>=\ _12)\l\
+\ \ goto\ \<bb\ 21\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 22\>;\ [INV]\l\
+}"];
+
+	fn_6_basic_block_21 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 21\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:99:9]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:99:9]\ enter\ (t,\ 0,\ nowMs);\l\
+}"];
+
+	fn_6_basic_block_22 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 22\>:\l\
+|\<L33\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:11]\ D.6361\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:11]\ t-\>phase;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:11\ discrim\ 1]\ return\ D.6361;\l\
+}"];
+
+	fn_6_basic_block_0:s -> fn_6_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_3:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_5:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_9:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_14:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_2:s -> fn_6_basic_block_20:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_3:s -> fn_6_basic_block_4:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_3:s -> fn_6_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_4:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_5:s -> fn_6_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_5:s -> fn_6_basic_block_7:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_6:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_7:s -> fn_6_basic_block_8:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_7:s -> fn_6_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_8:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_9:s -> fn_6_basic_block_10:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_9:s -> fn_6_basic_block_12:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_10:s -> fn_6_basic_block_11:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_10:s -> fn_6_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_11:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_12:s -> fn_6_basic_block_13:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_12:s -> fn_6_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_13:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_14:s -> fn_6_basic_block_15:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_14:s -> fn_6_basic_block_16:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_15:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_16:s -> fn_6_basic_block_17:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_16:s -> fn_6_basic_block_18:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_17:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_18:s -> fn_6_basic_block_19:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_18:s -> fn_6_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_19:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_20:s -> fn_6_basic_block_21:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_6_basic_block_20:s -> fn_6_basic_block_22:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_6_basic_block_21:s -> fn_6_basic_block_22:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_6_basic_block_22:s -> fn_6_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_6_basic_block_0:s -> fn_6_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_clearFor" {
+	style="dashed";
+	color="black";
+	label="clearFor ()";
+	fn_3_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_3_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_3_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:6]\ if\ (up\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [INV]\l\
+}"];
+
+	fn_3_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:20]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:6]\ t-\>clearTiming\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12]\ D.6366\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12]\ //\ predicted\ unlikely\ by\ early\ return\ (on\ trees)\ predictor.\l\
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12]\ goto\ \<bb\ 7\>;\ [INV]\l\
+}"];
+
+	fn_3_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 4\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:9]\ _1\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:9]\ t-\>clearTiming;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:7]\ _2\ =\ ~_1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:6]\ if\ (_2\ !=\ 0)\l\
+\ \ goto\ \<bb\ 5\>;\ [INV]\l\
+else\l\
+\ \ goto\ \<bb\ 6\>;\ [INV]\l\
+}"];
+
+	fn_3_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:20]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:6]\ t-\>clearTiming\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:5]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:21]\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:6]\ t-\>clearSinceMs\ =\ nowMs;\l\
+}"];
+
+	fn_3_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:30]\ _3\ =\ [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:30]\ t-\>clearSinceMs;\l\
+|[/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:10]\ D.6366\ =\ nowMs\ -\ _3;\l\
+}"];
+
+	fn_3_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{\<bb\ 7\>:\l\
+|return\ D.6366;\l\
+}"];
+
+	fn_3_basic_block_0:s -> fn_3_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_2:s -> fn_3_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_3_basic_block_2:s -> fn_3_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_3_basic_block_3:s -> fn_3_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_4:s -> fn_3_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true];
+	fn_3_basic_block_4:s -> fn_3_basic_block_6:n [style="solid,bold",color=darkorange,weight=10,constraint=true];
+	fn_3_basic_block_5:s -> fn_3_basic_block_6:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_6:s -> fn_3_basic_block_7:n [style="solid,bold",color=black,weight=100,constraint=true];
+	fn_3_basic_block_7:s -> fn_3_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true];
+	fn_3_basic_block_0:s -> fn_3_basic_block_1:n [style="invis",constraint=true];
+}
+}

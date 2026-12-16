@@ -1,0 +1,30 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/inspection_actuation_reallife.opt" {
+overlap=false;
+subgraph "cluster_insp_velocity_action" {
+	style="dashed";
+	color="black";
+	label="insp_velocity_action ()";
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:4:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:4:11]\ [/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:4:6]\ out_3(D)-\>vx\ =\ forward_4(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:5:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:5:11]\ [/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:5:6]\ out_3(D)-\>vy\ =\ cmd_closing_6(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:6:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:6:13]\ _1\ =\ -cmd_descent_8(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:6:11]\ [/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:6:6]\ out_3(D)-\>vz\ =\ _1;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:7:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:7:17]\ [/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:7:6]\ out_3(D)-\>yaw_rate\ =\ yaw_rate_10(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:8:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:8:19]\ [/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:8:6]\ out_3(D)-\>motors_off\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.c:9:1]\ return;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_0_basic_block_2:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+}

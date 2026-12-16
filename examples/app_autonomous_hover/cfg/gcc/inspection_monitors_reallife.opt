@@ -1,0 +1,331 @@
+
+;; Function insp_monitor_init (insp_monitor_init, funcdef_no=1, decl_uid=6306, cgraph_uid=2, symbol_order=1)
+
+void insp_monitor_init (struct insp_monitor_t * m)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:8:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:8:10] MEM <unsigned int> [(<unnamed type> *)m_2(D)] = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:8:58] MEM <unsigned short> [(<unnamed type> *)m_2(D) + 4B] = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:9:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:9:25] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:9:4] m_2(D)->inconclusive_steps = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:10:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:10:25] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:10:4] m_2(D)->track_proxy_misses = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:11:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:11:17] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:11:4] m_2(D)->min_margin = 1.0e+9;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:12:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:12:21] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:12:4] m_2(D)->have_prev_step = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:13:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:13:20] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:13:4] m_2(D)->prev_step_cmd = 0.0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:14:1] return;
+
+}
+
+
+
+;; Function insp_monitor_pause (insp_monitor_pause, funcdef_no=2, decl_uid=6315, cgraph_uid=3, symbol_order=2)
+
+void insp_monitor_pause (struct insp_monitor_t * m)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:16:46] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:16:64] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:16:47] m_2(D)->have_prev_step = 0;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:16:73] return;
+
+}
+
+
+
+;; Function insp_monitor_track (insp_monitor_track, funcdef_no=3, decl_uid=6320, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 7
+Removing basic block 8
+void insp_monitor_track (struct insp_monitor_t * m, float v_est, float v_sent, float track_err)
+{
+  float _1;
+  int _2;
+  int _3;
+  float iftmp.0_8;
+  float iftmp.0_12;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:19:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:19:7] _1 = v_est_5(D) - v_sent_6(D);
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51] if (_1 < 0.0)
+    goto <bb 3>; [41.00%]
+  else
+    goto <bb 4>; [59.00%]
+
+  <bb 3> [local count: 440234144]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 1] iftmp.0_8 = -_1;
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_12 = PHI <[/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 2] _1(2), [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 1] iftmp.0_8(3)>
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:19:6 discrim 1] if (track_err_9(D) < iftmp.0_12)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:20:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:20:6] _2 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:20:6] m_10(D)->track_proxy_misses;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:20:26] _3 = _2 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:20:26] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:20:6] m_10(D)->track_proxy_misses = _3;
+
+  <bb 6> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:21:1] return;
+
+}
+
+
+
+;; Function insp_monitor_step (insp_monitor_step, funcdef_no=4, decl_uid=6313, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 25
+Removing basic block 26
+Removing basic block 27
+Removing basic block 28
+Removing basic block 29
+Removing basic block 30
+Removing basic block 31
+Removing basic block 32
+Removing basic block 33
+Removing basic block 34
+Removing basic block 35
+void insp_monitor_step (struct insp_monitor_t * m, const struct insp_channel_params_t * p, float margin, _Bool valid, float cmd, float prev_cmd)
+{
+  float cap;
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  _Bool _5;
+  float _6;
+  float _7;
+  int _8;
+  int _9;
+  float _10;
+  float _11;
+  float _12;
+  float _13;
+  float _14;
+  float _15;
+  float _16;
+  float _17;
+  float _18;
+  _Bool _19;
+  float _20;
+  float _21;
+  float _22;
+  float _23;
+  float _24;
+  float _25;
+  float _26;
+  float _27;
+  float _28;
+  float iftmp.0_43;
+  float _52;
+  float iftmp.0_54;
+  float iftmp.0_57;
+  float iftmp.0_58;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:26:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:26:14] _1 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:26:14] p_37(D)->max_rate;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:26:25] _2 = _1 + 9.99999974737875163555145263671875e-6;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:26:6] if (_2 < cmd_38(D))
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:27:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:27:13] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:27:6] m_39(D)->rate = 1;
+
+  <bb 4> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:28:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:28:19] _3 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:28:19] p_37(D)->max_rate;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:28:30] _4 = _3 + 9.99999974737875163555145263671875e-6;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:28:6] if (_4 < prev_cmd_41(D))
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:29:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:29:16] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:29:6] m_39(D)->prev_le = 1;
+
+  <bb 6> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:8] _5 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:8] m_39(D)->have_prev_step;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:6] if (_5 != 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 7> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:45 discrim 1] _6 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:45] m_39(D)->prev_step_cmd;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:28 discrim 1] _7 = prev_cmd_41(D) - _6;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51] if (_7 < 0.0)
+    goto <bb 8>; [41.00%]
+  else
+    goto <bb 9>; [59.00%]
+
+  <bb 8> [local count: 220117072]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 1] iftmp.0_54 = -_7;
+
+  <bb 9> [local count: 536870912]:
+  # iftmp.0_43 = PHI <[/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 2] _7(7), [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 1] iftmp.0_54(8)>
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:31:25 discrim 1] if (iftmp.0_43 > 9.99999974737875163555145263671875e-6)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 10> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:32:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:32:18] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:32:6] m_39(D)->next_prev = 1;
+
+  <bb 11> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:33:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:33:21] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:33:4] m_39(D)->have_prev_step = 1;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:34:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:34:20] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:34:4] m_39(D)->prev_step_cmd = cmd_38(D);
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:36:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:36:6] if (valid_47(D) != 0)
+    goto <bb 13>; [66.00%]
+  else
+    goto <bb 12>; [34.00%]
+
+  <bb 12> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:37:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:37:6] _8 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:37:6] m_39(D)->inconclusive_steps;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:37:26] _9 = _8 + 1;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:37:26] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:37:6] m_39(D)->inconclusive_steps = _9;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:38:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:38:5] goto <bb 24>; [100.00%]
+
+  <bb 13> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:41:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:41:17] _10 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:41:17] m_39(D)->min_margin;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:41:6] if (_10 > margin_48(D))
+    goto <bb 14>; [50.00%]
+  else
+    goto <bb 15>; [50.00%]
+
+  <bb 14> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:42:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:42:19] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:42:6] m_39(D)->min_margin = margin_48(D);
+
+  <bb 15> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:43:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:43:18] _11 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:43:18] p_37(D)->d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:43:6] if (_11 >= margin_48(D))
+    goto <bb 16>; [50.00%]
+  else
+    goto <bb 17>; [50.00%]
+
+  <bb 16> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:44:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:44:18] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:44:6] m_39(D)->clearance = 1;
+
+  <bb 17> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:16] _12 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:16] p_37(D)->alpha;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:37] _13 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:37] p_37(D)->d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:34] _14 = margin_48(D) - _13;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:48] _15 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:48] p_37(D)->buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:45] _16 = _14 - _15;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:47:9] cap_51 = _12 * _16;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:48:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:48:15] _17 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:48:15] p_37(D)->max_retreat;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:48:13] _18 = -_17;
+  _19 = _18 > cap_51;
+  _52 = _19 ? _18 : cap_51;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:50:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:50:17] _20 = _52 + 9.99999974737875163555145263671875e-6;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:50:6] if (_20 < cmd_38(D))
+    goto <bb 18>; [50.00%]
+  else
+    goto <bb 19>; [50.00%]
+
+  <bb 18> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:51:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:51:12] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:51:6] m_39(D)->cap = 1;
+
+  <bb 19> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:18] _21 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:18] p_37(D)->d_min;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:29] _22 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:29] p_37(D)->buffer;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:26] _23 = _21 + _22;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:41] _24 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:41] p_37(D)->max_rate;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:55] _25 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:55] p_37(D)->alpha;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:52] _26 = _24 / _25;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:38] _27 = _23 + _26;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:6] if (_27 <= margin_48(D))
+    goto <bb 20>; [50.00%]
+  else
+    goto <bb 24>; [50.00%]
+
+  <bb 20> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:66 discrim 1] _28 = cmd_38(D) - _24;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:14] # DEBUG INLINE_ENTRY absf
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:30] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51] if (_28 < 0.0)
+    goto <bb 21>; [41.00%]
+  else
+    goto <bb 22>; [59.00%]
+
+  <bb 21> [local count: 145277267]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 1] iftmp.0_57 = -_28;
+
+  <bb 22> [local count: 354334800]:
+  # iftmp.0_58 = PHI <[/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 2] _28(20), [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:5:51 discrim 1] iftmp.0_57(21)>
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:52:63 discrim 1] if (iftmp.0_58 > 9.99999974737875163555145263671875e-6)
+    goto <bb 23>; [50.00%]
+  else
+    goto <bb 24>; [50.00%]
+
+  <bb 23> [local count: 177167400]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:53:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:53:13] [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:53:6] m_39(D)->full = 1;
+
+  <bb 24> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function insp_monitor_guarantees_ok (insp_monitor_guarantees_ok, funcdef_no=5, decl_uid=6322, cgraph_uid=6, symbol_order=5)
+
+Removing basic block 5
+_Bool insp_monitor_guarantees_ok (const struct insp_monitor_t * m)
+{
+  unsigned int _1;
+  short unsigned int _2;
+  _Bool _7;
+  _Bool prephitmp_9;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:57:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:57:93] _1 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:57:93] BIT_FIELD_REF <MEM <const struct insp_monitor_t> [(void *)m_5(D)], 32, 0>;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:58:73] if (_1 == 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:58:73 discrim 1] _2 = [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:58:73] BIT_FIELD_REF <MEM <const struct insp_monitor_t> [(void *)m_5(D)], 16, 32>;
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:58:73 discrim 1] _7 = _2 == 0;
+
+  <bb 4> [local count: 1073741824]:
+  # prephitmp_9 = PHI <_7(3), 0(2)>
+  [/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.c:58:73 discrim 7] return prephitmp_9;
+
+}
+
+

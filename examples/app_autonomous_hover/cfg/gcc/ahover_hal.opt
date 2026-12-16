@@ -1,0 +1,2892 @@
+
+;; Function toI16 (toI16, funcdef_no=22, decl_uid=8272, cgraph_uid=23, symbol_order=22)
+
+Removing basic block 6
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+int16_t toI16 (float v, float scale)
+{
+  const float scaled;
+  float _1;
+  float _2;
+  int16_t _3;
+  float iftmp.14_4;
+  int16_t _8;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:551:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:551:8] _1 = ABS_EXPR <v_5(D)>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:551:6] if (_1 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 8>; [1.04%]
+  else
+    goto <bb 3>; [98.96%]
+
+  <bb 3> [local count: 1062574912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:554:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:554:15] scaled_7 = v_5(D) * scale_6(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:555:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:555:6] if (scaled_7 >= 3.2767e+4)
+    goto <bb 8>; [21.72%]
+  else
+    goto <bb 4>; [78.28%]
+
+  <bb 4> [local count: 831783637]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:558:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:558:6] if (scaled_7 <= -3.2767e+4)
+    goto <bb 8>; [1.04%]
+  else
+    goto <bb 5>; [98.96%]
+
+  <bb 5> [local count: 823133089]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:561:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:561:54] if (scaled_7 >= 0.0)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 7>; [41.00%]
+
+  <bb 6> [local count: 485648525]:
+
+  <bb 7> [local count: 823133089]:
+  # iftmp.14_4 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:561:54 discrim 1] 5.0e-1(6), [/module/examples/app_autonomous_hover/src/ahover_hal.c:561:54 discrim 2] -5.0e-1(5)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:561:27 discrim 4] _2 = iftmp.14_4 + scaled_7;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:561:10 discrim 4] _8 = (int16_t) _2;
+
+  <bb 8> [local count: 1073741823]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:552:12] -32768(2), [/module/examples/app_autonomous_hover/src/ahover_hal.c:556:12] 32767(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:559:12] -32767(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:561:10 discrim 4] _8(7)>
+  return _3;
+
+}
+
+
+
+;; Function buildChannel (buildChannel, funcdef_no=1, decl_uid=8124, cgraph_uid=2, symbol_order=1)
+
+void buildChannel (struct insp_channel_params_t * c, float alpha, float dMin, float buffer, float rate)
+{
+  const float retreatRatio;
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:61:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:61:31] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:61:31] c_11(D)->max_retreat;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:61:48] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:61:48] c_11(D)->max_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:61:15] retreatRatio_12 = _1 / _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:62:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:62:18] [/module/examples/app_autonomous_hover/src/ahover_hal.c:62:4] c_11(D)->alpha = alpha_13(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:63:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:63:20] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:63:20] c_11(D)->d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:63:20] _4 = ahoverClampOr (dMin_15(D), 1.00000001490116119384765625e-1, 1.0e+0, _3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:63:18 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:63:4] c_11(D)->d_min = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:64:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:64:20] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:64:20] c_11(D)->buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:64:20] _6 = ahoverClampOr (buffer_18(D), 5.00000007450580596923828125e-2, 1.5e+0, _5);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:64:18 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:64:4] c_11(D)->buffer = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:65:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:65:20] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:65:20] c_11(D)->max_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:65:20] _8 = ahoverClampOr (rate_21(D), 5.00000007450580596923828125e-2, 5.0e-1, _7);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:65:18 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:65:4] c_11(D)->max_rate = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:66:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:66:32] _9 = _8 * retreatRatio_12;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:66:18] [/module/examples/app_autonomous_hover/src/ahover_hal.c:66:4] c_11(D)->max_retreat = _9;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:67:1] return;
+
+}
+
+
+
+;; Function ahoverHalParamsDefault (ahoverHalParamsDefault, funcdef_no=0, decl_uid=7074, cgraph_uid=1, symbol_order=0)
+
+void ahoverHalParamsDefault (struct ahoverInspParams_t * u)
+{
+  const float p$wall$d_min;
+  const struct insp_params_t p;
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+  float _10;
+  float _11;
+  float _12;
+  float _13;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:35:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:35:27] p = insp_default_params (); [return slot optimization]
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:35:27] p$wall$d_min_38 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:45:18] [/module/examples/app_autonomous_hover/src/ahover_hal.c:45:18] p.wall.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:36:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:36:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:36:4] u_16(D)->cruise = 2.0000000298023223876953125e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:37:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:37:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:37:4] u_16(D)->endX = 1.5e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:38:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:38:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:38:4] u_16(D)->missionS = 2.5e+1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:39:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:39:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:39:4] u_16(D)->doneHoldS = 2.0e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:40:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:40:19] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:40:19] p.takeoff_height;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:40:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:40:4] u_16(D)->tkoffH = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:41:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:41:19] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:41:19] p.takeoff_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:41:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:41:4] u_16(D)->upRate = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:42:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:42:19] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:42:19] p.land_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:42:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:42:4] u_16(D)->downRate = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:43:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:43:24] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:43:24] [/module/examples/app_autonomous_hover/src/ahover_hal.c:43:19] p.wall.alpha;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:43:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:43:4] u_16(D)->alpha = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:44:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:44:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:44:4] u_16(D)->wDMin = p$wall$d_min_38;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:45:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:45:18] _5 = 5.0e-1 - p$wall$d_min_38;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:45:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:45:4] u_16(D)->wBuf = _5;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:46:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:46:24] _6 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:46:24] [/module/examples/app_autonomous_hover/src/ahover_hal.c:46:19] p.wall.max_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:46:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:46:4] u_16(D)->wRate = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:47:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:47:25] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:47:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:47:19] p.floor.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:47:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:47:4] u_16(D)->fDMin = _7;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:48:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:48:25] _8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:48:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:48:19] p.floor.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:48:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:48:4] u_16(D)->fBuf = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:49:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:49:25] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:49:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:49:19] p.floor.max_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:49:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:49:4] u_16(D)->fRate = _9;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:50:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:50:19] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:50:19] p.v_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:50:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:50:4] u_16(D)->vMin = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:51:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:51:19] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:51:19] p.q_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:51:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:51:4] u_16(D)->qMin = _11;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:52:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:52:19] _12 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:52:19] p.psi_max;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:52:28] _13 = _12 * 5.72957763671875e+1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:52:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:52:4] u_16(D)->psiMaxDeg = _13;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:53:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:53:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:53:4] u_16(D)->windAlong = 0.0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:54:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:54:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:54:4] u_16(D)->windCross = 0.0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:55:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:55:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:55:4] u_16(D)->windVert = 0.0;
+  p ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:56:1] return;
+
+}
+
+
+
+;; Function ahoverHalBuildParams (ahoverHalBuildParams, funcdef_no=2, decl_uid=7078, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+Removing basic block 25
+Removing basic block 26
+Removing basic block 27
+Removing basic block 28
+Removing basic block 29
+Removing basic block 30
+Removing basic block 31
+Removing basic block 32
+Removing basic block 33
+Removing basic block 34
+Removing basic block 35
+Removing basic block 36
+Removing basic block 37
+uint8_t ahoverHalBuildParams (const struct ahoverInspParams_t * u, struct insp_params_t * p, struct ahoverPlan_t * plan)
+{
+  const float overshoot;
+  const float floorEntry;
+  const float wallEntry;
+  uint8_t bad;
+  const float floorExit;
+  const float wallExit;
+  const float alpha;
+  const float defaultExit;
+  struct ahoverInspParams_t d;
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+  float _10;
+  float _11;
+  float _12;
+  float _13;
+  float _14;
+  float _15;
+  float _16;
+  float _17;
+  struct insp_channel_params_t * _18;
+  float _19;
+  float _20;
+  float _21;
+  struct insp_channel_params_t * _22;
+  float _23;
+  float _24;
+  float _25;
+  float _26;
+  float _27;
+  float _28;
+  float _29;
+  float _30;
+  float _31;
+  float _32;
+  float _33;
+  float _34;
+  float _35;
+  float _36;
+  float _37;
+  float _39;
+  float _40;
+  float _42;
+  float _43;
+  float _44;
+  float _45;
+  float _46;
+  float _47;
+  float _48;
+  float _49;
+  float _50;
+  float _51;
+  float _52;
+  float _53;
+  float _54;
+  float _55;
+  float _56;
+  float _57;
+  float _58;
+  float _59;
+  float _60;
+  float _61;
+  float _62;
+  float _63;
+  float _64;
+  float _65;
+  float _66;
+  float _67;
+  float _68;
+  float _70;
+  _Bool _71;
+  float _72;
+  float _73;
+  float _74;
+  _Bool _76;
+  float _77;
+  float _78;
+  float _79;
+  float _80;
+  float _81;
+  float _82;
+  float _83;
+  float _84;
+  float _86;
+  float _87;
+  float _88;
+  float _89;
+  float _90;
+  float _91;
+  _Bool _162;
+  _Bool _163;
+  unsigned char _164;
+  float pretmp_165;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:70:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:71:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:71:3] ahoverHalParamsDefault ([/module/examples/app_autonomous_hover/src/ahover_hal.c:71:3] &d);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:72:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:72:8] [/module/examples/app_autonomous_hover/src/ahover_hal.c:72:3] *p_102(D) = insp_default_params ();
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:73:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:73:15] defaultExit_104 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:73:30] p_102(D)->retreat_exit_margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:75:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:75:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:75:10] [/module/examples/app_autonomous_hover/src/ahover_hal.c:75:4] p_102(D)->wall.eps = 5.00000007450580596923828125e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:76:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:76:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:76:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:76:4] p_102(D)->floor.eps = 3.9999999105930328369140625e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:77:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:77:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:77:4] p_102(D)->land_wall_jump = 7.999999821186065673828125e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:38] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:38] u_108(D)->cruise;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:23] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:23] d.cruise;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:23] _3 = ahoverClampOr (_1, 0.0, 6.0000002384185791015625e-1, _2);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:21 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:79:4] p_102(D)->cruise_speed = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:38] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:38] u_108(D)->endX;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:23] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:23] d.endX;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:23] _6 = ahoverClampOr (_4, 2.0000000298023223876953125e-1, 1.0e+1, _5);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:21 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:80:4] p_102(D)->end_x = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:38] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:38] u_108(D)->tkoffH;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:23] _8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:23] d.tkoffH;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:23] _9 = ahoverClampOr (_7, 3.00000011920928955078125e-1, 1.5e+0, _8);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:21 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:81:4] p_102(D)->takeoff_height = _9;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:38] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:38] u_108(D)->upRate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:23] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:23] d.upRate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:23] _12 = ahoverClampOr (_10, 1.00000001490116119384765625e-1, 5.0e-1, _11);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:21 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:82:4] p_102(D)->takeoff_rate = _12;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:38] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:38] u_108(D)->downRate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:23] _14 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:23] d.downRate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:23] _15 = ahoverClampOr (_13, 1.00000001490116119384765625e-1, 5.0e-1, _14);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:21 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:83:4] p_102(D)->land_rate = _15;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:85:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:85:38] _16 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:85:38] u_108(D)->alpha;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:85:23] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:85:23] d.alpha;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:85:23] alpha_120 = ahoverClampOr (_16, 2.0000000298023223876953125e-1, 3.0e+0, _17);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:3] _18 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:86:18] p_102(D)->wall;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:34] _19 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:34] u_108(D)->wDMin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:44] _20 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:44] u_108(D)->wBuf;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:53] _21 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:53] u_108(D)->wRate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:86:3] buildChannel (_18, alpha_120, _19, _20, _21);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:3] _22 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:87:18] p_102(D)->floor;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:35] _23 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:35] u_108(D)->fDMin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:45] _24 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:45] u_108(D)->fBuf;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:54] _25 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:54] u_108(D)->fRate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:87:3] buildChannel (_22, alpha_120, _23, _24, _25);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:55] _26 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:55] u_108(D)->vMin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:83] _27 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:83] d.vMin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:83] _28 = ahoverClampOr (_26, 3.0e+0, 3.7000000476837158203125e+0, _27);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:14 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:89:4] p_102(D)->v_min = _28;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:31] _29 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:31] u_108(D)->qMin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:16] _30 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:16] d.qMin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:16] _31 = ahoverClampOr (_29, 0.0, 1.5e+2, _30);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:14 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:90:4] p_102(D)->q_min = _31;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:91:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:91:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:91:4] p_102(D)->q_from = 2.5e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:92:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:92:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:92:4] p_102(D)->q_steps = 5;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:31] _32 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:31] u_108(D)->psiMaxDeg;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:16] _33 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:16] d.psiMaxDeg;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:16] _34 = ahoverClampOr (_32, 5.0e+0, 4.5e+1, _33);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:70 discrim 1] _35 = _34 * 1.745329238474369049072265625e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:14 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:93:4] p_102(D)->psi_max = _35;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:100:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:33] _36 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:27] p_102(D)->wall.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:49] _37 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:49] [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:43] p_102(D)->wall.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:101:15] wallExit_131 = .FMA (_37, 6.66666686534881591796875e-1, _36);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:35] _39 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:35] [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:28] p_102(D)->floor.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:52] _40 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:52] [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:45] p_102(D)->floor.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:102:15] floorExit_132 = .FMA (_40, 6.66666686534881591796875e-1, _39);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:103:3] # DEBUG BEGIN_STMT
+  _76 = defaultExit_104 > wallExit_131;
+  _82 = _76 ? wallExit_131 : defaultExit_104;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:104:3] # DEBUG BEGIN_STMT
+  _71 = _82 > floorExit_132;
+  _74 = _71 ? floorExit_132 : _82;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:105:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:105:26] [/module/examples/app_autonomous_hover/src/ahover_hal.c:105:4] p_102(D)->retreat_exit_margin = _74;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:107:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:107:23] _42 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:107:23] p_102(D)->takeoff_height;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:107:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:107:7] plan_134(D)->heightM = _42;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:37] _43 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:37] u_108(D)->missionS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:22] _44 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:22] d.missionS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:22] _45 = ahoverClampOr (_43, 1.0e+0, 5.0e+1, _44);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:108:7] plan_134(D)->missionS = _45;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:109:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:109:23] _46 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:109:23] p_102(D)->takeoff_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:109:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:109:7] plan_134(D)->ascentMps = _46;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:110:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:110:23] _47 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:110:23] p_102(D)->land_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:110:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:110:7] plan_134(D)->descentMps = _47;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:111:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:111:23] _48 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:111:23] p_102(D)->cruise_speed;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:111:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:111:7] plan_134(D)->cruiseMps = _48;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:112:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:112:23] _49 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:112:23] p_102(D)->end_x;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:112:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:112:7] plan_134(D)->endXM = _49;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:37] _50 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:37] u_108(D)->doneHoldS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:22] _51 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:22] d.doneHoldS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:22] _52 = ahoverClampOr (_50, 0.0, 1.0e+1, _51);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:113:7] plan_134(D)->doneHoldS = _52;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:115:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:37] _53 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:37] u_108(D)->windAlong;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:22] _54 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:22] d.windAlong;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:22] _55 = ahoverClampOr (_53, -2.0e+1, 2.0e+1, _54);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:116:7] plan_134(D)->wind.along = _55;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:37] _56 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:37] u_108(D)->windCross;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:22] _57 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:22] d.windCross;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:22] _58 = ahoverClampOr (_56, -2.0e+1, 2.0e+1, _57);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:117:7] plan_134(D)->wind.cross = _58;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:37] _59 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:37] u_108(D)->windVert;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:22] _60 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:22] d.windVert;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:22] _61 = ahoverClampOr (_59, -2.0e+1, 2.0e+1, _60);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:118:7] plan_134(D)->wind.vert = _61;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:120:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:10] _62 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:10] p_102(D)->takeoff_height;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:30] _63 = insp_d_free (_22);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:6 discrim 1] _162 = _62 >= _63;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:6 discrim 1] _163 = ~_162;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:124:6 discrim 1] _164 = (unsigned char) _163;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:34] _64 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:34] [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:28] p_102(D)->wall.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:50] _65 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:44] p_102(D)->wall.eps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:130:15] wallEntry_151 = _64 + _65;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:10] _66 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:10] p_102(D)->a9_wall_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:132:32] pretmp_165 = p_102(D)->wall.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:6] if (_66 > wallEntry_151)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:57 discrim 1] _67 = _66 + 5.00000007450580596923828125e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:75 discrim 1] _68 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:75] [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:69] p_102(D)->wall.r_max_used;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:37 discrim 1] if (_67 <= _68)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:132:23] _70 = _64 + pretmp_165;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:132:40] _72 = _65 + _70;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:132:54] _73 = _72 + 5.00000007450580596923828125e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:131:88 discrim 2] if (_68 >= _73)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 939524096]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:133:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:133:9] bad_152 = _164 | 2;
+
+  <bb 6> [local count: 1073741824]:
+  # bad_93 = PHI <_164(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:133:9] bad_152(5)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:135:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:135:32] _77 = _65 * 2.0e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:135:6] if (_77 <= pretmp_165)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 7> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:136:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:136:9] bad_153 = bad_93 | 4;
+
+  <bb 8> [local count: 1073741824]:
+  # bad_94 = PHI <bad_93(6), [/module/examples/app_autonomous_hover/src/ahover_hal.c:136:9] bad_153(7)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:17] _78 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:10] p_102(D)->floor.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:43] _79 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:43] [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:36] p_102(D)->floor.eps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:33] _80 = _79 * 2.0e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:138:6] if (_78 >= _80)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 9> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:139:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:139:9] bad_154 = bad_94 | 8;
+
+  <bb 10> [local count: 1073741824]:
+  # bad_95 = PHI <bad_94(8), [/module/examples/app_autonomous_hover/src/ahover_hal.c:139:9] bad_154(9)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:141:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:141:36] _81 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:141:36] [/module/examples/app_autonomous_hover/src/ahover_hal.c:141:29] p_102(D)->floor.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:141:15] floorEntry_155 = _79 + _81;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:142:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:142:10] _83 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:142:10] p_102(D)->retreat_exit_margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:142:6] if (_83 > wallEntry_151)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 11> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:142:7 discrim 1] if (_83 > floorEntry_155)
+    goto <bb 13>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 12> [local count: 805306368]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:143:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:143:9] bad_156 = bad_95 | 16;
+
+  <bb 13> [local count: 1073741824]:
+  # bad_96 = PHI <bad_95(11), [/module/examples/app_autonomous_hover/src/ahover_hal.c:143:9] bad_156(12)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:145:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:145:16] _84 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:145:16] p_102(D)->T;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:145:30] _86 = .FMA (_84, 1.0e+3, -1.0e+2);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:145:9] _87 = ABS_EXPR <_86>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:145:6] if (_87 < 5.0e-1)
+    goto <bb 15>; [50.00%]
+  else
+    goto <bb 14>; [50.00%]
+
+  <bb 14> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:146:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:146:9] bad_157 = bad_96 | 32;
+
+  <bb 15> [local count: 1073741824]:
+  # bad_97 = PHI <bad_96(13), [/module/examples/app_autonomous_hover/src/ahover_hal.c:146:9] bad_157(14)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:152:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:153:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:153:11] _88 = wallEntry_151 * 1.1111111938953399658203125e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:153:6] if (_65 >= _88)
+    goto <bb 16>; [50.00%]
+  else
+    goto <bb 17>; [50.00%]
+
+  <bb 16> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:153:46 discrim 1] _89 = floorEntry_155 * 1.1111111938953399658203125e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:153:39 discrim 1] if (_79 >= _89)
+    goto <bb 18>; [50.00%]
+  else
+    goto <bb 17>; [50.00%]
+
+  <bb 17> [local count: 805306368]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:154:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:154:9] bad_158 = bad_97 | 64;
+
+  <bb 18> [local count: 1073741824]:
+  # bad_98 = PHI <bad_97(16), [/module/examples/app_autonomous_hover/src/ahover_hal.c:154:9] bad_158(17)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:158:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:158:15] overshoot_159 = 1.500000059604644775390625e-1 / alpha_120;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:159:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:159:38] _90 = _65 + overshoot_159;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:159:6] if (_90 < pretmp_165)
+    goto <bb 19>; [50.00%]
+  else
+    goto <bb 20>; [50.00%]
+
+  <bb 19> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:159:87 discrim 1] _91 = _79 + overshoot_159;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:159:51 discrim 1] if (_78 > _91)
+    goto <bb 21>; [50.00%]
+  else
+    goto <bb 20>; [50.00%]
+
+  <bb 20> [local count: 805306368]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:160:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:160:9] bad_160 = bad_98 | 128;
+
+  <bb 21> [local count: 1073741824]:
+  # bad_99 = PHI <bad_98(19), [/module/examples/app_autonomous_hover/src/ahover_hal.c:160:9] bad_160(20)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:162:3] # DEBUG BEGIN_STMT
+  d ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:162:10] return bad_99;
+
+}
+
+
+
+;; Function ahoverHalFillInput (ahoverHalFillInput, funcdef_no=5, decl_uid=7084, cgraph_uid=6, symbol_order=5)
+
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+void ahoverHalFillInput (const struct ahoverSnapshot_t * s, uint32_t nowMs, uint32_t t0Ms, float refX, struct insp_hal_in_t * in)
+{
+  const uint16_t mm;
+  const uint16_t mm;
+  const float sinYaw;
+  const float cosYaw;
+  float _2;
+  float _3;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+  float _10;
+  float _11;
+  float _12;
+  float _13;
+  float _14;
+  float _16;
+  float _17;
+  float _18;
+  float _19;
+  float _20;
+  unsigned char _21;
+  float _22;
+  long unsigned int _26;
+  long int _43;
+  float _44;
+  float _45;
+  long unsigned int _46;
+  long unsigned int _47;
+  long unsigned int _48;
+  long unsigned int _49;
+  float _51;
+  float iftmp.0_52;
+  float iftmp.0_53;
+  long unsigned int _54;
+  long unsigned int _55;
+  long int _56;
+  float _57;
+  float _58;
+  float _60;
+  float iftmp.0_61;
+  float iftmp.0_62;
+  long unsigned int _63;
+  long unsigned int _64;
+  long int _65;
+  float _66;
+  float _67;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:192:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:170:14] # DEBUG INLINE_ENTRY relSeconds
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:30] _26 = nowMs_24(D) - t0Ms_25(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:17] _43 = (long int) _26;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:10] _44 = (float) _43;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:38] _45 = _44 * 1.000000047497451305389404296875e-3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:192:9 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:192:5] in_27(D)->t = _45;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:193:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:174:13] # DEBUG INLINE_ENTRY fillRange
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:8] _48 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:8] s_29(D)->seq;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:6] if (_48 == 0)
+    goto <bb 4>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:38 discrim 1] _49 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:38] [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:23] s_29(D)->rangeUpdateMs[2];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:19 discrim 1] if (_49 == 0)
+    goto <bb 4>; [34.00%]
+  else
+    goto <bb 5>; [66.00%]
+
+  <bb 4> [local count: 606019891]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:178:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:178:13] MEM[(float *)in_27(D) + 4B] = 3.2766998291015625e+1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:179:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:180:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:180:5] goto <bb 8>; [100.00%]
+
+  <bb 5> [local count: 467721934]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:174:13] # DEBUG INLINE_ENTRY fillRange
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:18] mm_50 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:24] s_29(D)->rangeMm[2];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69] if (mm_50 <= 4000)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 6> [local count: 233860966]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:71 discrim 1] _51 = (float) mm_50;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69 discrim 1] iftmp.0_52 = _51 * 1.000000047497451305389404296875e-3;
+
+  <bb 7> [local count: 467721935]:
+  # iftmp.0_53 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69 discrim 2] 3.2766998291015625e+1(5), [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69 discrim 1] iftmp.0_52(6)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:11 discrim 4] MEM[(float *)in_27(D) + 4B] = iftmp.0_53;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:39] _54 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:39] [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:24] s_29(D)->rangeUpdateMs[2];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:170:14] # DEBUG INLINE_ENTRY relSeconds
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:30] _55 = _54 - t0Ms_25(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:17] _56 = (long int) _55;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:10] _57 = (float) _56;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:38] _58 = _57 * 1.000000047497451305389404296875e-3;
+
+  <bb 8> [local count: 1073741826]:
+  # _3 = PHI <-1.0e+3(4), _58(7)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:179:12] MEM[(float *)in_27(D) + 8B] = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:194:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:174:13] # DEBUG INLINE_ENTRY fillRange
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:8] _46 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:8] s_29(D)->seq;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:6] if (_46 == 0)
+    goto <bb 10>; [34.00%]
+  else
+    goto <bb 9>; [66.00%]
+
+  <bb 9> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:38 discrim 1] _47 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:38] [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:23] s_29(D)->rangeUpdateMs[5];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:175:19 discrim 1] if (_47 == 0)
+    goto <bb 10>; [34.00%]
+  else
+    goto <bb 11>; [66.00%]
+
+  <bb 10> [local count: 606019891]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:178:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:178:13] MEM[(float *)in_27(D) + 12B] = 3.2766998291015625e+1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:179:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:180:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:180:5] goto <bb 14>; [100.00%]
+
+  <bb 11> [local count: 467721934]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:174:13] # DEBUG INLINE_ENTRY fillRange
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:18] mm_59 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:182:24] s_29(D)->rangeMm[5];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69] if (mm_59 <= 4000)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 12> [local count: 233860966]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:71 discrim 1] _60 = (float) mm_59;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69 discrim 1] iftmp.0_61 = _60 * 1.000000047497451305389404296875e-3;
+
+  <bb 13> [local count: 467721935]:
+  # iftmp.0_62 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69 discrim 2] 3.2766998291015625e+1(11), [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:69 discrim 1] iftmp.0_61(12)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:185:11 discrim 4] MEM[(float *)in_27(D) + 12B] = iftmp.0_62;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:39] _63 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:39] [/module/examples/app_autonomous_hover/src/ahover_hal.c:186:24] s_29(D)->rangeUpdateMs[5];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:170:14] # DEBUG INLINE_ENTRY relSeconds
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:30] _64 = _63 - t0Ms_25(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:17] _65 = (long int) _64;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:10] _66 = (float) _65;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:171:38] _67 = _66 * 1.000000047497451305389404296875e-3;
+
+  <bb 14> [local count: 1073741826]:
+  # _2 = PHI <-1.0e+3(10), _67(13)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:179:12] MEM[(float *)in_27(D) + 16B] = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:199:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:199:16] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:199:16] s_29(D)->roll;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:199:23] _6 = _5 * 1.745329238474369049072265625e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:199:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:199:5] in_27(D)->roll = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:200:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:200:16] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:200:16] s_29(D)->pitch;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:200:24] _8 = _7 * 1.745329238474369049072265625e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:200:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:200:5] in_27(D)->pitch = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:201:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:201:16] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:201:16] s_29(D)->yaw;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:201:22] _10 = _9 * 1.745329238474369049072265625e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:201:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:201:5] in_27(D)->yaw = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:203:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:203:12] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:203:12] s_29(D)->x;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:203:16] _12 = _11 - refX_35(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:203:9] [/module/examples/app_autonomous_hover/src/ahover_hal.c:203:5] in_27(D)->x = _12;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:207:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:207:24] cosYaw_37 = cosf (_10);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:208:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:208:24] sinYaw_38 = sinf (_10);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:18] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:18] s_29(D)->vx;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:16] _14 = -_13;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:35] _16 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:35] s_29(D)->vy;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:40] _17 = _16 * cosYaw_37;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:32] _18 = .FMA (_14, sinYaw_38, _17);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:209:5] in_27(D)->vy_est = _18;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:210:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:210:17] _19 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:210:17] s_29(D)->vz;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:210:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:210:5] in_27(D)->vz_est = _19;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:212:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:212:15] _20 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:212:15] s_29(D)->vbat;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:212:12] [/module/examples/app_autonomous_hover/src/ahover_hal.c:212:5] in_27(D)->vbat = _20;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:213:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:213:28] _21 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:213:28] s_29(D)->flowSqual;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:213:20] _22 = (float) _21;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:213:18] [/module/examples/app_autonomous_hover/src/ahover_hal.c:213:5] in_27(D)->flow_squal = _22;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:214:1] return;
+
+}
+
+
+
+;; Function ahoverHalConvertOutput (ahoverHalConvertOutput, funcdef_no=7, decl_uid=7094, cgraph_uid=8, symbol_order=7)
+
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+_Bool ahoverHalConvertOutput (const struct insp_hal_out_t * out, struct ahoverHalCmd_t * cmd)
+{
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+  float _10;
+  float _11;
+  float _12;
+  _Bool _13;
+  _Bool _14;
+  float _20;
+  float _22;
+  _Bool _24;
+  _Bool _28;
+  float _29;
+  float _30;
+  _Bool _31;
+  float _32;
+  float _33;
+  _Bool _34;
+  float _35;
+  float _36;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:227:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:227:3] memset (cmd_17(D), 0, 20);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:9] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:9] out_19(D)->vx;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:9] _2 = ABS_EXPR <_1>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:6] if (_2 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:30 discrim 1] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:30] out_19(D)->vy;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:30 discrim 1] _4 = ABS_EXPR <_3>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:27 discrim 1] if (_4 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 4> [local count: 467721934]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:51 discrim 2] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:51] out_19(D)->vz;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:51 discrim 2] _6 = ABS_EXPR <_5>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:48 discrim 2] if (_6 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 5>; [66.00%]
+
+  <bb 5> [local count: 308696475]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:72 discrim 3] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:72] out_19(D)->yaw_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:72 discrim 3] _8 = ABS_EXPR <_7>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:228:7 discrim 3] if (_8 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 15>; [34.00%]
+  else
+    goto <bb 6>; [66.00%]
+
+  <bb 6> [local count: 203739672]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:231:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:216:14] # DEBUG INLINE_ENTRY limit
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:6] if (_1 > 1.0e+0)
+    goto <bb 8>; [34.00%]
+  else
+    goto <bb 7>; [66.00%]
+
+  <bb 7> [local count: 134468183]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:220:3] # DEBUG BEGIN_STMT
+  _34 = _1 < -1.0e+0;
+  _35 = _34 ? -1.0e+0 : _1;
+
+  <bb 8> [local count: 203739672]:
+  # _36 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:218:12] 1.0e+0(6), [/module/examples/app_autonomous_hover/src/ahover_hal.c:223:10] _35(7)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:231:11 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:231:6] cmd_17(D)->vx = _36;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:232:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:232:22] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:232:22] out_19(D)->vy;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:216:14] # DEBUG INLINE_ENTRY limit
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:6] if (_9 > 6.0000002384185791015625e-1)
+    goto <bb 10>; [34.00%]
+  else
+    goto <bb 9>; [66.00%]
+
+  <bb 9> [local count: 134468183]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:220:3] # DEBUG BEGIN_STMT
+  _31 = _9 < -6.0000002384185791015625e-1;
+  _32 = _31 ? -6.0000002384185791015625e-1 : _9;
+
+  <bb 10> [local count: 203739672]:
+  # _33 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:218:12] 6.0000002384185791015625e-1(8), [/module/examples/app_autonomous_hover/src/ahover_hal.c:223:10] _32(9)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:232:11 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:232:6] cmd_17(D)->vy = _33;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:233:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:233:22] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:233:22] out_19(D)->vz;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:216:14] # DEBUG INLINE_ENTRY limit
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:6] if (_10 > 6.0000002384185791015625e-1)
+    goto <bb 12>; [34.00%]
+  else
+    goto <bb 11>; [66.00%]
+
+  <bb 11> [local count: 134468183]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:220:3] # DEBUG BEGIN_STMT
+  _28 = _10 < -6.0000002384185791015625e-1;
+  _29 = _28 ? -6.0000002384185791015625e-1 : _10;
+
+  <bb 12> [local count: 203739672]:
+  # _30 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:218:12] 6.0000002384185791015625e-1(10), [/module/examples/app_autonomous_hover/src/ahover_hal.c:223:10] _29(11)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:233:11 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:233:6] cmd_17(D)->vz = _30;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:234:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:234:30] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:234:30] out_19(D)->yaw_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:234:21] _12 = _11 * 5.72957763671875e+1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:216:14] # DEBUG INLINE_ENTRY limit
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:217:6] if (_12 > 9.0e+1)
+    goto <bb 14>; [34.00%]
+  else
+    goto <bb 13>; [66.00%]
+
+  <bb 13> [local count: 134468183]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:220:3] # DEBUG BEGIN_STMT
+  _24 = _12 < -9.0e+1;
+  _22 = _24 ? -9.0e+1 : _12;
+
+  <bb 14> [local count: 203739672]:
+  # _20 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:218:12] 9.0e+1(12), [/module/examples/app_autonomous_hover/src/ahover_hal.c:223:10] _22(13)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:234:19 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:234:6] cmd_17(D)->yawRateDps = _20;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:235:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:235:23] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:235:23] out_19(D)->motors_off;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:235:18] [/module/examples/app_autonomous_hover/src/ahover_hal.c:235:6] cmd_17(D)->motorsOff = _13;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:236:3] # DEBUG BEGIN_STMT
+
+  <bb 15> [local count: 1073741824]:
+  # _14 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:229:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_hal.c:236:10] 1(14), [/module/examples/app_autonomous_hover/src/ahover_hal.c:229:12] 0(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:229:12] 0(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:229:12] 0(5)>
+  return _14;
+
+}
+
+
+
+;; Function ahoverHalWatchReset (ahoverHalWatchReset, funcdef_no=9, decl_uid=7106, cgraph_uid=10, symbol_order=9)
+
+void ahoverHalWatchReset (struct ahoverHalWatch_t * w)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:248:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:248:3] memset (w_2(D), 0, 24); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:249:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:250:1] return;
+
+}
+
+
+
+;; Function ahoverHalRequestLand (ahoverHalRequestLand, funcdef_no=10, decl_uid=7110, cgraph_uid=11, symbol_order=10)
+
+Removing basic block 5
+_Bool ahoverHalRequestLand (struct insp_drone_t * d, struct ahoverHalWatch_t * w, float now)
+{
+  <unnamed type> _1;
+  _Bool _3;
+  <unnamed type> _15;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:253:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:253:7] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:253:7] d_6(D)->mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:243:13] # DEBUG INLINE_ENTRY isLanding
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] _15 = _1 & 253;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] if (_15 == 4)
+    goto <bb 4>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:258:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:258:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:258:4] d_6(D)->mode = 4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:259:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:259:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:259:4] d_6(D)->mode_since = now_8(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:261:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:261:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:261:4] w_10(D)->prevMode = 4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:262:3] # DEBUG BEGIN_STMT
+
+  <bb 4> [local count: 1073741824]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:254:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_hal.c:262:10] 1(3)>
+  return _3;
+
+}
+
+
+
+;; Function flightRequestLand (flightRequestLand, funcdef_no=15, decl_uid=8222, cgraph_uid=16, symbol_order=15)
+
+Removing basic block 5
+void flightRequestLand (struct ahoverHalFlight_t * f, ahoverReason_t r)
+{
+  _Bool _1;
+  unsigned char _7;
+  _Bool _8;
+  struct insp_drone_t * _9;
+  struct ahoverHalWatch_t * _10;
+  float _11;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:397:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:397:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:397:8] f_3(D)->landRequested;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:397:6] if (_1 != 0)
+    goto <bb 4>; [51.12%]
+  else
+    goto <bb 3>; [48.88%]
+
+  <bb 3> [local count: 524845000]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:396:13] # DEBUG INLINE_ENTRY flightRequestLand
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:400:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:400:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:400:4] f_3(D)->landRequested = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:401:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:401:60] _7 = r_4(D) + 255;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:401:3] _8 = _7 > 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:401:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:401:4] f_3(D)->landingSafety = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:402:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:402:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:402:4] f_3(D)->reason = r_4(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:403:26] f_3(D)->drone;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:403:37] f_3(D)->watch;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:47] f_3(D)->in.t;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:403:3] ahoverHalRequestLand (_9, _10, _11); [tail call]
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function ahoverHalVerdict (ahoverHalVerdict, funcdef_no=12, decl_uid=7172, cgraph_uid=13, symbol_order=12)
+
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+Removing basic block 25
+Removing basic block 26
+Removing basic block 27
+ahoverVerdict_t ahoverHalVerdict (const struct ahoverHalFlight_t * f)
+{
+  const struct insp_monitor_t * _1;
+  _Bool _2;
+  const struct insp_monitor_t * _3;
+  _Bool _4;
+  const struct ahoverContracts_t * _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  int _9;
+  int _10;
+  const struct ahoverContracts_t * _11;
+  int _12;
+  const struct ahoverWind_t * _13;
+  const struct ahoverWindMon_t * _14;
+  _Bool _15;
+  _Bool _16;
+  _Bool _17;
+  int iftmp.3_18;
+  int iftmp.4_19;
+  ahoverVerdict_t _20;
+  <unnamed type> _28;
+  <unnamed type> _32;
+  int _33;
+  _Bool _34;
+  int _35;
+
+  <bb 2> [local count: 1073741820]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:341:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:29] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:29] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:342:58] [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:58] MEM[(const struct insp_drone_t *)f_23(D) + 372B].mon_wall;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:29] _2 = insp_monitor_guarantees_ok (_1);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:115 discrim 1] if (_2 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 3>; [67.00%]
+
+  <bb 3> [local count: 956811337]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 354334799]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:73 discrim 1] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:73] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:342:102] [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:102] MEM[(const struct insp_drone_t *)f_23(D) + 372B].mon_floor;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:73 discrim 1] _4 = insp_monitor_guarantees_ok (_3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:70 discrim 1] if (_4 != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 3>; [67.00%]
+
+  <bb 5> [local count: 116930483]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:343:30] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:343:30] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:343:56] f_23(D)->contracts;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:343:30] _6 = ahoverContractsViolated (_5);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:115 discrim 3] _34 = ~_6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:115 discrim 3] _35 = (int) _34;
+
+  <bb 6> [local count: 1073741822]:
+  # iftmp.3_18 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:342:115 discrim 5] _35(5), [/module/examples/app_autonomous_hover/src/ahover_hal.c:342:115 discrim 6] 0(3)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:31] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:31] [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:31] MEM[(const struct insp_drone_t *)f_23(D) + 372B].a9_ok;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:81] if (_7 != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 7> [local count: 1068918441]:
+  goto <bb 14>; [100.00%]
+
+  <bb 8> [local count: 536870911]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:44] _8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:44] [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:44] MEM[(const struct insp_drone_t *)f_23(D) + 372B].a6_violated;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:39] if (_8 != 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 9> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:72 discrim 1] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:72] [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:62] [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:62] MEM[(const struct insp_drone_t *)f_23(D) + 372B].mon_wall.inconclusive_steps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:58 discrim 1] if (_9 == 0)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 10> [local count: 134217728]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:42] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:42] [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:31] [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:31] MEM[(const struct insp_drone_t *)f_23(D) + 372B].mon_floor.inconclusive_steps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:346:97 discrim 2] if (_10 == 0)
+    goto <bb 11>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 11> [local count: 44291850]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:70] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:70] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:347:96] f_23(D)->contracts;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:70] _12 = ahoverContractsOutliers (_11);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:67 discrim 1] if (_12 == 0)
+    goto <bb 12>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 12> [local count: 14616310]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:30] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:30] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:348:54] [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:48] f_23(D)->plan.wind;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:30] _14 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:30] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:348:74] [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:63] f_23(D)->contracts.wind;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:30] _15 = ahoverWindKnown (_13, _14);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:347:114 discrim 1] if (_15 != 0)
+    goto <bb 13>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 13> [local count: 4823382]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:349:30] _16 = ahoverWindMoveOk (_14);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:81 discrim 3] _33 = (int) _16;
+
+  <bb 14> [local count: 1073741822]:
+  # iftmp.4_19 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:348:81 discrim 2] _33(13), [/module/examples/app_autonomous_hover/src/ahover_hal.c:348:81 discrim 1] 0(7)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:350:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:350:6] if (iftmp.3_18 != 0)
+    goto <bb 15>; [78.28%]
+  else
+    goto <bb 17>; [21.72%]
+
+  <bb 15> [local count: 840525095]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:353:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:353:6] if (iftmp.4_19 != 0)
+    goto <bb 16>; [78.28%]
+  else
+    goto <bb 17>; [21.72%]
+
+  <bb 16> [local count: 657963042]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:356:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:356:16] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:356:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:356:9] f_23(D)->watch.doneSeen;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:356:6] _28 = (<unnamed type>) _17;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:356:6] _32 = 2 - _28;
+
+  <bb 17> [local count: 1073741824]:
+  # _20 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:351:12] 4(14), [/module/examples/app_autonomous_hover/src/ahover_hal.c:354:12] 3(15), [/module/examples/app_autonomous_hover/src/ahover_hal.c:359:10] _32(16)>
+  return _20;
+
+}
+
+
+
+;; Function ahoverVerdictName (ahoverVerdictName, funcdef_no=13, decl_uid=7131, cgraph_uid=14, symbol_order=13)
+
+Removing basic block 5
+__attribute__((returns_nonnull))
+const char * ahoverVerdictName (uint8_t verdict)
+{
+  const char * _1;
+  const char * _3;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:363:3] # DEBUG BEGIN_STMT
+  if (verdict_2(D) <= 4)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  _3 = CSWTCH.32[verdict_2(D)];
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <_3(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:369:44] "?"(2)>
+  return _1;
+
+}
+
+
+
+;; Function ahoverHalFlightStart (ahoverHalFlightStart, funcdef_no=14, decl_uid=7165, cgraph_uid=15, symbol_order=14)
+
+void ahoverHalFlightStart (struct ahoverHalFlight_t * f, const struct insp_params_t * p, const struct ahoverPlan_t * plan, const struct ahoverLimits_t * lim, float refX, float refY, uint32_t nowMs)
+{
+  struct insp_drone_t * _1;
+  <unnamed type> _2;
+  struct ahoverHalWatch_t * _3;
+  struct ahoverMonitor_t * _4;
+  struct ahoverContracts_t * _5;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:379:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:379:3] memset (f_7(D), 0, 1260);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:380:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:380:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:380:4] f_7(D)->params = [/module/examples/app_autonomous_hover/src/ahover_hal.c:380:15] *p_9(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:381:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:381:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:381:4] f_7(D)->plan = [/module/examples/app_autonomous_hover/src/ahover_hal.c:381:13] *plan_11(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:382:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:382:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:382:4] f_7(D)->limits = [/module/examples/app_autonomous_hover/src/ahover_hal.c:382:15] *lim_13(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:383:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:383:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:383:4] f_7(D)->refX = refX_15(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:384:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:384:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:384:4] f_7(D)->refY = refY_17(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:385:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:385:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:385:4] f_7(D)->t0Ms = nowMs_19(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:386:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:386:3] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:386:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:386:15] f_7(D)->drone;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:386:3] insp_init (_1, p_9(D), 0.0);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:387:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:387:25] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:387:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:387:18] f_7(D)->drone.mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:387:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:387:4] f_7(D)->stepMode = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:388:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:388:3] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:388:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:388:25] f_7(D)->watch;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:388:3] ahoverHalWatchReset (_3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:389:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:389:3] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:389:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:389:24] f_7(D)->monitor;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:389:3] ahoverMonitorReset (_4);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:390:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:390:3] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:390:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:390:26] f_7(D)->contracts;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:390:3] ahoverContractsReset (_5);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:391:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:391:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:391:4] f_7(D)->reason = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:392:1] return;
+
+}
+
+
+
+;; Function ahoverHalMonitorBits (ahoverHalMonitorBits, funcdef_no=17, decl_uid=7174, cgraph_uid=18, symbol_order=17)
+
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+uint8_t ahoverHalMonitorBits (const struct insp_monitor_t * m)
+{
+  uint8_t b;
+  <unnamed type> _1;
+  <unnamed type> _2;
+  <unnamed type> _3;
+  <unnamed type> _4;
+  <unnamed type> _5;
+  <unnamed type> _6;
+  _Bool _20;
+  unsigned char _21;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:501:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:502:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:502:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:502:8] m_14(D)->cap;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:502:6] _20 = _1 == 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:502:6] _21 = (unsigned char) _20;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:8] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:8] m_14(D)->rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:6] if (_2 == 1)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:40 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:42 discrim 1] b_15 = _21 | 2;
+
+  <bb 4> [local count: 1073741824]:
+  # b_8 = PHI <_21(2), [/module/examples/app_autonomous_hover/src/ahover_hal.c:503:42 discrim 1] b_15(3)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:8] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:8] m_14(D)->full;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:6] if (_3 == 1)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 6>; [66.00%]
+
+  <bb 5> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:40 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:42 discrim 1] b_16 = b_8 | 4;
+
+  <bb 6> [local count: 1073741824]:
+  # b_9 = PHI <b_8(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:504:42 discrim 1] b_16(5)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:8] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:8] m_14(D)->prev_le;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:6] if (_4 == 1)
+    goto <bb 7>; [34.00%]
+  else
+    goto <bb 8>; [66.00%]
+
+  <bb 7> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:40 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:42 discrim 1] b_17 = b_9 | 8;
+
+  <bb 8> [local count: 1073741824]:
+  # b_10 = PHI <b_9(6), [/module/examples/app_autonomous_hover/src/ahover_hal.c:505:42 discrim 1] b_17(7)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:8] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:8] m_14(D)->next_prev;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:6] if (_5 == 1)
+    goto <bb 9>; [34.00%]
+  else
+    goto <bb 10>; [66.00%]
+
+  <bb 9> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:40 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:42 discrim 1] b_18 = b_10 | 16;
+
+  <bb 10> [local count: 1073741824]:
+  # b_11 = PHI <b_10(8), [/module/examples/app_autonomous_hover/src/ahover_hal.c:506:42 discrim 1] b_18(9)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:8] _6 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:8] m_14(D)->clearance;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:6] if (_6 == 1)
+    goto <bb 11>; [34.00%]
+  else
+    goto <bb 12>; [66.00%]
+
+  <bb 11> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:40 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:42 discrim 1] b_19 = b_11 | 32;
+
+  <bb 12> [local count: 1073741824]:
+  # b_12 = PHI <b_11(10), [/module/examples/app_autonomous_hover/src/ahover_hal.c:507:42 discrim 1] b_19(11)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:508:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:508:10 discrim 1] return b_12;
+
+}
+
+
+
+;; Function ahoverHalAfterStep (ahoverHalAfterStep, funcdef_no=11, decl_uid=7122, cgraph_uid=12, symbol_order=11)
+
+Removing basic block 39
+Removing basic block 40
+Removing basic block 41
+Removing basic block 42
+Removing basic block 43
+Removing basic block 44
+Removing basic block 45
+Removing basic block 46
+Removing basic block 47
+Removing basic block 48
+Removing basic block 49
+Removing basic block 50
+Removing basic block 51
+void ahoverHalAfterStep (struct ahoverHalWatch_t * w, const struct insp_drone_t * d, uint8_t platformBits, float now, const struct ahoverPlan_t * plan, struct ahoverHalDecision_t * out)
+{
+  const uint8_t bits;
+  const insp_mode_t mode;
+  <unnamed type> _1;
+  <unnamed type> _2;
+  _Bool _4;
+  _Bool _5;
+  _Bool _6;
+  const struct insp_monitor_t * _7;
+  unsigned char _8;
+  const struct insp_monitor_t * _9;
+  unsigned char _10;
+  unsigned char _11;
+  _Bool _12;
+  float _13;
+  float _14;
+  _Bool _17;
+  float _18;
+  float _19;
+  float _20;
+  _Bool _21;
+  float _22;
+  float _23;
+  float _24;
+  unsigned char _47;
+  unsigned char _48;
+  unsigned char _64;
+  <unnamed type> _76;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:267:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:267:19] [/module/examples/app_autonomous_hover/src/ahover_hal.c:267:6] out_33(D)->landReason = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:268:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:268:19] [/module/examples/app_autonomous_hover/src/ahover_hal.c:268:6] out_33(D)->coreReason = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:269:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:269:19] [/module/examples/app_autonomous_hover/src/ahover_hal.c:269:6] out_33(D)->holdOutput = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:271:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:271:21] mode_38 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:271:29] d_37(D)->mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:273:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:243:13] # DEBUG INLINE_ENTRY isLanding
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] _1 = mode_38 & 253;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] if (_1 == 4)
+    goto <bb 4>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669599]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:288:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:288:6] if (mode_38 != 0)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 17>; [50.00%]
+
+  <bb 4> [local count: 606019890]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:274:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:274:10] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:274:10] w_39(D)->prevMode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:243:13] # DEBUG INLINE_ENTRY isLanding
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] _76 = _2 & 253;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] if (_76 == 4)
+    goto <bb 10>; [34.00%]
+  else
+    goto <bb 5>; [66.00%]
+
+  <bb 5> [local count: 182536112]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:276:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:276:10] if (mode_38 == 6)
+    goto <bb 6>; [34.00%]
+  else
+    goto <bb 7>; [66.00%]
+
+  <bb 6> [local count: 62062279]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:277:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:277:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:277:12] out_33(D)->coreReason = 43;
+  [0:0] goto <bb 10>; [100.00%]
+
+  <bb 7> [local count: 120473833]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:278:14] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:278:19] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:278:19] d_37(D)->a6_violated;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:278:17] if (_4 != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 8> [local count: 60236917]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:279:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:279:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:279:12] out_33(D)->coreReason = 44;
+  [0:0] goto <bb 10>; [100.00%]
+
+  <bb 9> [local count: 60236917]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:281:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:281:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:281:12] out_33(D)->coreReason = 45;
+
+  <bb 10> [local count: 365072224]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:284:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:285:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:285:5] goto <bb 38>; [100.00%]
+
+  <bb 11> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:288:38 discrim 1] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:288:38] w_39(D)->airborneSeen;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:288:33 discrim 1] if (_5 != 0)
+    goto <bb 13>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 12> [local count: 177167400]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:289:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:289:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:289:6] w_39(D)->airborneSeen = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:290:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:290:22] [/module/examples/app_autonomous_hover/src/ahover_hal.c:290:6] w_39(D)->missionStartS = now_41(D);
+
+  <bb 13> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:292:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:292:6] if (mode_38 == 5)
+    goto <bb 14>; [34.00%]
+  else
+    goto <bb 17>; [66.00%]
+
+  <bb 14> [local count: 120473833]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:293:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:293:11] _6 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:293:11] w_39(D)->inDone;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:293:8] if (_6 != 0)
+    goto <bb 16>; [50.00%]
+  else
+    goto <bb 15>; [50.00%]
+
+  <bb 15> [local count: 60236917]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:294:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:294:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:294:8] w_39(D)->inDone = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:295:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:295:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:295:8] w_39(D)->doneSinceS = now_41(D);
+
+  <bb 16> [local count: 120473833]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:297:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:297:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:297:6] w_39(D)->doneSeen = 1;
+  [0:0] goto <bb 18>; [100.00%]
+
+  <bb 17> [local count: 588195767]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:299:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:299:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:299:6] w_39(D)->inDone = 0;
+
+  <bb 18> [local count: 708669599]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:302:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:17] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:17] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:303:40] d_37(D)->mon_wall;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:17] _8 = ahoverHalMonitorBits (_7);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:54 discrim 1] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:54] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:303:77] d_37(D)->mon_floor;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:54 discrim 1] _10 = ahoverHalMonitorBits (_9);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:303:7 discrim 2] _11 = _8 | _10;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:302:17] bits_50 = _11 | platformBits_49(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:305:3] # DEBUG BEGIN_STMT
+  _48 = bits_50 & 31;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:305:6] if (_48 != 0)
+    goto <bb 19>; [50.00%]
+  else
+    goto <bb 20>; [50.00%]
+
+  <bb 19> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:307:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:307:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:307:8] out_33(D)->landReason = 46;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:308:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:308:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:308:8] out_33(D)->holdOutput = 1;
+  [0:0] goto <bb 37>; [100.00%]
+
+  <bb 20> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:309:10] # DEBUG BEGIN_STMT
+  _47 = bits_50 & 32;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:309:13] if (_47 != 0)
+    goto <bb 21>; [50.00%]
+  else
+    goto <bb 27>; [50.00%]
+
+  <bb 21> [local count: 177167400]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:313:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:313:11] _12 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:313:11] w_39(D)->clearanceSeen;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:313:8] if (_12 != 0)
+    goto <bb 23>; [50.00%]
+  else
+    goto <bb 22>; [50.00%]
+
+  <bb 22> [local count: 88583700]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:314:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:314:24] [/module/examples/app_autonomous_hover/src/ahover_hal.c:314:8] w_39(D)->clearanceSeen = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:315:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:315:26] [/module/examples/app_autonomous_hover/src/ahover_hal.c:315:8] w_39(D)->clearanceSinceS = now_41(D);
+
+  <bb 23> [local count: 177167400]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:317:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:318:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:318:8] if (mode_38 != 3)
+    goto <bb 26>; [66.00%]
+  else
+    goto <bb 24>; [34.00%]
+
+  <bb 24> [local count: 60236917]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:317:41] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:317:41] w_39(D)->clearanceSinceS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:317:38] _14 = now_41(D) - _13;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:318:35 discrim 1] if (_14 > 3.0000002384185791015625e+0)
+    goto <bb 26>; [50.00%]
+  else
+    goto <bb 25>; [50.00%]
+
+  <bb 25> [local count: 55032625]:
+  goto <bb 37>; [100.00%]
+
+  <bb 26> [local count: 147048942]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:319:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:319:23] [/module/examples/app_autonomous_hover/src/ahover_hal.c:319:10] out_33(D)->landReason = 47;
+  goto <bb 37>; [100.00%]
+
+  <bb 27> [local count: 177167400]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:321:10] # DEBUG BEGIN_STMT
+  _64 = bits_50 & 64;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:321:13] if (_64 != 0)
+    goto <bb 28>; [50.00%]
+  else
+    goto <bb 29>; [50.00%]
+
+  <bb 28> [local count: 88583700]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:324:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:324:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:324:8] out_33(D)->landReason = 48;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:325:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:325:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:325:8] out_33(D)->holdOutput = 1;
+  [0:0] goto <bb 37>; [100.00%]
+
+  <bb 29> [local count: 88583700]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:326:10] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:326:13] if (bits_50 != 0)
+    goto <bb 30>; [50.00%]
+  else
+    goto <bb 31>; [50.00%]
+
+  <bb 30> [local count: 44291850]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:329:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:329:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:329:8] out_33(D)->landReason = 49;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:330:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:330:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:330:8] out_33(D)->holdOutput = 1;
+  [0:0] goto <bb 37>; [100.00%]
+
+  <bb 31> [local count: 44291850]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:10] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:15] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:15] w_39(D)->inDone;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:13] if (_17 != 0)
+    goto <bb 32>; [50.00%]
+  else
+    goto <bb 34>; [50.00%]
+
+  <bb 32> [local count: 22145925]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:35 discrim 1] _18 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:35] w_39(D)->doneSinceS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:32 discrim 1] _19 = now_41(D) - _18;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:56 discrim 1] _20 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:56] plan_51(D)->doneHoldS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:331:24 discrim 1] if (_19 >= _20)
+    goto <bb 33>; [50.00%]
+  else
+    goto <bb 34>; [50.00%]
+
+  <bb 33> [local count: 11072962]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:332:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:332:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:332:8] out_33(D)->landReason = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:332:21] goto <bb 37>; [100.00%]
+
+  <bb 34> [local count: 33218887]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:10] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:15] _21 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:15] w_39(D)->airborneSeen;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:13] if (_21 != 0)
+    goto <bb 35>; [50.00%]
+  else
+    goto <bb 25>; [50.00%]
+
+  <bb 35> [local count: 16609444]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:41 discrim 1] _22 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:41] w_39(D)->missionStartS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:38 discrim 1] _23 = now_41(D) - _22;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:65 discrim 1] _24 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:65] plan_51(D)->missionS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:333:30 discrim 1] if (_23 >= _24)
+    goto <bb 36>; [50.00%]
+  else
+    goto <bb 25>; [50.00%]
+
+  <bb 36> [local count: 8304722]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:334:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:334:21] [/module/examples/app_autonomous_hover/src/ahover_hal.c:334:8] out_33(D)->landReason = 2;
+
+  <bb 37> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:337:3] # DEBUG BEGIN_STMT
+
+  <bb 38> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:284:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:284:6] w_39(D)->prevMode = mode_38;
+  return;
+
+}
+
+
+
+;; Function ahoverHalFlightCycle (ahoverHalFlightCycle, funcdef_no=16, decl_uid=7170, cgraph_uid=17, symbol_order=16)
+
+Removing basic block 5
+Removing basic block 28
+Removing basic block 29
+Removing basic block 31
+Removing basic block 32
+Removing basic block 33
+Removing basic block 34
+Removing basic block 35
+Removing basic block 36
+Removing basic block 37
+Removing basic block 38
+Removing basic block 39
+Removing basic block 40
+Removing basic block 41
+Removing basic block 42
+Removing basic block 43
+Removing basic block 44
+Removing basic block 45
+void ahoverHalFlightCycle (struct ahoverHalFlight_t * f, const struct ahoverSnapshot_t * s, uint32_t nowMs, const struct ahoverHalCycleIn_t * ext)
+{
+  const struct ahoverWindIn_t wind;
+  const float backstopS;
+  struct ahoverHalDecision_t decision;
+  const uint8_t platformBits;
+  struct insp_hal_out_t out;
+  const insp_mode_t modeAtStart;
+  const uint32_t takeoffLimitMs;
+  ahoverReason_t r;
+  const uint32_t elapsedMs;
+  long unsigned int _1;
+  float _2;
+  struct insp_hal_in_t * _3;
+  struct ahoverMonitor_t * _4;
+  struct ahoverPlan_t * _5;
+  struct ahoverLimits_t * _6;
+  float _7;
+  _Bool _8;
+  _Bool _9;
+  _Bool _10;
+  float _11;
+  float _12;
+  float _13;
+  float _14;
+  long unsigned int _15;
+  <unnamed type> _16;
+  struct insp_drone_t * _17;
+  <unnamed type> _18;
+  uint32_t (*<T67f>) (void) _19;
+  struct ahoverContracts_t * _20;
+  unsigned char _21;
+  unsigned char _22;
+  struct ahoverHalWatch_t * _23;
+  float _24;
+  <unnamed type> _25;
+  _Bool _26;
+  <unnamed type> _27;
+  struct ahoverHalCmd_t * _28;
+  _Bool _29;
+  _Bool _30;
+  float _31;
+  int _32;
+  float _33;
+  float _34;
+  float _36;
+  <unnamed type> _37;
+  _Bool _39;
+  float _40;
+  float _41;
+  <unnamed type> _42;
+  float _44;
+  float _45;
+  float _46;
+  float _47;
+  _Bool _48;
+  _Bool _49;
+  float _50;
+  float _51;
+  float _52;
+  float _53;
+  float _54;
+  float _55;
+  struct ahoverWindMon_t * _56;
+  uint32_t iftmp.5_59;
+  uint32_t iftmp.5_83;
+  <unnamed type> _119;
+  <unnamed type> _124;
+  <unnamed type> _126;
+  _Bool _127;
+  _Bool _128;
+
+  <bb 2> [local count: 1073741816]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] f_69(D)->t0Ms;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] f_69(D)->refX;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:408:52] f_69(D)->in;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:408:3] ahoverHalFillInput (s_70(D), nowMs_71(D), _1, _2, _3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:409:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:22] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:22] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:412:44] f_69(D)->monitor;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:65] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:65] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:412:67] f_69(D)->plan;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:75] _6 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:75] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:412:77] f_69(D)->limits;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:22] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:22] f_69(D)->refY;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:22] r_75 = ahoverMonitorUpdate (_4, nowMs_71(D), s_70(D), _5, _6, _2, _7);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:414:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:414:6] if (r_75 == 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 3> [local count: 536870908]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:414:38 discrim 1] _8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:414:38] ext_76(D)->estimatorOk;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:414:31 discrim 1] if (_8 != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 4> [local count: 268435454]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:417:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:417:38 discrim 1] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:417:38] ext_76(D)->controllerOk;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:417:31 discrim 1] if (_9 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 134217727]:
+
+  <bb 6> [local count: 1073741816]:
+  # r_57 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:415:7] 10(3), r_75(5), [/module/examples/app_autonomous_hover/src/ahover_hal.c:418:7] 11(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:412:22] r_75(2)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:420:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:420:10] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:420:10] ext_76(D)->operatorLand;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:420:6] if (_10 != 0)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 7> [local count: 536870908]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:6] if (r_57 == 0)
+    goto <bb 8>; [89.04%]
+  else
+    goto <bb 11>; [10.96%]
+
+  <bb 8> [local count: 719407019]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:409:18] elapsedMs_73 = nowMs_71(D) - _1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:42 discrim 1] _16 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:42] [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:35] f_69(D)->drone.mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:31 discrim 1] if (_16 == 0)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 9> [local count: 359703510]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:63] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:63] [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:57] f_69(D)->plan.heightM;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:81] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:81] [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:75] f_69(D)->plan.ascentMps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:54] _12 = _11 * 1.0e+3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:72] _14 = _12 / _13;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:35] _15 = (long unsigned int) _14;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:424:18] takeoffLimitMs_77 = _15 + 3000;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:425:69 discrim 2] if (elapsedMs_73 > takeoffLimitMs_77)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 10> [local count: 539555264]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:428:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:428:31 discrim 1] if (elapsedMs_73 > 60000)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 11> [local count: 803964184]:
+  # r_102 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:426:7] 32(9), [/module/examples/app_autonomous_hover/src/ahover_hal.c:429:7] 35(10), r_57(7), [/module/examples/app_autonomous_hover/src/ahover_hal.c:421:7] 4(6)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:432:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:432:5] flightRequestLand (f_69(D), r_102);
+
+  <bb 12> [local count: 1073741816]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:438:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:438:21] modeAtStart_79 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:438:43] [/module/examples/app_autonomous_hover/src/ahover_hal.c:438:36] f_69(D)->drone.mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:439:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:440:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:440:3] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:440:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:440:15] f_69(D)->drone;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:440:3] insp_step (_17, _3, [/module/examples/app_autonomous_hover/src/ahover_hal.c:440:3] &out);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:441:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:441:25] _18 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:441:25] [/module/examples/app_autonomous_hover/src/ahover_hal.c:441:18] f_69(D)->drone.mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:441:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:441:4] f_69(D)->stepMode = _18;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:442:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:442:34] _19 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:442:34] ext_76(D)->clockMs;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:442:61] if (_19 != 0B)
+    goto <bb 13>; [70.00%]
+  else
+    goto <bb 14>; [30.00%]
+
+  <bb 13> [local count: 751619274]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:442:46 discrim 1] iftmp.5_83 = _19 ();
+
+  <bb 14> [local count: 1073741818]:
+  # iftmp.5_59 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:442:46 discrim 1] iftmp.5_83(13), [/module/examples/app_autonomous_hover/src/ahover_hal.c:442:61 discrim 2] nowMs_71(D)(12)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:445:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:445:59] _126 = modeAtStart_79 & 253;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:445:59] _127 = _126 == 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:446:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:446:3] _20 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:446:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:446:25] f_69(D)->contracts;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:446:3] ahoverContractsStep (_20, _17, _3, s_70(D), iftmp.5_59, _127);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:447:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:447:42] _21 = ahoverContractsBits (_20, 0);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:448:42] _22 = ahoverContractsBits (_20, 1);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:447:17] platformBits_88 = _21 | _22;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:451:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] _23 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:452:24] f_69(D)->watch;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] _24 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:59] f_69(D)->in.t;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] ahoverHalAfterStep (_23, _17, platformBits_88, _24, _5, [/module/examples/app_autonomous_hover/src/ahover_hal.c:452:3] &decision);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:15] _25 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:15] decision.coreReason;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:6] if (_25 != 0)
+    goto <bb 15>; [50.00%]
+  else
+    goto <bb 17>; [50.00%]
+
+  <bb 15> [local count: 536870909]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:54 discrim 1] _26 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:54] f_69(D)->landRequested;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:453:49 discrim 1] if (_26 != 0)
+    goto <bb 17>; [50.00%]
+  else
+    goto <bb 16>; [50.00%]
+
+  <bb 16> [local count: 268435455]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:455:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:456:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:457:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:455:22] MEM <unsigned short> [(_Bool *)f_69(D) + 1180B] = 257;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:457:19] [/module/examples/app_autonomous_hover/src/ahover_hal.c:457:6] f_69(D)->coreLanded = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:458:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:458:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:458:6] f_69(D)->reason = _25;
+
+  <bb 17> [local count: 1073741820]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:460:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:460:15] _27 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:460:15] decision.landReason;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:460:6] if (_27 != 0)
+    goto <bb 18>; [33.00%]
+  else
+    goto <bb 19>; [67.00%]
+
+  <bb 18> [local count: 354334799]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:461:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:461:5] flightRequestLand (f_69(D), _27);
+
+  <bb 19> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:465:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:465:8] _28 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:465:8] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:465:39] f_69(D)->cmd;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:465:8] _29 = ahoverHalConvertOutput ([/module/examples/app_autonomous_hover/src/ahover_hal.c:465:8] &out, _28);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:465:6 discrim 1] if (_29 != 0)
+    goto <bb 21>; [67.00%]
+  else
+    goto <bb 20>; [33.00%]
+
+  <bb 20> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:466:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:466:5] flightRequestLand (f_69(D), 42);
+  [0:0] goto <bb 23>; [100.00%]
+
+  <bb 21> [local count: 719407023]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:467:10] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:467:22] _30 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:467:22] decision.holdOutput;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:467:13] if (_30 != 0)
+    goto <bb 22>; [33.00%]
+  else
+    goto <bb 23>; [67.00%]
+
+  <bb 22> [local count: 237404316]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:468:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:468:5] memset (_28, 0, 20);
+
+  <bb 23> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:7] _37 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:7] [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:18] f_69(D)->drone.mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:243:13] # DEBUG INLINE_ENTRY isLanding
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] _124 = _37 & 253;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:244:30] if (_124 == 4)
+    goto <bb 24>; [34.00%]
+  else
+    goto <bb 27>; [66.00%]
+
+  <bb 24> [local count: 606019890]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:42 discrim 1] _39 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:42] [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:37] f_69(D)->cmd.motorsOff;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:32 discrim 1] if (_39 != 0)
+    goto <bb 27>; [50.00%]
+  else
+    goto <bb 25>; [50.00%]
+
+  <bb 25> [local count: 268435456]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:36] _31 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:36] [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:28] f_69(D)->params.land_max_time;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:69] _32 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:69] [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:61] f_69(D)->params.land_still_steps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:98] _34 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:98] [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:90] f_69(D)->params.T;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:75 discrim 2] _40 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:75] [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:68] f_69(D)->drone.mode_since;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:65 discrim 2] _41 = _24 - _40;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:53] _33 = (float) _32;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:51] _36 = .FMA (_33, _34, _31);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:474:15] backstopS_98 = _36 + 5.0e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:476:53 discrim 2] if (_41 > backstopS_98)
+    goto <bb 26>; [50.00%]
+  else
+    goto <bb 27>; [50.00%]
+
+  <bb 26> [local count: 134217728]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:477:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:477:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:477:6] f_69(D)->reason = 33;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:478:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:478:22] [/module/examples/app_autonomous_hover/src/ahover_hal.c:478:6] f_69(D)->landingSafety = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:479:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:479:22] [/module/examples/app_autonomous_hover/src/ahover_hal.c:479:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:479:6] f_69(D)->cmd.motorsOff = 1;
+
+  <bb 27> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:483:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:485:17] _42 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:485:17] f_69(D)->stepMode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:485:51] _119 = _42 & 253;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:485:51] _128 = _119 == 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.judged = _128;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:486:17] _44 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:486:17] s_70(D)->roll;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.rollDeg = _44;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:487:18] _45 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:487:18] s_70(D)->pitch;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.pitchDeg = _45;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:24] _46 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:24] [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:18] [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:18] MEM[(const struct insp_drone_t *)f_69(D) + 372B].wall.margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.margin[0] = _46;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:41] _47 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:34] [/module/examples/app_autonomous_hover/src/ahover_hal.c:488:34] MEM[(const struct insp_drone_t *)f_69(D) + 372B].floor.margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.margin[1] = _47;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:23] _48 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:23] [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:17] MEM[(const struct insp_drone_t *)f_69(D) + 372B].wall.valid;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.valid[0] = _48;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:39] _49 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:39] [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:32] [/module/examples/app_autonomous_hover/src/ahover_hal.c:489:32] MEM[(const struct insp_drone_t *)f_69(D) + 372B].floor.valid;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.valid[1] = _49;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:490:15] _50 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:490:15] s_70(D)->y;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.pos[0] = _50;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:490:22] _51 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:490:22] s_70(D)->z;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:490:20] _52 = -_51;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.pos[1] = _52;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:20] _53 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:15] f_69(D)->cmd.vy;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.cmd[0] = _53;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:32] _54 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:32] [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:27] f_69(D)->cmd.vz;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:491:25] _55 = -_54;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:484:24] wind.cmd[1] = _55;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:493:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:493:3] _56 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:493:3] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:493:31] [/module/examples/app_autonomous_hover/src/ahover_hal.c:493:20] f_69(D)->contracts.wind;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:493:3] ahoverWindStep (_56, [/module/examples/app_autonomous_hover/src/ahover_hal.c:493:3] &wind);
+  out ={v} {CLOBBER(eos)};
+  decision ={v} {CLOBBER(eos)};
+  wind ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:494:1] return;
+
+}
+
+
+
+;; Function ahoverHalChannelBits (ahoverHalChannelBits, funcdef_no=18, decl_uid=7177, cgraph_uid=19, symbol_order=18)
+
+uint8_t ahoverHalChannelBits (const struct ahoverHalFlight_t * f, ahoverChannel_t ch)
+{
+  unsigned char _1;
+  const struct ahoverContracts_t * _2;
+  unsigned char _3;
+  const struct insp_monitor_t * iftmp.8_4;
+  const struct insp_monitor_t * iftmp.8_7;
+  const struct insp_monitor_t * iftmp.8_8;
+  uint8_t _11;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:73] if (ch_5(D) == 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:73 discrim 1] iftmp.8_8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:54] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:512:63] [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:56] f_6(D)->drone.mon_wall;
+  [0:0] goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:73 discrim 2] iftmp.8_7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:75] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:512:84] [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:77] f_6(D)->drone.mon_floor;
+
+  <bb 5> [local count: 1073741824]:
+  # iftmp.8_4 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:512:73 discrim 1] iftmp.8_8(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:512:73 discrim 2] iftmp.8_7(4)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:20] _1 = ahoverHalMonitorBits (iftmp.8_4);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:46 discrim 1] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:46] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:513:68] f_6(D)->contracts;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:46 discrim 1] _3 = ahoverContractsBits (_2, ch_5(D));
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:10 discrim 2] _11 = _1 | _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:513:10 discrim 1] return _11;
+
+}
+
+
+
+;; Function ahoverHalWindBits (ahoverHalWindBits, funcdef_no=19, decl_uid=7184, cgraph_uid=20, symbol_order=19)
+
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+uint8_t ahoverHalWindBits (const struct ahoverHalFlight_t * f)
+{
+  uint8_t b;
+  const struct ahoverWind_t * _1;
+  _Bool _2;
+  _Bool _3;
+  short unsigned int _4;
+  unsigned int _5;
+  unsigned int _6;
+  short unsigned int _7;
+  short unsigned int _8;
+  _Bool _14;
+  unsigned char _24;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:517:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:518:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:519:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:520:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:8] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:521:35] [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:29] f_16(D)->plan.wind;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:8] _2 = ahoverWindPosRated (_1);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:6 discrim 1] if (_2 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:46 discrim 2] _3 = ahoverWindMoveRated (_1);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:42 discrim 1] _14 = ~_3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:42 discrim 1] _24 = (unsigned char) _14;
+
+  <bb 4> [local count: 1073741824]:
+  # b_9 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:520:11] _24(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:521:86 discrim 3] 1(2)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:8] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:8] [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:8] MEM[(const struct ahoverWindMon_t *)f_16(D) + 1068B].leanOver;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:6] if (_4 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:47 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:49 discrim 1] b_20 = b_9 | 2;
+
+  <bb 6> [local count: 1073741824]:
+  # b_10 = PHI <b_9(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:522:49 discrim 1] b_20(5)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:20] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:20] BIT_FIELD_REF <[/module/examples/app_autonomous_hover/src/ahover_hal.c:523:8] MEM[(const struct ahoverMoveMon_t *)f_16(D) + 1068B], 32, 224>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:6] if (_5 != 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:47 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:49 discrim 1] b_21 = b_10 | 4;
+
+  <bb 8> [local count: 1073741824]:
+  # b_11 = PHI <b_10(6), [/module/examples/app_autonomous_hover/src/ahover_hal.c:523:49 discrim 1] b_21(7)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:21] _6 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:21] BIT_FIELD_REF <[/module/examples/app_autonomous_hover/src/ahover_hal.c:524:9] MEM[(const struct ahoverMoveMon_t *)f_16(D) + 1116B], 32, 224>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:6] if (_6 != 0)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 9> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:47 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:49 discrim 1] b_22 = b_11 | 8;
+
+  <bb 10> [local count: 1073741824]:
+  # b_12 = PHI <b_11(8), [/module/examples/app_autonomous_hover/src/ahover_hal.c:524:49 discrim 1] b_22(9)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:8] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:8] [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:8] MEM[(const struct ahoverMoveMon_t *)f_16(D) + 1068B].posMisses;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:6] if (_7 != 0)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 11> [local count: 536870912]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:30 discrim 2] _8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:30] [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:30] MEM[(const struct ahoverMoveMon_t *)f_16(D) + 1116B].posMisses;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:25 discrim 2] if (_8 != 0)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 12> [local count: 805306368]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:50 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:52 discrim 3] b_23 = b_12 | 16;
+
+  <bb 13> [local count: 1073741824]:
+  # b_13 = PHI <b_12(11), [/module/examples/app_autonomous_hover/src/ahover_hal.c:525:52 discrim 3] b_23(12)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:526:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:526:10 discrim 1] return b_13;
+
+}
+
+
+
+;; Function ahoverHalFlags (ahoverHalFlags, funcdef_no=20, decl_uid=7182, cgraph_uid=21, symbol_order=20)
+
+uint8_t ahoverHalFlags (const struct insp_drone_t * d, _Bool motorsOff, _Bool landRequested, _Bool preview)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  _Bool _5;
+  unsigned char _8;
+  unsigned char _9;
+  unsigned char _10;
+  unsigned char _11;
+  unsigned char _12;
+  unsigned char _13;
+  unsigned char _26;
+  unsigned char _27;
+  unsigned char _28;
+  unsigned char _29;
+  unsigned char _30;
+  unsigned char _32;
+  unsigned char _33;
+  unsigned char _35;
+  unsigned char _36;
+  unsigned char _38;
+  unsigned char _39;
+  unsigned char _41;
+  unsigned char _42;
+  unsigned char _44;
+  unsigned char _45;
+  unsigned char _47;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:530:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:531:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:531:14] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:531:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:531:8] d_15(D)->wall.valid;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:531:6] _47 = (unsigned char) _1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:532:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:532:15] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:532:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:532:8] d_15(D)->floor.valid;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:532:6] _44 = (unsigned char) _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:532:6] _45 = _44 * 2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:533:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:533:8] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:533:8] d_15(D)->a9_checked;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:533:6] _41 = (unsigned char) _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:533:6] _42 = _41 * 4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:534:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:534:8] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:534:8] d_15(D)->a9_ok;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:534:6] _38 = (unsigned char) _4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:534:6] _39 = _38 * 8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:535:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:535:8] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:535:8] d_15(D)->a6_violated;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:535:6] _35 = (unsigned char) _5;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:535:6] _36 = _35 * 16;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:536:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:536:6] _32 = (unsigned char) motorsOff_20(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:536:6] _33 = _32 * 32;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:537:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:537:6] _29 = (unsigned char) landRequested_22(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:537:6] _30 = _29 * 64;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:538:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:538:6] _26 = (unsigned char) preview_24(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:538:6] _27 = _26 * 128;
+  _13 = _27 | _30;
+  _12 = _13 | _33;
+  _11 = _12 | _47;
+  _10 = _11 | _45;
+  _9 = _10 | _42;
+  _8 = _9 | _39;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:538:6] _28 = _8 | _36;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:539:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:539:10 discrim 1] return _28;
+
+}
+
+
+
+;; Function ahoverHalAgeMs (ahoverHalAgeMs, funcdef_no=21, decl_uid=7187, cgraph_uid=22, symbol_order=21)
+
+Removing basic block 6
+Removing basic block 7
+uint8_t ahoverHalAgeMs (float now, float stamp)
+{
+  const float ms;
+  float _1;
+  float _2;
+  uint8_t _3;
+  uint8_t iftmp.9_7;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:543:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:543:25] _1 = now_4(D) - stamp_5(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:543:15] ms_6 = _1 * 1.0e+3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:544:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:544:6] if (ms_6 < 2.55e+2)
+    goto <bb 3>; [78.28%]
+  else
+    goto <bb 5>; [21.72%]
+
+  <bb 3> [local count: 840525094]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:547:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:547:27] if (ms_6 <= 0.0)
+    goto <bb 5>; [41.00%]
+  else
+    goto <bb 4>; [59.00%]
+
+  <bb 4> [local count: 495909809]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:547:42 discrim 2] _2 = ms_6 + 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:547:27 discrim 2] iftmp.9_7 = (uint8_t) _2;
+
+  <bb 5> [local count: 1073741824]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:545:12] 255(2), [/module/examples/app_autonomous_hover/src/ahover_hal.c:547:27 discrim 2] iftmp.9_7(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:547:27 discrim 1] 0(3)>
+  return _3;
+
+}
+
+
+
+;; Function ahoverHalLogParams (ahoverHalLogParams, funcdef_no=23, decl_uid=7191, cgraph_uid=24, symbol_order=23)
+
+void ahoverHalLogParams (const struct insp_params_t * p, const struct ahoverPlan_t * plan, struct ahoverLogParams_t * out)
+{
+  float _1;
+  float _2;
+  float _3;
+  float _4;
+  float _5;
+  float _6;
+  float _7;
+  float _8;
+  float _9;
+  float _10;
+  float _11;
+  float _12;
+  float _13;
+  float _14;
+  float _15;
+  float _16;
+  float _17;
+  float _18;
+  float _19;
+  float _20;
+  float _21;
+  float _22;
+  float _23;
+  float _24;
+  float _25;
+  float _26;
+  float _27;
+  float _28;
+  float _29;
+  float _30;
+  float _31;
+  float _32;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:565:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:565:3] memset (out_34(D), 0, 176);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:566:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:567:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:567:44] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:567:44] p_36(D)->T;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:567:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:567:4] MEM[(float *)out_34(D)] = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:568:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:568:44] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:568:44] p_36(D)->cruise_speed;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:568:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:568:4] MEM[(float *)out_34(D) + 4B] = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:569:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:569:44] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:569:44] p_36(D)->end_x;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:569:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:569:4] MEM[(float *)out_34(D) + 8B] = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:570:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:570:44] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:570:44] p_36(D)->takeoff_height;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:570:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:570:4] MEM[(float *)out_34(D) + 12B] = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:571:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:571:44] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:571:44] p_36(D)->takeoff_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:571:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:571:4] MEM[(float *)out_34(D) + 16B] = _5;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:572:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:572:44] _6 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:572:44] p_36(D)->land_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:572:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:572:4] MEM[(float *)out_34(D) + 20B] = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:573:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:573:47] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:573:47] plan_43(D)->missionS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:573:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:573:4] MEM[(float *)out_34(D) + 24B] = _7;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:574:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:574:47] _8 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:574:47] plan_43(D)->doneHoldS;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:574:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:574:4] MEM[(float *)out_34(D) + 28B] = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:575:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:575:50] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:575:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:575:44] p_36(D)->wall.alpha;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:575:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:575:4] MEM[(float *)out_34(D) + 32B] = _9;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:576:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:576:50] _10 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:576:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:576:44] p_36(D)->wall.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:576:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:576:4] MEM[(float *)out_34(D) + 36B] = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:577:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:577:50] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:577:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:577:44] p_36(D)->wall.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:577:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:577:4] MEM[(float *)out_34(D) + 40B] = _11;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:578:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:578:50] _12 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:578:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:578:44] p_36(D)->wall.max_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:578:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:578:4] MEM[(float *)out_34(D) + 44B] = _12;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:579:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:579:50] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:579:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:579:44] p_36(D)->wall.max_retreat;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:579:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:579:4] MEM[(float *)out_34(D) + 48B] = _13;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:580:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:580:50] _14 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:580:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:580:44] p_36(D)->wall.eps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:580:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:580:4] MEM[(float *)out_34(D) + 52B] = _14;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:581:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:581:50] _15 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:581:50] [/module/examples/app_autonomous_hover/src/ahover_hal.c:581:44] p_36(D)->wall.r_max_used;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:581:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:581:4] MEM[(float *)out_34(D) + 56B] = _15;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:582:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:582:51] _16 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:582:51] [/module/examples/app_autonomous_hover/src/ahover_hal.c:582:44] p_36(D)->floor.d_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:582:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:582:4] MEM[(float *)out_34(D) + 60B] = _16;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:583:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:583:51] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:583:51] [/module/examples/app_autonomous_hover/src/ahover_hal.c:583:44] p_36(D)->floor.buffer;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:583:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:583:4] MEM[(float *)out_34(D) + 64B] = _17;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:584:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:584:51] _18 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:584:51] [/module/examples/app_autonomous_hover/src/ahover_hal.c:584:44] p_36(D)->floor.max_rate;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:584:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:584:4] MEM[(float *)out_34(D) + 68B] = _18;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:585:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:585:51] _19 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:585:51] [/module/examples/app_autonomous_hover/src/ahover_hal.c:585:44] p_36(D)->floor.max_retreat;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:585:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:585:4] MEM[(float *)out_34(D) + 72B] = _19;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:586:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:586:51] _20 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:586:51] [/module/examples/app_autonomous_hover/src/ahover_hal.c:586:44] p_36(D)->floor.eps;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:586:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:586:4] MEM[(float *)out_34(D) + 76B] = _20;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:587:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:587:51] _21 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:587:51] [/module/examples/app_autonomous_hover/src/ahover_hal.c:587:44] p_36(D)->floor.r_max_used;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:587:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:587:4] MEM[(float *)out_34(D) + 80B] = _21;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:588:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:588:44] _22 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:588:44] p_36(D)->v_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:588:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:588:4] MEM[(float *)out_34(D) + 84B] = _22;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:589:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:589:44] _23 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:589:44] p_36(D)->q_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:589:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:589:4] MEM[(float *)out_34(D) + 88B] = _23;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:590:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:590:44] _24 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:590:44] p_36(D)->psi_max;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:590:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:590:4] MEM[(float *)out_34(D) + 92B] = _24;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:591:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:591:44] _25 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:591:44] p_36(D)->theta_max;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:591:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:591:4] MEM[(float *)out_34(D) + 96B] = _25;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:592:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:592:44] _26 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:592:44] p_36(D)->retreat_exit_margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:592:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:592:4] MEM[(float *)out_34(D) + 100B] = _26;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:593:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:593:44] _27 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:593:44] p_36(D)->track_err;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:593:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:593:4] MEM[(float *)out_34(D) + 104B] = _27;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:594:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:594:44] _28 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:594:44] p_36(D)->hover_timeout;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:594:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:594:4] MEM[(float *)out_34(D) + 108B] = _28;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:595:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:595:44] _29 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:595:44] p_36(D)->a9_wall_min;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:595:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:595:4] MEM[(float *)out_34(D) + 112B] = _29;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:596:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:596:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:596:4] MEM[(float *)out_34(D) + 116B] = 1.00000001490116119384765625e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:597:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:597:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:597:4] MEM[(float *)out_34(D) + 120B] = 1.0e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:598:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:598:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:598:4] MEM[(float *)out_34(D) + 124B] = 9.99999977648258209228515625e-3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:599:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:599:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:599:4] MEM[(float *)out_34(D) + 128B] = 5.00000007450580596923828125e-2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:600:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:600:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:600:4] MEM[(float *)out_34(D) + 132B] = 1.500000059604644775390625e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:601:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:601:53] _30 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:601:53] [/module/examples/app_autonomous_hover/src/ahover_hal.c:601:47] plan_43(D)->wind.along;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:601:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:601:4] MEM[(float *)out_34(D) + 136B] = _30;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:602:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:602:53] _31 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:602:53] [/module/examples/app_autonomous_hover/src/ahover_hal.c:602:47] plan_43(D)->wind.cross;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:602:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:602:4] MEM[(float *)out_34(D) + 140B] = _31;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:603:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:603:53] _32 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:603:53] [/module/examples/app_autonomous_hover/src/ahover_hal.c:603:47] plan_43(D)->wind.vert;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:603:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:603:4] MEM[(float *)out_34(D) + 144B] = _32;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:604:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:604:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:604:4] MEM[(float *)out_34(D) + 148B] = 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:605:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:605:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:605:4] MEM[(float *)out_34(D) + 152B] = 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:606:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:606:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:606:4] MEM[(float *)out_34(D) + 156B] = 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:607:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:607:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:607:4] MEM[(float *)out_34(D) + 160B] = 4.0e+0;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:608:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:608:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:608:4] MEM[(float *)out_34(D) + 164B] = 1.500000059604644775390625e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:609:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:609:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:609:4] MEM[(float *)out_34(D) + 168B] = 2.5e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:610:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:610:41] [/module/examples/app_autonomous_hover/src/ahover_hal.c:610:4] MEM[(float *)out_34(D) + 172B] = 3.00000011920928955078125e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:611:1] return;
+
+}
+
+
+
+;; Function ahoverHalRecordSnapshot (ahoverHalRecordSnapshot, funcdef_no=24, decl_uid=7196, cgraph_uid=25, symbol_order=24)
+
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+void ahoverHalRecordSnapshot (struct ahoverRecord_t * r, const struct ahoverSnapshot_t * s, uint8_t state, uint8_t reason)
+{
+  unsigned int ivtmp.116;
+  const float t;
+  int i;
+  long unsigned int _1;
+  short unsigned int _2;
+  unsigned char _3;
+  unsigned char _4;
+  float _5;
+  short int _6;
+  float _7;
+  short int _8;
+  float _9;
+  short int _10;
+  float _11;
+  short int _12;
+  float _13;
+  short int _14;
+  float _15;
+  short int _16;
+  float _17;
+  short int _18;
+  float _19;
+  short int _20;
+  float _21;
+  short int _22;
+  float _23;
+  float _24;
+  unsigned char _25;
+  float _26;
+  uint16_t iftmp.11_30;
+  uint16_t iftmp.12_31;
+  float iftmp.10_56;
+  uint16_t iftmp.11_57;
+  uint16_t iftmp.13_61;
+  unsigned char _63;
+  short unsigned int _70;
+  short unsigned int _75;
+  short unsigned int _80;
+  void * _83;
+  const struct ahoverSnapshot_t * _84;
+  short unsigned int _85;
+
+  <bb 2> [local count: 153437704]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:614:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:614:3] memset (r_36(D), 0, 72);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:615:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:615:16] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:615:16] s_38(D)->timeMs;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:615:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:615:4] r_36(D)->timeMs = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:616:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:616:12] [/module/examples/app_autonomous_hover/src/ahover_hal.c:616:4] r_36(D)->state = state_40(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:617:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:617:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:617:4] r_36(D)->reason = reason_42(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:618:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:618:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:618:4] r_36(D)->inspMode = 255;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:8] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:21 discrim 1] # DEBUG BEGIN_STMT
+  _84 = s_38(D) + 6;
+  ivtmp.116_29 = (unsigned int) _84;
+
+  <bb 3> [local count: 920304121]:
+  # i_77 = PHI <i_67(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:12] 0(2)>
+  # ivtmp.116_82 = PHI <ivtmp.116_87(3), ivtmp.116_29(2)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:620:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:620:31] ivtmp.116_87 = ivtmp.116_82 + 2;
+  _83 = (void *) ivtmp.116_87;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:620:31] _2 = MEM[(short unsigned int *)_83];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:620:19] [/module/examples/app_autonomous_hover/src/ahover_hal.c:620:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:620:6] r_36(D)->rangeMm[i_77] = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:44 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:44 discrim 3] i_67 = i_77 + 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:619:21 discrim 1] if (i_67 != 6)
+    goto <bb 3>; [83.33%]
+  else
+    goto <bb 4>; [16.67%]
+
+  <bb 4> [local count: 153437704]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:622:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:622:20] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:622:20] s_38(D)->rangeValid;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:622:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:622:4] r_36(D)->rangeValid = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:623:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:623:19] _4 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:623:19] s_38(D)->flowSqual;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:623:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:623:4] r_36(D)->flowSqual = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:24] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:24] s_38(D)->x;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:17] _6 = toI16 (_5, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:15 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:624:4] r_36(D)->posMm[0] = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:24] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:24] s_38(D)->y;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:17] _8 = toI16 (_7, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:15 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:625:4] r_36(D)->posMm[1] = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:24] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:24] s_38(D)->z;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:17] _10 = toI16 (_9, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:15 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:626:4] r_36(D)->posMm[2] = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:26] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:26] s_38(D)->vx;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:19] _12 = toI16 (_11, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:627:4] r_36(D)->velMmps[0] = _12;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:26] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:26] s_38(D)->vy;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:19] _14 = toI16 (_13, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:628:4] r_36(D)->velMmps[1] = _14;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:26] _15 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:26] s_38(D)->vz;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:19] _16 = toI16 (_15, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:629:4] r_36(D)->velMmps[2] = _16;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:26] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:26] s_38(D)->roll;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:19] _18 = toI16 (_17, 1.0e+2);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:630:4] r_36(D)->rpyCdeg[0] = _18;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:26] _19 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:26] s_38(D)->pitch;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:19] _20 = toI16 (_19, 1.0e+2);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:631:4] r_36(D)->rpyCdeg[1] = _20;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:26] _21 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:26] s_38(D)->yaw;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:19] _22 = toI16 (_21, 1.0e+2);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:632:4] r_36(D)->rpyCdeg[2] = _22;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:633:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:633:20] _23 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:633:20] s_38(D)->vbat;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:633:20] _24 = ABS_EXPR <_23>;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:633:58] if (_24 u> 3.4028234663852885981170418348451692544e+38)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 76718852]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:633:58 discrim 1] iftmp.10_56 = _23 * 1.0e+3;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13] if (iftmp.10_56 > 0.0)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 8>; [41.00%]
+
+  <bb 6> [local count: 45264123]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:26 discrim 1] if (iftmp.10_56 < 6.5535e+4)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 22632061]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13 discrim 3] iftmp.11_57 = (uint16_t) iftmp.10_56;
+
+  <bb 8> [local count: 153437704]:
+  # iftmp.11_30 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13 discrim 3] iftmp.11_57(7), [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13 discrim 4] 0(4), [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13 discrim 4] 0(5), [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13 discrim 4] 0(6)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:13 discrim 6] [/module/examples/app_autonomous_hover/src/ahover_hal.c:634:4] r_36(D)->vbatMv = iftmp.11_30;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:635:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:635:20] _25 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:635:20] s_38(D)->thrustBits;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:635:17] [/module/examples/app_autonomous_hover/src/ahover_hal.c:635:4] r_36(D)->thrustBits = _25;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:636:3] # DEBUG BEGIN_STMT
+  _63 = _25 & 1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:636:6] if (_63 != 0)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 9> [local count: 76718852]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:637:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:637:17] t_60 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:637:22] s_38(D)->thrustCmd;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18] if (t_60 > 0.0)
+    goto <bb 10>; [59.00%]
+  else
+    goto <bb 12>; [41.00%]
+
+  <bb 10> [local count: 45264123]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18 discrim 1] if (t_60 >= 6.5535e+4)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 11> [local count: 22632061]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:76 discrim 4] _26 = t_60 + 5.0e-1;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18 discrim 4] iftmp.13_61 = (uint16_t) _26;
+
+  <bb 12> [local count: 76718852]:
+  # iftmp.12_31 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18 discrim 4] iftmp.13_61(11), [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18 discrim 2] 0(9), [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18 discrim 3] 65535(10)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:18 discrim 8] [/module/examples/app_autonomous_hover/src/ahover_hal.c:638:6] r_36(D)->thrustCmd = iftmp.12_31;
+
+  <bb 13> [local count: 153437704]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] _70 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:23] s_38(D)->motorPwm[0];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:6] r_36(D)->motorPwm[0] = _70;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:27 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] _75 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:23] s_38(D)->motorPwm[1];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:6] r_36(D)->motorPwm[1] = _75;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:27 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] _80 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:23] s_38(D)->motorPwm[2];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:6] r_36(D)->motorPwm[2] = _80;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:27 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] _85 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:23] s_38(D)->motorPwm[3];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:20] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:641:6] r_36(D)->motorPwm[3] = _85;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:27 discrim 3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:640:21 discrim 1] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:643:1] return;
+
+}
+
+
+
+;; Function ahoverHalRecordCore (ahoverHalRecordCore, funcdef_no=25, decl_uid=7205, cgraph_uid=26, symbol_order=25)
+
+Removing basic block 3
+Removing basic block 10
+Removing basic block 11
+void ahoverHalRecordCore (struct ahoverRecord_t * r, const struct insp_drone_t * d, const struct ahoverContracts_t * pc, insp_mode_t stepMode, const struct insp_hal_in_t * in, const struct ahoverHalCmd_t * cmd, uint8_t flags, _Bool preview)
+{
+  float _1;
+  short int _2;
+  float _3;
+  short int _4;
+  float _5;
+  short int _6;
+  float _7;
+  short int _8;
+  float _9;
+  short int _10;
+  float _11;
+  short int _12;
+  float _13;
+  short int _14;
+  const struct insp_monitor_t * _15;
+  unsigned char _16;
+  const struct insp_monitor_t * _17;
+  unsigned char _18;
+  unsigned char _19;
+  unsigned char _20;
+  unsigned char _21;
+  unsigned char _22;
+  float _23;
+  float _24;
+  unsigned char _25;
+  float _26;
+  float _27;
+  unsigned char _28;
+  uint8_t iftmp.15_29;
+  unsigned char _52;
+  unsigned char _55;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:647:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:647:15] if (preview_32(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.15_29 = PHI <[/module/examples/app_autonomous_hover/src/ahover_hal.c:647:15 discrim 1] 255(3), [/module/examples/app_autonomous_hover/src/ahover_hal.c:647:15 discrim 2] stepMode_33(D)(2)>
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:647:15 discrim 4] [/module/examples/app_autonomous_hover/src/ahover_hal.c:647:4] r_35(D)->inspMode = iftmp.15_29;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:648:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:648:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:648:4] r_35(D)->inspFlags = flags_37(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:33] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:33] [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:27] d_39(D)->wall.margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:20] _2 = toI16 (_1, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:18 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:649:4] r_35(D)->marginMm[0] = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:34] _3 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:34] [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:27] d_39(D)->floor.margin;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:20] _4 = toI16 (_3, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:18 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:14] [/module/examples/app_autonomous_hover/src/ahover_hal.c:650:4] r_35(D)->marginMm[1] = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:39] _5 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:39] [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:29] d_39(D)->wall_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:22] _6 = toI16 (_5, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:651:4] r_35(D)->govCmdMmps[0] = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:40] _7 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:40] [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:29] d_39(D)->floor_gov.cmd;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:22] _8 = toI16 (_7, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:20 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:16] [/module/examples/app_autonomous_hover/src/ahover_hal.c:652:4] r_35(D)->govCmdMmps[1] = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:653:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:653:6] if (cmd_44(D) != 0B)
+    goto <bb 5>; [70.00%]
+  else
+    goto <bb 6>; [30.00%]
+
+  <bb 5> [local count: 751619280]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:30] _9 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:30] cmd_44(D)->vx;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:21] _10 = toI16 (_9, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:19 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:654:6] r_35(D)->outMmps[0] = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:30] _11 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:30] cmd_44(D)->vy;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:21] _12 = toI16 (_11, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:19 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:655:6] r_35(D)->outMmps[1] = _12;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:30] _13 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:30] cmd_44(D)->vz;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:21] _14 = toI16 (_13, 1.0e+3);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:19 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:656:6] r_35(D)->outMmps[2] = _14;
+
+  <bb 6> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:19] _15 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:19] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:658:42] d_39(D)->mon_wall;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:19] _16 = ahoverHalMonitorBits (_15);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:658:4] r_35(D)->monBits[0] = _16;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:19] _17 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:19] &[/module/examples/app_autonomous_hover/src/ahover_hal.c:659:42] d_39(D)->mon_floor;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:19] _18 = ahoverHalMonitorBits (_17);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:17 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:13] [/module/examples/app_autonomous_hover/src/ahover_hal.c:659:4] r_35(D)->monBits[1] = _18;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:660:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:660:6] if (pc_50(D) != 0B)
+    goto <bb 7>; [53.47%]
+  else
+    goto <bb 8>; [46.53%]
+
+  <bb 7> [local count: 574129752]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:22] _52 = ahoverContractsBits (pc_50(D), 0);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:15 discrim 1] _19 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:6] r_35(D)->monBits[0];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:19 discrim 1] _20 = _19 | _52;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:19 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:661:6] r_35(D)->monBits[0] = _20;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:22] _55 = ahoverContractsBits (pc_50(D), 1);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:15 discrim 1] _21 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:6] r_35(D)->monBits[1];
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:19 discrim 1] _22 = _21 | _55;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:19 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:15] [/module/examples/app_autonomous_hover/src/ahover_hal.c:662:6] r_35(D)->monBits[1] = _22;
+
+  <bb 8> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:34] _23 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:34] in_57(D)->t;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:41] _24 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:41] in_57(D)->wall_stamp;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:17] _25 = ahoverHalAgeMs (_23, _24);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:15 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:664:4] r_35(D)->ageMs[0] = _25;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:34] _26 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:34] in_57(D)->t;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:41] _27 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:41] in_57(D)->floor_stamp;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:17] _28 = ahoverHalAgeMs (_26, _27);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:15 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:11] [/module/examples/app_autonomous_hover/src/ahover_hal.c:665:4] r_35(D)->ageMs[1] = _28;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:666:1] return;
+
+}
+
+
+
+;; Function ahoverHalPreviewInit (ahoverHalPreviewInit, funcdef_no=26, decl_uid=7209, cgraph_uid=27, symbol_order=26)
+
+void ahoverHalPreviewInit (struct insp_drone_t * d, const struct insp_params_t * p, float now)
+{
+  struct insp_params_t held;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:673:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:673:17] held = [/module/examples/app_autonomous_hover/src/ahover_hal.c:673:24] *p_2(D);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:674:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:674:23] [/module/examples/app_autonomous_hover/src/ahover_hal.c:674:7] held.takeoff_height = 1.0e+6;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:675:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:675:3] insp_init (d_5(D), [/module/examples/app_autonomous_hover/src/ahover_hal.c:675:16] &held, now_6(D));
+  held ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:676:1] return;
+
+}
+
+
+
+;; Function ahoverHalPreviewStep (ahoverHalPreviewStep, funcdef_no=27, decl_uid=7212, cgraph_uid=28, symbol_order=27)
+
+Removing basic block 5
+void ahoverHalPreviewStep (struct insp_drone_t * d, const struct insp_hal_in_t * in)
+{
+  const struct insp_params_t p;
+  struct insp_hal_out_t ignored;
+  <unnamed type> _1;
+  float _2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:679:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:680:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:680:3] insp_step (d_5(D), in_6(D), [/module/examples/app_autonomous_hover/src/ahover_hal.c:680:3] &ignored);
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:681:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:681:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:681:8] d_5(D)->mode;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:681:6] if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:683:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:683:25] p = [/module/examples/app_autonomous_hover/src/ahover_hal.c:683:30] d_5(D)->p;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:684:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:684:24] _2 = [/module/examples/app_autonomous_hover/src/ahover_hal.c:684:24] in_6(D)->t;
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:684:5] insp_init (d_5(D), [/module/examples/app_autonomous_hover/src/ahover_hal.c:684:5] &p, _2);
+  p ={v} {CLOBBER(eos)};
+
+  <bb 4> [local count: 1073741824]:
+  ignored ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_hal.c:686:1] return;
+
+}
+
+

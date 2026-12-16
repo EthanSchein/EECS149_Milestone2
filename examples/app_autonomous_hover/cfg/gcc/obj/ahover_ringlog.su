@@ -1,0 +1,8 @@
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:27:6:ahoverRingClear	8	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:17:6:ahoverRingInit	8	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:39:6:ahoverRingPush	8	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:51:10:ahoverRingOldestIndex	0	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:58:10:ahoverRingImageSize	0	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:62:6:ahoverRingTouchesRecords	0	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:71:6:ahoverRingMakeHeader	16	static
+/module/examples/app_autonomous_hover/src/ahover_ringlog.c:89:6:ahoverRingReadImage	64	static

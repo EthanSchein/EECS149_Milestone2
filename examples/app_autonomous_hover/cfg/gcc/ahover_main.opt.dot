@@ -1,0 +1,48 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/ahover_main.opt" {
+overlap=false;
+subgraph "cluster_appInit" {
+	style="dashed";
+	color="black";
+	label="appInit ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:67:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:67:3]\ ahoverHalParamsDefault\ ([/module/examples/app_autonomous_hover/src/ahover_main.c:67:3]\ &ahoverInspParams);\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:71:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:71:3]\ ahoverDatalogInit\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:72:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:72:3]\ ahoverLedInit\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:73:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:73:3]\ ahoverSensorsInit\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:74:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:74:3]\ ahoverFlightInit\ ();\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:75:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:75:3]\ ahoverLinkInit\ ();\ [tail\ call]\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:76:1]\ return;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_1_basic_block_2:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_appMain" {
+	style="dashed";
+	color="black";
+	label="appMain ()";
+	fn_2_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_2_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_2_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:82:1]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/ahover_main.c:82:1]\ return;\l\
+}"];
+
+	fn_2_basic_block_0:s -> fn_2_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_2_basic_block_2:s -> fn_2_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_2_basic_block_0:s -> fn_2_basic_block_1:n [style="invis",constraint=true];
+}
+}

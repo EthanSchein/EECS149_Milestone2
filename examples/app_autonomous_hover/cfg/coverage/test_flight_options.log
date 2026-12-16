@@ -1,0 +1,9 @@
+boot: INIT -> IDLE, a start token, READY
+battery checks off: refused for nothing, flies to the end at 2.5 V; blind flow still lands
+A6 flow quality judged from 0.25 m
+  in focus from 0.18 m at squal 90: top 0.84 m, reason "mission time limit reached (normal landing)"
+  in focus from 0.18 m at squal 13: top 0.42 m, reason "A6 battery or flow quality below the contract limit"
+  in focus from 0.55 m at squal 90: top 0.42 m, reason "A6 battery or flow quality below the contract limit"
+A6 flow quality: 5 low readings in a row land it
+  in focus from 0.08 m at squal 90: top 0.84 m, reason "mission time limit reached (normal landing)"
+90 checks, 0 failures

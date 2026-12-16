@@ -1,0 +1,387 @@
+
+;; Function ahoverTriggerDefaultConfig (ahoverTriggerDefaultConfig, funcdef_no=0, decl_uid=6272, cgraph_uid=1, symbol_order=0)
+
+void ahoverTriggerDefaultConfig (struct ahoverTrigConfig_t * cfg)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:9:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:10:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:11:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:12:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:13:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:14:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:15:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:9:24] MEM <unsigned int> [(short unsigned int *)cfg_2(D)] = 32768200;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:11:24] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:11:6] cfg_2(D)->holdMs = 1000;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:12:24] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:12:6] cfg_2(D)->holdMaxMs = 3000;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:13:24] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:13:6] cfg_2(D)->releaseStableMs = 300;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:14:24] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:14:6] cfg_2(D)->releaseWindowMs = 2000;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:15:24] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:15:6] cfg_2(D)->lockoutClearMs = 1000;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:16:1] return;
+
+}
+
+
+
+;; Function ahoverClassifyUp (ahoverClassifyUp, funcdef_no=1, decl_uid=6276, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 5
+Removing basic block 7
+Removing basic block 8
+ahoverUpClass_t ahoverClassifyUp (_Bool valid, uint16_t mm, const struct ahoverTrigConfig_t * cfg)
+{
+  short unsigned int _1;
+  short unsigned int _2;
+  ahoverUpClass_t _3;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:6] if (valid_4(D) != 0)
+    goto <bb 3>; [66.00%]
+  else
+    goto <bb 6>; [34.00%]
+
+  <bb 3> [local count: 708669599]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:26 discrim 1] _1 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:26] cfg_6(D)->clearMm;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:19:14 discrim 1] if (_1 <= mm_7(D))
+    goto <bb 6>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 4> [local count: 467721933]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:16] _2 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:16] cfg_6(D)->coverMm;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:22:6] if (_2 >= mm_7(D))
+    goto <bb 6>; [48.89%]
+  else
+    goto <bb 5>; [51.11%]
+
+  <bb 5> [local count: 239052681]:
+
+  <bb 6> [local count: 1073741824]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_trigger.c:20:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_trigger.c:23:12] 1(4), [/module/examples/app_autonomous_hover/src/ahover_trigger.c:25:10] 2(5), [/module/examples/app_autonomous_hover/src/ahover_trigger.c:20:12] 0(3)>
+  return _3;
+
+}
+
+
+
+;; Function ahoverTriggerReset (ahoverTriggerReset, funcdef_no=4, decl_uid=6279, cgraph_uid=5, symbol_order=4)
+
+void ahoverTriggerReset (struct ahoverTrigger_t * t, uint32_t nowMs)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:48:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:28:13] # DEBUG INLINE_ENTRY enter
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4] t_2(D)->phase = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4] t_2(D)->phaseStartMs = nowMs_3(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4] t_2(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:49:1] return;
+
+}
+
+
+
+;; Function ahoverTriggerLockout (ahoverTriggerLockout, funcdef_no=5, decl_uid=6282, cgraph_uid=6, symbol_order=5)
+
+void ahoverTriggerLockout (struct ahoverTrigger_t * t, uint32_t nowMs)
+{
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:52:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:28:13] # DEBUG INLINE_ENTRY enter
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4] t_2(D)->phase = 4;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4] t_2(D)->phaseStartMs = nowMs_3(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4] t_2(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:53:1] return;
+
+}
+
+
+
+;; Function ahoverTriggerUpdate (ahoverTriggerUpdate, funcdef_no=6, decl_uid=6287, cgraph_uid=7, symbol_order=6)
+
+Removing basic block 33
+Removing basic block 34
+Removing basic block 35
+Removing basic block 36
+Removing basic block 37
+Removing basic block 38
+Removing basic block 39
+Removing basic block 40
+Removing basic block 41
+Removing basic block 42
+Removing basic block 43
+Removing basic block 44
+Removing basic block 45
+Removing basic block 46
+Removing basic block 47
+Removing basic block 48
+ahoverTrigPhase_t ahoverTriggerUpdate (struct ahoverTrigger_t * t, const struct ahoverTrigConfig_t * cfg, uint32_t nowMs, ahoverUpClass_t up)
+{
+  const uint32_t inPhase;
+  long unsigned int _1;
+  <unnamed type> _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  long unsigned int _6;
+  long unsigned int _8;
+  long unsigned int _9;
+  long unsigned int _11;
+  ahoverTrigPhase_t _25;
+  long unsigned int _54;
+  _Bool _55;
+  long unsigned int _56;
+  long unsigned int _57;
+  long unsigned int _60;
+  _Bool _61;
+  long unsigned int _62;
+  long unsigned int _63;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:48] _1 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:48] t_14(D)->phaseStartMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:57:18] inPhase_16 = nowMs_15(D) - _1;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:12] _2 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:12] t_14(D)->phase;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:59:3] switch (_2) <[/module/examples/app_autonomous_hover/src/ahover_trigger.c:104:5] default: <L33> [0.00%], [/module/examples/app_autonomous_hover/src/ahover_trigger.c:60:5] case 0: <L0> [20.00%], [/module/examples/app_autonomous_hover/src/ahover_trigger.c:66:5] case 1: <L3> [20.00%], [/module/examples/app_autonomous_hover/src/ahover_trigger.c:74:5] case 2: <L9> [20.00%], [/module/examples/app_autonomous_hover/src/ahover_trigger.c:87:5] case 3: <L17> [20.00%], [/module/examples/app_autonomous_hover/src/ahover_trigger.c:97:5] case 4: <L34> [20.00%]>
+
+  <bb 3> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:60:5] <L0>:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:61:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:61:10] if (up_17(D) == 1)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 4> [local count: 349359794]:
+  goto <bb 32>; [100.00%]
+
+  <bb 5> [local count: 60845370]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:62:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:28:13] # DEBUG INLINE_ENTRY enter
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4] t_14(D)->phase = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4] t_14(D)->phaseStartMs = nowMs_15(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4] t_14(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:32:1] goto <bb 32>; [100.00%]
+
+  <bb 6> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:66:5] <L3>:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:67:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:67:10] if (up_17(D) != 1)
+    goto <bb 7>; [66.00%]
+  else
+    goto <bb 8>; [34.00%]
+
+  <bb 7> [local count: 229458623]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:68:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:28:13] # DEBUG INLINE_ENTRY enter
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4] t_14(D)->phase = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4] t_14(D)->phaseStartMs = nowMs_15(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4] t_14(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:32:1] goto <bb 32>; [100.00%]
+
+  <bb 8> [local count: 60845370]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:14] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:32] _3 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:32] cfg_19(D)->holdMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:69:17] if (_3 <= inPhase_16)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 9> [local count: 30422685]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:70:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:70:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:70:10] t_14(D)->phase = 2;
+  goto <bb 32>; [100.00%]
+
+  <bb 10> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:74:5] <L9>:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:75:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:75:10] if (up_17(D) == 1)
+    goto <bb 11>; [51.12%]
+  else
+    goto <bb 13>; [48.88%]
+
+  <bb 11> [local count: 91482803]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:26] _4 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:26] cfg_19(D)->holdMaxMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:76:12] if (_4 < inPhase_16)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 12> [local count: 137224204]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:77:11] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:28:13] # DEBUG INLINE_ENTRY enter
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4] t_14(D)->phase = 4;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4] t_14(D)->phaseStartMs = nowMs_15(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4] t_14(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:32:1] goto <bb 32>; [100.00%]
+
+  <bb 13> [local count: 87474165]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:80:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:28:13] # DEBUG INLINE_ENTRY enter
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:12] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:29:4] t_14(D)->phase = 3;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:19] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:30:4] t_14(D)->phaseStartMs = nowMs_15(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:9] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:35:17] # DEBUG INLINE_ENTRY clearFor
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:6] if (up_17(D) != 0)
+    goto <bb 14>; [34.00%]
+  else
+    goto <bb 15>; [66.00%]
+
+  <bb 14> [local count: 29741216]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:18] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:31:4] t_14(D)->clearTiming = 0;
+  goto <bb 16>; [100.00%]
+
+  <bb 15> [local count: 57732949]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:35:17] # DEBUG INLINE_ENTRY clearFor
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:20] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:6] t_14(D)->clearTiming = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:21] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:6] t_14(D)->clearSinceMs = nowMs_15(D);
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:3] # DEBUG BEGIN_STMT
+
+  <bb 16> [local count: 87474165]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:42 discrim 1] _6 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:42] cfg_19(D)->releaseStableMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:81:12 discrim 1] if (_6 == 0)
+    goto <bb 17>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 17> [local count: 87474166]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:82:11] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:82:20] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:82:12] t_14(D)->phase = 5;
+  goto <bb 32>; [100.00%]
+
+  <bb 18> [local count: 178956968]:
+[/module/examples/app_autonomous_hover/src/ahover_trigger.c:87:5] <L17>:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:88:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:88:10] if (up_17(D) == 1)
+    goto <bb 12>; [51.12%]
+  else
+    goto <bb 19>; [48.88%]
+
+  <bb 19> [local count: 87474165]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:14] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:35:17] # DEBUG INLINE_ENTRY clearFor
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:6] if (up_17(D) != 0)
+    goto <bb 20>; [34.00%]
+  else
+    goto <bb 21>; [66.00%]
+
+  <bb 20> [local count: 29741216]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:20] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:6] t_14(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12] goto <bb 24>; [100.00%]
+
+  <bb 21> [local count: 57732949]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:35:17] # DEBUG INLINE_ENTRY clearFor
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:9] _55 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:9] t_14(D)->clearTiming;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:6] if (_55 != 0)
+    goto <bb 23>; [50.00%]
+  else
+    goto <bb 22>; [50.00%]
+
+  <bb 22> [local count: 28866475]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:20] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:6] t_14(D)->clearTiming = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:21] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:6] t_14(D)->clearSinceMs = nowMs_15(D);
+
+  <bb 23> [local count: 57732949]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:30] _56 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:30] t_14(D)->clearSinceMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:10] _57 = nowMs_15(D) - _56;
+
+  <bb 24> [local count: 87474165]:
+  # _54 = PHI <[/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12] 0(20), _57(23)>
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:47 discrim 1] _8 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:47] cfg_19(D)->releaseStableMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:90:17 discrim 1] if (_8 <= _54)
+    goto <bb 17>; [50.00%]
+  else
+    goto <bb 25>; [50.00%]
+
+  <bb 25> [local count: 43737083]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:14] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:31] _9 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:31] cfg_19(D)->releaseWindowMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:92:17] if (_9 < inPhase_16)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 26> [local count: 178956968]:
+<L34>:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:7] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:35:17] # DEBUG INLINE_ENTRY clearFor
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:36:6] if (up_17(D) != 0)
+    goto <bb 27>; [34.00%]
+  else
+    goto <bb 28>; [66.00%]
+
+  <bb 27> [local count: 60845370]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:20] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:37:6] t_14(D)->clearTiming = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12] goto <bb 31>; [100.00%]
+
+  <bb 28> [local count: 118111598]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:35:17] # DEBUG INLINE_ENTRY clearFor
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:9] _61 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:9] t_14(D)->clearTiming;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:40:6] if (_61 != 0)
+    goto <bb 30>; [50.00%]
+  else
+    goto <bb 29>; [50.00%]
+
+  <bb 29> [local count: 59055799]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:20] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:41:6] t_14(D)->clearTiming = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:21] [/module/examples/app_autonomous_hover/src/ahover_trigger.c:42:6] t_14(D)->clearSinceMs = nowMs_15(D);
+
+  <bb 30> [local count: 118111598]:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:30] _62 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:30] t_14(D)->clearSinceMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:44:10] _63 = nowMs_15(D) - _62;
+
+  <bb 31> [local count: 178956968]:
+  # _60 = PHI <[/module/examples/app_autonomous_hover/src/ahover_trigger.c:38:12] 0(27), _63(30)>
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:40 discrim 1] _11 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:40] cfg_19(D)->lockoutClearMs;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:98:10 discrim 1] if (_11 <= _60)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 32> [local count: 1073741808]:
+<L33>:
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:11] _25 = [/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:11] t_14(D)->phase;
+  [/module/examples/app_autonomous_hover/src/ahover_trigger.c:108:11 discrim 1] return _25;
+
+}
+
+

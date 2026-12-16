@@ -1,0 +1,6 @@
+Indirect calls in the app (GCC -fcallgraph-info: __indirect_call):
+  ahoverHalFlightCycle at examples/app_autonomous_hover/src/ahover_hal.c:442:46
+  resolved: ext->clockMs is set once, to nowMs (src/ahover_flight.c, stepFlight .clockMs = nowMs);
+  ahoverHalFlightCycle falls back to the cycle's nowMs if it is NULL (hal.c:442).
+Weak-symbol overrides: appInit (ahover_main.c) replaces the firmware's weak appInit, so appMain()
+  is never called (dead code by design: ahover_main.c:78-81).

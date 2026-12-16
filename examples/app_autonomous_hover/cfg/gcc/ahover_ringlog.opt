@@ -1,0 +1,595 @@
+
+;; Function ahoverRingClear (ahoverRingClear, funcdef_no=2, decl_uid=6359, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 7
+Removing basic block 8
+void ahoverRingClear (struct ahoverRing_t * r)
+{
+  short unsigned int _1;
+  struct ahoverRecord_t * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  short unsigned int _5;
+  struct ahoverRecord_t * _6;
+  long unsigned int _7;
+  long unsigned int _8;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:28:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:29:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:30:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:28:11] MEM <unsigned int> [(short unsigned int *)r_12(D) + 16B] = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:30:12] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:30:4] r_12(D)->total = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:8] r_12(D)->n0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:31:6] if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:13] _2 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:13] r_12(D)->seg0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:24] _3 = (long unsigned int) _1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:38] _4 = _3 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:32:5] memset (_2, 0, _4);
+
+  <bb 4> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:8] _5 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:8] r_12(D)->n1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:34:6] if (_5 != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:13] _6 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:13] r_12(D)->seg1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:24] _7 = (long unsigned int) _5;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:38] _8 = _7 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:35:5] memset (_6, 0, _8); [tail call]
+
+  <bb 6> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:37:1] return;
+
+}
+
+
+
+;; Function ahoverRingInit (ahoverRingInit, funcdef_no=1, decl_uid=6357, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 3
+Removing basic block 5
+void ahoverRingInit (struct ahoverRing_t * r, struct ahoverRecord_t * seg0, uint16_t n0, struct ahoverRecord_t * seg1, uint16_t n1)
+{
+  short unsigned int _1;
+  uint16_t iftmp.0_2;
+  uint16_t iftmp.1_3;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:19:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:19:11] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:19:4] r_5(D)->seg0 = seg0_6(D);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9] if (seg0_6(D) != 0B)
+    goto <bb 3>; [70.00%]
+  else
+    goto <bb 4>; [30.00%]
+
+  <bb 3> [local count: 751619280]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_2 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9 discrim 1] n0_8(D)(3), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9 discrim 2] 0(2)>
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:9 discrim 4] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:20:4] r_5(D)->n0 = iftmp.0_2;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:21:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:21:11] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:21:4] r_5(D)->seg1 = seg1_10(D);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9] if (seg1_10(D) != 0B)
+    goto <bb 5>; [70.00%]
+  else
+    goto <bb 6>; [30.00%]
+
+  <bb 5> [local count: 751619280]:
+
+  <bb 6> [local count: 1073741824]:
+  # iftmp.1_3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9 discrim 1] n1_12(D)(5), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9 discrim 2] 0(4)>
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:9 discrim 4] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:22:4] r_5(D)->n1 = iftmp.1_3;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:17] _1 = iftmp.0_2 + iftmp.1_3;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:15] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:23:4] r_5(D)->capacity = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:24:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:24:3] ahoverRingClear (r_5(D)); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:25:1] return;
+
+}
+
+
+
+;; Function ahoverRingPush (ahoverRingPush, funcdef_no=3, decl_uid=6362, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 10
+Removing basic block 11
+void ahoverRingPush (struct ahoverRing_t * r, const struct ahoverRecord_t * rec)
+{
+  short unsigned int _1;
+  short unsigned int _2;
+  short unsigned int _4;
+  unsigned int _5;
+  unsigned int _6;
+  short unsigned int _7;
+  unsigned int _8;
+  unsigned int _9;
+  short unsigned int _10;
+  short unsigned int _11;
+  short unsigned int _12;
+  long unsigned int _13;
+  long unsigned int _14;
+  short unsigned int _24;
+  struct ahoverRecord_t * _25;
+  unsigned int _26;
+  unsigned int _27;
+  struct ahoverRecord_t * iftmp.2_28;
+  struct ahoverRecord_t * _29;
+  int _30;
+  int _31;
+  int _32;
+  unsigned int _33;
+  unsigned int _34;
+  struct ahoverRecord_t * iftmp.2_35;
+  struct ahoverRecord_t * iftmp.2_36;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:8] r_18(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:40:6] if (_1 == 0)
+    goto <bb 9>; [51.12%]
+  else
+    goto <bb 3>; [48.88%]
+
+  <bb 3> [local count: 524845000]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:10] _2 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:10] r_18(D)->head;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:13:24] # DEBUG INLINE_ENTRY slot
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:16] _24 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:16] MEM[(const struct ahoverRing_t *)r_18(D)].n0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36] if (_2 < _24)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 262422500]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:26 discrim 1] _25 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:26] MEM[(const struct ahoverRing_t *)r_18(D)].seg0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:32 discrim 1] _26 = (unsigned int) _2;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:32 discrim 1] _27 = _26 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 1] iftmp.2_28 = _25 + _27;
+  [0:0] goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 262422500]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:40 discrim 2] _29 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:40] MEM[(const struct ahoverRing_t *)r_18(D)].seg1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49 discrim 2] _30 = (int) _2;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:52 discrim 2] _31 = (int) _24;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49 discrim 2] _32 = _30 - _31;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49 discrim 2] _33 = (unsigned int) _32;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:46 discrim 2] _34 = _33 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 2] iftmp.2_35 = _29 + _34;
+
+  <bb 6> [local count: 524845000]:
+  # iftmp.2_36 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 1] iftmp.2_28(4), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 2] iftmp.2_35(5)>
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:43:3 discrim 1] memcpy (iftmp.2_36, rec_19(D), 72);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:26] _4 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:26] r_18(D)->head;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:26] _5 = (unsigned int) _4;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:33] _6 = _5 + 1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:42] _7 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:42] r_18(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:42] _8 = (unsigned int) _7;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:39] _9 = _6 % _8;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:13] _10 = (short unsigned int) _9;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:11] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:44:4] r_18(D)->head = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:8] _11 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:8] r_18(D)->count;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:45:6] if (_7 > _11)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 262422500]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:13] _12 = _11 + 1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:13] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:46:6] r_18(D)->count = _12;
+
+  <bb 8> [local count: 524845000]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:4] _13 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:4] r_18(D)->total;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:11] _14 = _13 + 1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:11] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:48:4] r_18(D)->total = _14;
+
+  <bb 9> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function ahoverRingOldestIndex (ahoverRingOldestIndex, funcdef_no=4, decl_uid=6364, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 5
+uint16_t ahoverRingOldestIndex (const struct ahoverRing_t * r)
+{
+  short unsigned int _1;
+  short unsigned int _2;
+  uint16_t _3;
+  uint16_t _6;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:8] _1 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:8] r_5(D)->count;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:19] _2 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:19] r_5(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:52:6] if (_1 < _2)
+    goto <bb 4>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669600]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:11] _6 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:11] r_5(D)->head;
+
+  <bb 4> [local count: 1073741824]:
+  # _3 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:53:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:55:11] _6(3)>
+  return _3;
+
+}
+
+
+
+;; Function ahoverRingImageSize (ahoverRingImageSize, funcdef_no=5, decl_uid=6366, cgraph_uid=6, symbol_order=5)
+
+uint32_t ahoverRingImageSize (const struct ahoverRing_t * r)
+{
+  short unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  uint32_t _6;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35] _1 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35] r_5(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:24] _2 = (long unsigned int) _1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:46] _3 = _2 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:22] _6 = _3 + 208;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:22 discrim 1] return _6;
+
+}
+
+
+
+;; Function ahoverRingTouchesRecords (ahoverRingTouchesRecords, funcdef_no=6, decl_uid=6374, cgraph_uid=7, symbol_order=6)
+
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+_Bool ahoverRingTouchesRecords (const struct ahoverRing_t * r, uint32_t addr, uint32_t len)
+{
+  long unsigned int _1;
+  _Bool _2;
+  short unsigned int _6;
+  long unsigned int _10;
+  long unsigned int _11;
+  long unsigned int _12;
+  _Bool _13;
+  _Bool prephitmp_15;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:63:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:58:10] # DEBUG INLINE_ENTRY ahoverRingImageSize
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:64:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:64:6] if (len_7(D) == 0)
+    goto <bb 7>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 708669599]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35] _6 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35] r_5(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:24] _10 = (long unsigned int) _6;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:46] _11 = _10 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:22] _12 = _11 + 208;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:64:16 discrim 1] if (addr_8(D) >= _12)
+    goto <bb 7>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 4> [local count: 467721933]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30] if (len_7(D) > 208)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 233860966]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:53 discrim 2] _1 = 208 - len_7(D);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30 discrim 2] _13 = _1 < addr_8(D);
+
+  <bb 6> [local count: 467721933]:
+  # prephitmp_15 = PHI <1(4), _13(5)>
+
+  <bb 7> [local count: 1073741824]:
+  # _2 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:65:12] 0(2), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:68:30 discrim 6] prephitmp_15(6), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:65:12] 0(3)>
+  return _2;
+
+}
+
+
+
+;; Function ahoverRingMakeHeader (ahoverRingMakeHeader, funcdef_no=7, decl_uid=6370, cgraph_uid=8, symbol_order=7)
+
+void ahoverRingMakeHeader (const struct ahoverRing_t * r, const struct ahoverLogMeta_t * meta, struct ahoverLogHeader_t * h)
+{
+  unsigned char _1;
+  short unsigned int _2;
+  short unsigned int _3;
+  short unsigned int _4;
+  short unsigned int _5;
+  long unsigned int _6;
+  long unsigned int _7;
+  unsigned char _8;
+  unsigned char _9;
+  unsigned char _10;
+  struct ahoverLogHeader_t * _23;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:72:3] # DEBUG BEGIN_STMT
+  _23 = h_12(D) + 7;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:72:3] memset (_23, 0, 25);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:73:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:73:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:73:4] h_12(D)->magic = 827738177;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:74:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:74:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:74:4] h_12(D)->version = 5;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:75:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:75:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:75:4] h_12(D)->headerSize = 208;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:76:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:76:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:76:4] h_12(D)->recordSize = 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:27] _1 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:27] meta_18(D)->flightBuild;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:77:4] h_12(D)->flightBuild = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:24] _2 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:24] r_20(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:78:4] h_12(D)->capacity = _2;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:24] _3 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:24] r_20(D)->count;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:79:4] h_12(D)->count = _3;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:23] _4 = ahoverRingOldestIndex (r_20(D));
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:21 discrim 1] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:80:4] h_12(D)->oldestIndex = _4;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:27] _5 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:27] meta_18(D)->sampleHz;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:81:4] h_12(D)->sampleHz = _5;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:24] _6 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:24] r_20(D)->total;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:82:4] h_12(D)->totalWritten = _6;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:27] _7 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:27] meta_18(D)->sessionStartMs;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:83:4] h_12(D)->sessionStartMs = _7;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:27] _8 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:27] meta_18(D)->recording;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:84:4] h_12(D)->recording = _8;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:27] _9 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:27] meta_18(D)->finalState;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:85:4] h_12(D)->finalState = _9;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:27] _10 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:27] meta_18(D)->finalReason;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:21] [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:86:4] h_12(D)->finalReason = _10;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:87:1] return;
+
+}
+
+
+
+;; Function ahoverRingReadImage (ahoverRingReadImage, funcdef_no=8, decl_uid=6380, cgraph_uid=9, symbol_order=8)
+
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+Removing basic block 25
+_Bool ahoverRingReadImage (const struct ahoverRing_t * r, const struct ahoverLogMeta_t * meta, uint32_t addr, uint32_t len, uint8_t * out)
+{
+  const uint32_t n;
+  const uint32_t within;
+  const uint16_t i;
+  const uint32_t offset;
+  const uint32_t n;
+  const uint32_t offset;
+  const uint32_t n;
+  struct ahoverLogHeader_t h;
+  long unsigned int _1;
+  long unsigned int _2;
+  const void * _3;
+  long unsigned int _4;
+  const struct ahoverLogParams_t * _5;
+  const void * _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  const void * _10;
+  _Bool _17;
+  long unsigned int _23;
+  short unsigned int _45;
+  long unsigned int _54;
+  long unsigned int _55;
+  short unsigned int _56;
+  struct ahoverRecord_t * _57;
+  unsigned int _59;
+  struct ahoverRecord_t * iftmp.2_60;
+  struct ahoverRecord_t * _61;
+  int _62;
+  int _63;
+  int _64;
+  unsigned int _65;
+  unsigned int _66;
+  struct ahoverRecord_t * iftmp.2_67;
+  struct ahoverRecord_t * iftmp.2_68;
+  long unsigned int _71;
+
+  <bb 2> [local count: 271146927]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:91:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:58:10] # DEBUG INLINE_ENTRY ahoverRingImageSize
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35] _45 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:35] r_22(D)->capacity;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:24] _23 = (long unsigned int) _45;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:46] _54 = _23 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:59:22] _55 = _54 + 208;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:6] if (addr_24(D) > _55)
+    goto <bb 17>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 3> [local count: 178956971]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:33 discrim 1] _1 = _55 - addr_24(D);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:92:19 discrim 1] if (_1 < len_25(D))
+    goto <bb 17>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 4> [local count: 118111600]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:97:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:97:6] if (addr_24(D) <= 31)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 5> [local count: 59055800]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:97:26 discrim 1] if (len_25(D) != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 18>; [67.00%]
+
+  <bb 6> [local count: 19488414]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:98:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:99:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:99:5] ahoverRingMakeHeader (r_22(D), meta_27(D), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:99:5] &h);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:100:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:100:43] _2 = 32 - addr_24(D);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:100:20] n_29 = MIN_EXPR <_2, len_25(D)>;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:5] _3 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:34] &h + addr_24(D);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:101:5] memcpy (out_26(D), _3, n_29);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:102:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:102:9] out_31 = out_26(D) + n_29;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:103:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:103:10] addr_32 = addr_24(D) + n_29;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:104:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:104:9] len_33 = len_25(D) - n_29;
+  h ={v} {CLOBBER(eos)};
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:3] # DEBUG BEGIN_STMT
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 59055800]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:6] if (addr_24(D) <= 207)
+    goto <bb 8>; [0.00%]
+  else
+    goto <bb 10>; [100.00%]
+
+  <bb 8> [local count: 19488414]:
+  # addr_77 = PHI <addr_24(D)(7), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:103:10] addr_32(6)>
+  # len_78 = PHI <len_25(D)(7), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:104:9] len_33(6)>
+  # out_79 = PHI <out_26(D)(7), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:102:9] out_31(6)>
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:109:26 discrim 1] if (len_78 != 0)
+    goto <bb 9>; [100.00%]
+  else
+    goto <bb 18>; [0.00%]
+
+  <bb 9> [local count: 19488414]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:110:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:110:20] offset_35 = addr_77 + 4294967264;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:111:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:111:43] _4 = 176 - offset_35;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:111:20] n_36 = MIN_EXPR <_4, len_78>;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:34] _5 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:34] &[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:39] meta_27(D)->params;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:5] _6 = _5 + offset_35;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:112:5] memcpy (out_79, _6, n_36);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:113:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:113:9] out_38 = out_79 + n_36;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:114:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:114:10] addr_39 = n_36 + addr_77;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:115:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:115:9] len_40 = len_78 - n_36;
+
+  <bb 10> [local count: 78544214]:
+  # addr_53 = PHI <addr_24(D)(7), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:114:10] addr_39(9)>
+  # len_52 = PHI <len_25(D)(7), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:115:9] len_40(9)>
+  # out_51 = PHI <out_26(D)(7), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:113:9] out_38(9)>
+  goto <bb 15>; [100.00%]
+
+  <bb 11> [local count: 955630225]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:120:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:120:20] offset_41 = addr_12 + 4294967088;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:121:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:121:42] _7 = offset_41 / 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:121:20] i_42 = (const uint16_t) _7;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:122:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:122:20] within_43 = offset_41 % 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:123:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:123:43] _8 = 72 - within_43;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:123:20] n_44 = MIN_EXPR <_8, len_14>;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:13:24] # DEBUG INLINE_ENTRY slot
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:16] _56 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:16] r_22(D)->n0;
+  _71 = _7 & 65535;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36] if (i_42 < _56)
+    goto <bb 12>; [50.00%]
+  else
+    goto <bb 13>; [50.00%]
+
+  <bb 12> [local count: 477815113]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:26 discrim 1] _57 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:26] r_22(D)->seg0;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:32 discrim 1] _59 = _71 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 1] iftmp.2_60 = _57 + _59;
+  [0:0] goto <bb 14>; [100.00%]
+
+  <bb 13> [local count: 477815113]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:40 discrim 2] _61 = [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:40] r_22(D)->seg1;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49 discrim 2] _62 = (int) _71;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:52 discrim 2] _63 = (int) _56;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49 discrim 2] _64 = _62 - _63;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:49 discrim 2] _65 = (unsigned int) _64;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:46 discrim 2] _66 = _65 * 72;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 2] iftmp.2_67 = _61 + _66;
+
+  <bb 14> [local count: 955630225]:
+  # iftmp.2_68 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 1] iftmp.2_60(12), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:14:36 discrim 2] iftmp.2_67(13)>
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:5 discrim 1] _10 = iftmp.2_68 + within_43;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:124:5 discrim 1] memcpy (out_16, _10, n_44);
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:125:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:125:9] out_47 = out_16 + n_44;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:126:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:126:10] addr_48 = addr_12 + n_44;
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:127:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:127:9] len_49 = len_14 - n_44;
+
+  <bb 15> [local count: 1034174438]:
+  # addr_12 = PHI <addr_53(10), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:126:10] addr_48(14)>
+  # len_14 = PHI <len_52(10), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:127:9] len_49(14)>
+  # out_16 = PHI <out_51(10), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:125:9] out_47(14)>
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:119:14] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:119:14] if (len_14 != 0)
+    goto <bb 11>; [92.41%]
+  else
+    goto <bb 16>; [7.59%]
+
+  <bb 16> [local count: 39567386]:
+
+  <bb 17> [local count: 271146927]:
+  # _17 = PHI <[/module/examples/app_autonomous_hover/src/ahover_ringlog.c:93:12] 0(3), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:129:10] 1(16), [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:93:12] 0(2)>
+  return _17;
+
+  <bb 18> [local count: 39567386]:
+  [/module/examples/app_autonomous_hover/src/ahover_ringlog.c:119:14] # DEBUG BEGIN_STMT
+  goto <bb 16>; [100.00%]
+
+}
+
+

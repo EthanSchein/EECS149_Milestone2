@@ -1,0 +1,15 @@
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:23:6:ahoverAccuracyAgree	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:50:6:ahoverAccuracyReset	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:54:6:ahoverAccuracyStep	16	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:116:6:ahoverLatencyReset	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:120:6:ahoverLatencyStep	20	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:161:6:ahoverWindPosRated	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:165:6:ahoverWindMoveRated	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:170:6:ahoverWindKnown	8	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:174:6:ahoverWindMoveOk	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:236:6:ahoverWindStep	20	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:267:6:ahoverContractsReset	8	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:275:6:ahoverContractsStep	40	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:283:9:ahoverContractsBits	0	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:294:6:ahoverContractsViolated	16	static
+/module/examples/app_autonomous_hover/src/ahover_contracts.c:298:5:ahoverContractsOutliers	0	static

@@ -1,0 +1,12 @@
+/module/examples/app_autonomous_hover/src/ahover_proto.c:27:8:ahoverProtoEncodeStatus	0	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:43:6:ahoverProtoDecodeStatus	8	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:62:8:ahoverProtoEncodeRanges	0	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:76:6:ahoverProtoDecodeRanges	8	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:93:8:ahoverProtoEncodeStat	16	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:105:6:ahoverProtoDecodeStat	40	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:120:8:ahoverProtoEncodeInsp	0	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:140:6:ahoverProtoDecodeInsp	8	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:163:8:ahoverProtoEncodeLive	16	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:183:6:ahoverProtoDecodeLive	8	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:196:8:ahoverProtoEncodeStartReply	0	static
+/module/examples/app_autonomous_hover/src/ahover_proto.c:207:6:ahoverProtoDecodeStartReply	0	static

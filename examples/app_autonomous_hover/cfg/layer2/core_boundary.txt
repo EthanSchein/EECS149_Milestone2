@@ -1,0 +1,10 @@
+Claim (README section 1): the core never calls a firmware function.
+
+GCC call graph, core -> non-core edges other than libc/libm: 0
+libc/libm used by the core: cosf
+
+Cross-check on the linked objects (arm-none-eabi-nm -u src/inspection/*.o):
+  undefined symbols: cosf, insp_governor_init, insp_governor_step, insp_margin_init, insp_margin_step, insp_monitor_init, insp_monitor_pause, insp_monitor_step, insp_monitor_track, insp_ranger_init, insp_ranger_step, insp_velocity_action, memcpy
+  of which neither core, libc/libm nor compiler runtime: none
+
+VERDICT: HOLDS

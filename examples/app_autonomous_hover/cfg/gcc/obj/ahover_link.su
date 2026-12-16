@@ -1,0 +1,6 @@
+/module/examples/app_autonomous_hover/src/ahover_link.c:96:16:clampI16	0	static
+/module/examples/app_autonomous_hover/src/ahover_link.c:82:13:buildRanges	176	static
+/module/examples/app_autonomous_hover/src/ahover_link.c:50:13:buildStatus	184	static
+/module/examples/app_autonomous_hover/src/ahover_link.c:177:13:handlePacket	80	static
+/module/examples/app_autonomous_hover/src/ahover_link.c:263:13:ahoverLinkTask	72	static
+/module/examples/app_autonomous_hover/src/ahover_link.c:276:6:ahoverLinkInit	24	static

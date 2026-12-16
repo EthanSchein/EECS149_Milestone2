@@ -1,0 +1,4 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c"
+node: { title: "insp_ranger_init" label: "insp_ranger_init\n/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:3:6\n0 bytes (static)" }
+node: { title: "insp_ranger_step" label: "insp_ranger_step\n/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:8:19\n12 bytes (static)" }
+}

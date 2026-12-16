@@ -1,0 +1,28 @@
+digraph outer_fsm {
+  graph [fontname="Helvetica", fontsize=11, rankdir=LR, compound=true, nodesep=0.45, ranksep=0.7,
+         newrank=true, labelloc=t, label=<<b>Outer machine: platform states (ahover_flight.c)</b><br/><font point-size="10">flight image · one reaction every 100 ms · edges: guard / action · ids from layer3/transitions.csv · <font color="#c0262d">red: no host test runs it</font> (dashed red: some of the grouped ids)</font>>];
+  node  [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", color="#374151",
+         penwidth=1.2, margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=10, color="#1f2937", arrowsize=0.8];
+
+  outer_init [shape=point, width=0.12, color="#111827"];
+  INIT [label=<<b>INIT</b><br/><font point-size="9">checks decks, estimator,<br/>controller; waits for Kalman</font>>, fillcolor="#eff6ff"];
+  IDLE [label=<<b>IDLE</b><br/><font point-size="9">on the ground, disarmed;<br/>answers START</font>>, fillcolor="#eff6ff"];
+  PREFLIGHT [label=<<b>PREFLIGHT</b><br/><font point-size="9">countdown 5 s → Kalman reset →<br/>converge + final checks → arm</font>>, fillcolor="#eef2ff"];
+  TOUCHDOWN [label=<<b>TOUCHDOWN</b><br/><font point-size="9">null setpoints until<br/>the supervisor sees landed</font>>, fillcolor="#eff6ff"];
+  ODONE [label=<<b>DONE</b><br/><font point-size="9">verdict, log tail 2 s</font>>, fillcolor="#eff6ff"];
+  FAULT [label=<<b>FAULT</b><br/><font point-size="9">latched until reboot</font>>, fillcolor="#fde2e2", peripheries=2];
+  FLIGHT [label=<<b>FLIGHT</b><br/><font point-size="9">the core flies:<br/>insp_step every cycle</font>>, fillcolor="#ecfdf5"];
+  outer_init -> INIT [label=<<font point-size="9">boot, or any ASSERT (A5) reboots</font>>];
+  INIT -> IDLE [label=<<font point-size="9"><font color="#6b7280">T8</font></font><br/>Kalman converged ∨ 10 s after calibration<br/><i>/ new start token</i>>, color="#1f2937", style=solid];
+  INIT -> FAULT [label=<<font point-size="9"><font color="#c0262d"><b>T1</b></font> <font color="#c0262d"><b>T2</b></font> <font color="#c0262d"><b>T3</b></font> <font color="#c0262d"><b>T4</b></font> <font color="#c0262d"><b>T5</b></font> <font color="#c0262d"><b>T6</b></font> <font color="#c0262d"><b>T7</b></font></font><br/>deck missing ∨ estimator ≠ Kalman ∨ controller ≠ PID<br/>∨ log/param IDs missing ∨ not calibrated ∨ t &gt; 30 s<br/><i>/ reason</i>>, color="#c0262d", style=solid, constraint=false];
+  IDLE -> PREFLIGHT [label=<<font point-size="9"><font color="#6b7280">T9</font></font><br/>START (current token, fresh nonce, age ≤ 0.5 s)<br/>∧ every start gate passes<br/><i>/ latch params and plan, open log session</i>>, color="#1f2937", style=solid];
+  PREFLIGHT -> IDLE [label=<<font point-size="9"><font color="#6b7280">T10</font> <font color="#6b7280">T11</font> <font color="#c0262d"><b>T12</b></font> <font color="#6b7280">T13</font> <font color="#c0262d"><b>T14</b></font> <font color="#6b7280">T16</font> <font color="#6b7280">T18</font> <font color="#c0262d"><b>T19</b></font> <font color="#c0262d"><b>T20</b></font> <font color="#6b7280">T22</font> <font color="#c0262d"><b>T24</b></font></font><br/>land ∨ up sensor covered ∨ USB ∨ tumble/lock ∨ t &gt; 25 s<br/>∨ Kalman reset/convergence fails ∨ a final check fails<br/>∨ arming refused or not canFly within 2 s<br/><i>/ disarm, new token</i>>, color="#c0262d", style=dashed, constraint=false];
+  PREFLIGHT -> FLIGHT [label=<<font point-size="9"><font color="#6b7280">T23</font></font><br/>phase ARM ∧ supervisor canFly<br/><i>/ freeze params; inner ← TAKEOFF</i>>, color="#1f2937", style=solid];
+  FLIGHT -> TOUCHDOWN [label=<<font point-size="9"><font color="#6b7280">T27</font></font><br/>motors_off (inner LAND/REFUSED is down,<br/>or the 14 s landing backstop)<br/><i>/ null setpoint, verdict</i>>, color="#1f2937", style=solid];
+  FLIGHT -> TOUCHDOWN [label=<<font point-size="9"><font color="#6b7280">T25</font></font><br/>watchdog tripped (this task stalled &gt; 0.35 s)<br/><i>/ SENS task flies the failsafe descent</i>>, color="#1f2937", style=solid];
+  FLIGHT -> FAULT [label=<<font point-size="9"><font color="#6b7280">T26</font></font><br/>tumbled ∨ locked ∨ crashed ∨ ¬canFly<br/><i>/ no further commands (motors already cut)</i>>, color="#1f2937", style=solid];
+  TOUCHDOWN -> ODONE [label=<<font point-size="9"><font color="#6b7280">T29</font></font><br/>supervisor not flying<br/><i>/ disarm, schedule log freeze</i>>, color="#1f2937", style=solid];
+  TOUCHDOWN -> FAULT [label=<<font point-size="9"><font color="#c0262d"><b>T28</b></font> <font color="#c0262d"><b>T30</b></font></font><br/>tumbled ∨ locked ∨ crashed<br/>∨ still flying after 6 s>, color="#c0262d", style=solid];
+  ODONE -> IDLE [label=<<font point-size="9"><font color="#6b7280">T31</font></font><br/>log frozen<br/><i>/ reset mission, new start token</i>>, color="#1f2937", style=solid, constraint=false];
+}

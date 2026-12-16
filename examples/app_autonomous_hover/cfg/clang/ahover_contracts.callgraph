@@ -1,0 +1,34 @@
+ --- Call graph Dump --- 
+  Function: < root > calls: __sincosf __sincosf_stret __sincos __sincos_stret __sincospif __sincospif_stret __sincospi __sincospi_stret ahoverAccuracyAgree fabsf medianSlot ahoverAccuracyReset __builtin___memset_chk __builtin_object_size ahoverAccuracyStep __builtin___memcpy_chk elapsedMs ahoverLatencyReset ahoverLatencyStep insideRating ahoverWindPosRated ahoverWindMoveRated ahoverWindKnown ahoverWindMoveOk moveStep ahoverWindStep sqrtf ahoverContractsReset ahoverContractsStep ahoverContractsBits ahoverContractsViolated ahoverContractsOutliers 
+  Function: ahoverContractsOutliers calls: 
+  Function: ahoverContractsViolated calls: ahoverContractsBits ahoverContractsBits 
+  Function: ahoverContractsBits calls: 
+  Function: ahoverContractsStep calls: ahoverAccuracyStep ahoverAccuracyStep ahoverLatencyStep 
+  Function: ahoverContractsReset calls: ahoverAccuracyReset ahoverLatencyReset __builtin___memset_chk __builtin_object_size 
+  Function: ahoverWindStep calls: moveStep sqrtf 
+  Function: sqrtf calls: 
+  Function: moveStep calls: fabsf 
+  Function: ahoverWindMoveOk calls: 
+  Function: ahoverWindKnown calls: ahoverWindPosRated ahoverWindMoveRated 
+  Function: ahoverWindMoveRated calls: insideRating insideRating 
+  Function: ahoverWindPosRated calls: insideRating 
+  Function: insideRating calls: 
+  Function: ahoverLatencyStep calls: elapsedMs elapsedMs 
+  Function: ahoverLatencyReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: elapsedMs calls: 
+  Function: ahoverAccuracyStep calls: medianSlot ahoverAccuracyAgree __builtin___memcpy_chk __builtin_object_size __builtin___memset_chk __builtin_object_size 
+  Function: __builtin___memcpy_chk calls: 
+  Function: ahoverAccuracyReset calls: __builtin___memset_chk __builtin_object_size 
+  Function: __builtin_object_size calls: 
+  Function: __builtin___memset_chk calls: 
+  Function: medianSlot calls: 
+  Function: ahoverAccuracyAgree calls: fabsf fabsf fabsf fabsf 
+  Function: fabsf calls: 
+  Function: __sincospi calls: __sincospi_stret 
+  Function: __sincospi_stret calls: 
+  Function: __sincospif calls: __sincospif_stret 
+  Function: __sincospif_stret calls: 
+  Function: __sincos calls: __sincos_stret 
+  Function: __sincos_stret calls: 
+  Function: __sincosf calls: __sincosf_stret 
+  Function: __sincosf_stret calls: 

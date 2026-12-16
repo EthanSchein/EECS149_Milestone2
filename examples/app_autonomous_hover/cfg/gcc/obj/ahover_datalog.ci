@@ -1,0 +1,45 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/ahover_datalog.c"
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemRead" label: "logMemRead\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:54:13\n32 bytes (static)" }
+node: { title: "ahoverFlightGetState" label: "ahoverFlightGetState\n/module/examples/app_autonomous_hover/src/ahover_flight.h:29:9" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemRead" targetname: "ahoverFlightGetState" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:57:25" }
+node: { title: "xQueueSemaphoreTake" label: "xQueueSemaphoreTake\n/module/vendor/FreeRTOS/include/queue.h:1462:12" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemRead" targetname: "xQueueSemaphoreTake" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:62:3" }
+node: { title: "ahoverRingReadImage" label: "ahoverRingReadImage\n/module/examples/app_autonomous_hover/src/ahover_ringlog.h:201:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemRead" targetname: "ahoverRingReadImage" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:63:19" }
+node: { title: "xQueueGenericSend" label: "xQueueGenericSend\n/module/vendor/FreeRTOS/include/queue.h:655:12" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemRead" targetname: "xQueueGenericSend" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:64:3" }
+node: { title: "ahoverRingTouchesRecords" label: "ahoverRingTouchesRecords\n/module/examples/app_autonomous_hover/src/ahover_ringlog.h:198:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemRead" targetname: "ahoverRingTouchesRecords" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:17" }
+node: { title: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemGetSize" label: "logMemGetSize\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:49:17\n0 bytes (static)" }
+node: { title: "ahoverRingImageSize" label: "ahoverRingImageSize\n/module/examples/app_autonomous_hover/src/ahover_ringlog.h:193:10" shape : ellipse }
+edge: { sourcename: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:logMemGetSize" targetname: "ahoverRingImageSize" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:51:10" }
+node: { title: "ahoverDatalogInit" label: "ahoverDatalogInit\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:76:6\n16 bytes (static)" }
+node: { title: "xQueueCreateMutexStatic" label: "xQueueCreateMutexStatic\n/module/vendor/FreeRTOS/include/queue.h:1455:15" shape : ellipse }
+edge: { sourcename: "ahoverDatalogInit" targetname: "xQueueCreateMutexStatic" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:77:10" }
+node: { title: "ahoverRingInit" label: "ahoverRingInit\n/module/examples/app_autonomous_hover/src/ahover_ringlog.h:188:10" shape : ellipse }
+edge: { sourcename: "ahoverDatalogInit" targetname: "ahoverRingInit" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:78:3" }
+node: { title: "memoryRegisterHandler" label: "memoryRegisterHandler\n/module/src/modules/interface/mem.h:69:6" shape : ellipse }
+edge: { sourcename: "ahoverDatalogInit" targetname: "memoryRegisterHandler" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:81:3" }
+node: { title: "ahoverDatalogStartSession" label: "ahoverDatalogStartSession\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:84:6\n24 bytes (static)" }
+edge: { sourcename: "ahoverDatalogStartSession" targetname: "xQueueSemaphoreTake" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:85:3" }
+node: { title: "ahoverRingClear" label: "ahoverRingClear\n/module/examples/app_autonomous_hover/src/ahover_ringlog.h:190:10" shape : ellipse }
+edge: { sourcename: "ahoverDatalogStartSession" targetname: "ahoverRingClear" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:86:3" }
+node: { title: "memcpy" label: "__builtin_memcpy\n<built-in>" shape : ellipse }
+edge: { sourcename: "ahoverDatalogStartSession" targetname: "memcpy" }
+edge: { sourcename: "ahoverDatalogStartSession" targetname: "xQueueGenericSend" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:93:3" }
+node: { title: "ahoverDatalogStopSession" label: "ahoverDatalogStopSession\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:96:6\n16 bytes (static)" }
+edge: { sourcename: "ahoverDatalogStopSession" targetname: "xQueueSemaphoreTake" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:97:3" }
+edge: { sourcename: "ahoverDatalogStopSession" targetname: "xQueueGenericSend" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:101:3" }
+node: { title: "ahoverDatalogIsRecording" label: "ahoverDatalogIsRecording\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:104:6\n0 bytes (static)" }
+node: { title: "ahoverDatalogPublish" label: "ahoverDatalogPublish\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:108:6\n16 bytes (static)" }
+edge: { sourcename: "ahoverDatalogPublish" targetname: "xQueueSemaphoreTake" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:109:3" }
+edge: { sourcename: "ahoverDatalogPublish" targetname: "memcpy" }
+node: { title: "ahoverRingPush" label: "ahoverRingPush\n/module/examples/app_autonomous_hover/src/ahover_ringlog.h:191:10" shape : ellipse }
+edge: { sourcename: "ahoverDatalogPublish" targetname: "ahoverRingPush" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:112:5" }
+edge: { sourcename: "ahoverDatalogPublish" targetname: "xQueueGenericSend" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:114:3" }
+node: { title: "ahoverDatalogGetLatest" label: "ahoverDatalogGetLatest\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:117:6\n16 bytes (static)" }
+edge: { sourcename: "ahoverDatalogGetLatest" targetname: "xQueueSemaphoreTake" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:118:3" }
+edge: { sourcename: "ahoverDatalogGetLatest" targetname: "memcpy" }
+edge: { sourcename: "ahoverDatalogGetLatest" targetname: "xQueueGenericSend" label: "/module/examples/app_autonomous_hover/src/ahover_datalog.c:120:3" }
+node: { title: "ahoverDatalogCount" label: "ahoverDatalogCount\n/module/examples/app_autonomous_hover/src/ahover_datalog.c:123:10\n0 bytes (static)" }
+}

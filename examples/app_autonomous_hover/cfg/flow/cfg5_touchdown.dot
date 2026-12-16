@@ -1,0 +1,27 @@
+// CFG 5: stepTouchdown() in src/ahover_flight.c. Hand-curated: main statements only.
+digraph cfg5 {
+  graph [fontname="Helvetica-Bold", fontsize=18, labelloc=t, nodesep=0.35, ranksep=0.45,
+         label="CFG 5: stepTouchdown()   (motors off, waiting for the supervisor to see the drone landed)\n\n"];
+  node  [shape=box, fontname="Menlo", fontsize=10, color="#4a6fa5", penwidth=1.2, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.7];
+
+  entry [label="stepTouchdown()", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+  ret   [label="return", shape=ellipse, style=filled, fillcolor="#d9d9d9", fontname="Helvetica-Bold", fontsize=11];
+
+  b0   [label="clearParam(land);   // already down\l"];
+  d_wd [label="landed by the\nwatchdog?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_off [label="actuatorMotorsOff();\l// null setpoint keeps the commander fed\l// (a setpoint > 2 s old locks the supervisor)\l"];
+  d_sup [label="tumbled ∨ locked\n∨ crashed?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_f1 [label="enterFault(SUPERVISOR_FAULT);\l"];
+  d_fly [label="supervisor\nisFlying?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_done [label="actuatorDisarm(); actuatorRelease();\lscheduleSessionStop();   // log tail 2 s\lenterState(DONE); LED done;\l", style=filled, fillcolor="#fce5cd", color="#b45f06"];
+  d_to [label="since(touchdown) > 6 s\n(+ descent time if by\nthe watchdog)?", shape=diamond, style=filled, fillcolor="#cfe2f3", fontsize=9];
+  b_f2 [label="enterFault(TOUCHDOWN_TIMEOUT);\l"];
+
+  entry -> b0 -> d_wd;
+  d_wd -> b_off [label="F"];  d_wd -> d_sup [label="T\n(the failsafe\nowns setpoints)"];  b_off -> d_sup;
+  d_sup -> b_f1 [label="T"];  d_sup -> d_fly [label="F"];
+  d_fly -> b_done [label="F"];  d_fly -> d_to [label="T"];
+  d_to -> b_f2 [label="T"];  d_to -> ret [label="F"];
+  b_f1 -> ret;  b_done -> ret;  b_f2 -> ret;
+}

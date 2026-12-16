@@ -1,0 +1,61 @@
+digraph drone_fsm {
+  graph [fontname="Helvetica", fontsize=11, rankdir=TB, compound=true, nodesep=0.45, ranksep=0.7,
+         newrank=true, labelloc=t, label=<<b>InspectionDrone: platform state machine, with FLIGHT refined by the core's modes</b><br/><font point-size="10">flight image · one reaction every 100 ms · edges: guard / action · ids from layer3/transitions.csv · <font color="#c0262d">red: no host test runs it</font> (dashed red: some of the grouped ids)</font>>];
+  node  [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", color="#374151",
+         penwidth=1.2, margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=10, color="#1f2937", arrowsize=0.8];
+
+  outer_init [shape=point, width=0.12, color="#111827"];
+  INIT [label=<<b>INIT</b><br/><font point-size="9">checks decks, estimator,<br/>controller; waits for Kalman</font>>, fillcolor="#eff6ff"];
+  IDLE [label=<<b>IDLE</b><br/><font point-size="9">on the ground, disarmed;<br/>answers START</font>>, fillcolor="#eff6ff"];
+  PREFLIGHT [label=<<b>PREFLIGHT</b><br/><font point-size="9">countdown 5 s → Kalman reset →<br/>converge + final checks → arm</font>>, fillcolor="#eef2ff"];
+  TOUCHDOWN [label=<<b>TOUCHDOWN</b><br/><font point-size="9">null setpoints until<br/>the supervisor sees landed</font>>, fillcolor="#eff6ff"];
+  ODONE [label=<<b>DONE</b><br/><font point-size="9">verdict, log tail 2 s</font>>, fillcolor="#eff6ff"];
+  FAULT [label=<<b>FAULT</b><br/><font point-size="9">latched until reboot</font>>, fillcolor="#fde2e2", peripheries=2];
+  outer_init -> INIT [label=<<font point-size="9">boot, or any ASSERT (A5) reboots</font>>];
+  subgraph cluster_flight {
+    label=<<b>FLIGHT</b> <font point-size="10">(refinement: the core, insp_step; entered by reset → TAKEOFF)</font>>;
+    style="rounded,filled"; fillcolor="#f7fdf9"; color="#15803d"; penwidth=1.6; labeljust=l; fontsize=13;
+    inner_init [shape=point, width=0.12, color="#111827"];
+    TAKEOFF [label=<<b>TAKEOFF</b><br/><font point-size="9">climb at takeoff_rate</font>>, fillcolor="#ecfdf5"];
+    GOVERNED [label=<<b>GOVERNED</b><br/><font point-size="9">cruise 0.2 m/s along the wall;<br/>governors hold 0.5 m standoff</font>>, fillcolor="#ecfdf5"];
+    RETREAT [label=<<b>RETREAT</b><br/><font point-size="9">back away on the<br/>too-close channel</font>>, fillcolor="#ecfdf5"];
+    HOVER [label=<<b>HOVER</b><br/><font point-size="9">blind: hold, back off<br/>a surface last seen close</font>>, fillcolor="#ecfdf5"];
+    IDONE [label=<<b>DONE</b><br/><font point-size="9">hold at x = end_x</font>>, fillcolor="#ecfdf5"];
+    LAND [label=<<b>LAND</b><br/><font point-size="9">slow descent;<br/>motors_off when down</font>>, fillcolor="#fde8e8", peripheries=2];
+    REFUSED [label=<<b>REFUSED</b><br/><font point-size="9">A9 failed: descends<br/>like LAND</font>>, fillcolor="#fde8e8", peripheries=2];
+    subgraph cluster_airborne {
+      label=<<font point-size="10"><i>airborne modes</i></font>>; style="dashed,rounded"; color="#9ca3af"; labeljust=l;
+      TAKEOFF; GOVERNED; RETREAT; HOVER; IDONE;
+    }
+    inner_init -> TAKEOFF;
+    TAKEOFF -> GOVERNED [label=<<font point-size="9"><font color="#6b7280">C3</font></font><br/>floor ≥ 0.8 m ∧ A9 ok<br/>(wall ≥ 0.5 m, floor ≥ D_free)<br/><i>/ a9_checked</i>>, color="#1f2937", style=solid];
+    TAKEOFF -> REFUSED [label=<<font point-size="9"><font color="#6b7280">C4</font></font><br/>floor ≥ 0.8 m ∧ ¬A9<br/><i>/ a9_checked</i>>, color="#1f2937", style=solid];
+    TAKEOFF -> LAND [label=<<font point-size="9"><font color="#6b7280">C2</font> <font color="#6b7280">P5</font></font><br/>floor invalid &gt; 3 steps<br/>∨ takeoff &gt; 5.7 s>, color="#1f2937", style=solid];
+    GOVERNED -> HOVER [label=<<font point-size="9"><font color="#6b7280">C5</font></font><br/>1: a channel invalid &gt; 3 steps>, color="#1f2937", style=solid];
+    GOVERNED -> RETREAT [label=<<font point-size="9"><font color="#6b7280">C6</font></font><br/>2: margin ≤ d_min + ε>, color="#1f2937", style=solid];
+    GOVERNED -> IDONE [label=<<font point-size="9"><font color="#6b7280">C7</font></font><br/>3: x ≥ end_x (1.5 m)<br/><i>/ done_x := x</i>>, color="#1f2937", style=solid];
+    GOVERNED -> LAND [label=<<font point-size="9"><font color="#6b7280">P7</font> <font color="#6b7280">P9</font> <font color="#6b7280">P10</font></font><br/>G5 ∨ G1c/G2c ∨ GL1 &gt; 50 ms ∨ GL2 &gt; 150 ms<br/><i>/ hold zero velocity this step</i>>, color="#1f2937", style=solid];
+    RETREAT -> HOVER [label=<<font point-size="9"><font color="#c0262d"><b>C8</b></font></font><br/>1: a channel invalid &gt; 3 steps>, color="#c0262d", style=solid];
+    RETREAT -> GOVERNED [label=<<font point-size="9"><font color="#6b7280">C9</font></font><br/>2: both margins ≥ 0.4 m>, color="#1f2937", style=solid];
+    RETREAT -> LAND [label=<<font point-size="9"><font color="#6b7280">P8</font></font><br/>retreat &gt; 3 s ∨ clearance<br/>broken while not retreating>, color="#1f2937", style=solid];
+    HOVER -> GOVERNED [label=<<font point-size="9"><font color="#6b7280">C10</font></font><br/>1: both channels valid>, color="#1f2937", style=solid];
+    HOVER -> LAND [label=<<font point-size="9"><font color="#6b7280">C11</font></font><br/>2: blind &gt; 2 s>, color="#1f2937", style=solid];
+    IDONE -> HOVER [label=<<font point-size="9"><font color="#6b7280">C12</font></font><br/>a channel invalid &gt; 3 steps>, color="#1f2937", style=solid];
+    IDONE -> LAND [label=<<font point-size="9"><font color="#6b7280">P11</font></font><br/>held 2 s>, color="#1f2937", style=solid];
+    GOVERNED -> LAND [ltail=cluster_airborne, label=<<font point-size="9"><font color="#6b7280">C1</font> <font color="#6b7280">P1</font> <font color="#6b7280">P2</font> <font color="#6b7280">P3</font> <font color="#c0262d"><b>P4</b></font> <font color="#c0262d"><b>P6</b></font> <font color="#6b7280">P12</font> <font color="#6b7280">P13</font></font><br/>A6 (vbat &lt; 3.2 V ∨ flow quality low) ∨ envelope trip<br/>∨ operator LAND ∨ estimator/controller switched<br/>∨ mission 25 s ∨ 60 s cap ∨ output not finite>, color="#c0262d", fontcolor="#1f2937", style=dashed, penwidth=1.6];
+    {rank=same; LAND; REFUSED;}
+  }
+  INIT -> IDLE [label=<<font point-size="9"><font color="#6b7280">T8</font></font><br/>Kalman converged ∨ 10 s after calibration<br/><i>/ new start token</i>>, color="#1f2937", style=solid];
+  INIT -> FAULT [label=<<font point-size="9"><font color="#c0262d"><b>T1</b></font> <font color="#c0262d"><b>T2</b></font> <font color="#c0262d"><b>T3</b></font> <font color="#c0262d"><b>T4</b></font> <font color="#c0262d"><b>T5</b></font> <font color="#c0262d"><b>T6</b></font> <font color="#c0262d"><b>T7</b></font></font><br/>deck missing ∨ estimator ≠ Kalman ∨ controller ≠ PID<br/>∨ log/param IDs missing ∨ not calibrated ∨ t &gt; 30 s<br/><i>/ reason</i>>, color="#c0262d", style=solid, constraint=false];
+  IDLE -> PREFLIGHT [label=<<font point-size="9"><font color="#6b7280">T9</font></font><br/>START (current token, fresh nonce, age ≤ 0.5 s)<br/>∧ every start gate passes<br/><i>/ latch params and plan, open log session</i>>, color="#1f2937", style=solid];
+  PREFLIGHT -> IDLE [label=<<font point-size="9"><font color="#6b7280">T10</font> <font color="#6b7280">T11</font> <font color="#c0262d"><b>T12</b></font> <font color="#6b7280">T13</font> <font color="#c0262d"><b>T14</b></font> <font color="#6b7280">T16</font> <font color="#6b7280">T18</font> <font color="#c0262d"><b>T19</b></font> <font color="#c0262d"><b>T20</b></font> <font color="#6b7280">T22</font> <font color="#c0262d"><b>T24</b></font></font><br/>land ∨ up sensor covered ∨ USB ∨ tumble/lock ∨ t &gt; 25 s<br/>∨ Kalman reset/convergence fails ∨ a final check fails<br/>∨ arming refused or not canFly within 2 s<br/><i>/ disarm, new token</i>>, color="#c0262d", style=dashed, constraint=false];
+  PREFLIGHT -> TAKEOFF [label=<<font point-size="9"><font color="#6b7280">T23</font></font><br/>phase ARM ∧ supervisor canFly<br/><i>/ freeze params; inner ← TAKEOFF</i>>, color="#1f2937", style=solid, lhead=cluster_flight];
+  LAND -> TOUCHDOWN [label=<<font point-size="9"><font color="#6b7280">T27</font></font><br/>motors_off (inner LAND/REFUSED is down,<br/>or the 14 s landing backstop)<br/><i>/ null setpoint, verdict</i>>, color="#1f2937", style=solid, ltail=cluster_flight];
+  GOVERNED -> TOUCHDOWN [label=<<font point-size="9"><font color="#6b7280">T25</font></font><br/>watchdog tripped (this task stalled &gt; 0.35 s)<br/><i>/ SENS task flies the failsafe descent</i>>, color="#1f2937", style=solid, ltail=cluster_flight];
+  GOVERNED -> FAULT [label=<<font point-size="9"><font color="#6b7280">T26</font></font><br/>tumbled ∨ locked ∨ crashed ∨ ¬canFly<br/><i>/ no further commands (motors already cut)</i>>, color="#1f2937", style=solid, ltail=cluster_flight];
+  TOUCHDOWN -> ODONE [label=<<font point-size="9"><font color="#6b7280">T29</font></font><br/>supervisor not flying<br/><i>/ disarm, schedule log freeze</i>>, color="#1f2937", style=solid];
+  TOUCHDOWN -> FAULT [label=<<font point-size="9"><font color="#c0262d"><b>T28</b></font> <font color="#c0262d"><b>T30</b></font></font><br/>tumbled ∨ locked ∨ crashed<br/>∨ still flying after 6 s>, color="#c0262d", style=solid];
+  ODONE -> IDLE [label=<<font point-size="9"><font color="#6b7280">T31</font></font><br/>log frozen<br/><i>/ reset mission, new start token</i>>, color="#1f2937", style=solid, constraint=false];
+  {rank=same; TOUCHDOWN; ODONE;}
+}

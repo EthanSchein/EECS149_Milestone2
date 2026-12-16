@@ -1,0 +1,110 @@
+digraph "/module/examples/app_autonomous_hover/cfg/gcc/inspection_ranger_reallife.opt" {
+overlap=false;
+subgraph "cluster_insp_ranger_init" {
+	style="dashed";
+	color="black";
+	label="insp_ranger_init ()";
+	fn_0_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_0_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_0_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:4:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:4:17]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:4:4]\ r_2(D)-\>last_stamp\ =\ 0.0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:5:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:5:17]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:5:4]\ r_2(D)-\>have_stamp\ =\ 0;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:6:1]\ return;\l\
+}"];
+
+	fn_0_basic_block_0:s -> fn_0_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_0_basic_block_2:s -> fn_0_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_0_basic_block_0:s -> fn_0_basic_block_1:n [style="invis",constraint=true];
+}
+subgraph "cluster_insp_ranger_step" {
+	style="dashed";
+	color="black";
+	label="insp_ranger_step ()";
+	fn_1_basic_block_0 [shape=Mdiamond,style=filled,fillcolor=white,label="ENTRY"];
+
+	fn_1_basic_block_1 [shape=Mdiamond,style=filled,fillcolor=white,label="EXIT"];
+
+	fn_1_basic_block_2 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 2\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:10:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:11:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:15]\ _1\ =\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:15]\ r_13(D)-\>have_stamp;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:28]\ if\ (_1\ !=\ 0)\l\
+\ \ goto\ \<bb\ 3\>;\ [50.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 4\>;\ [50.00%]\l\
+}"];
+
+	fn_1_basic_block_3 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:536870912\<bb\ 3\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:41\ discrim\ 2]\ _3\ =\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:41]\ r_13(D)-\>last_stamp;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:28\ discrim\ 2]\ _27\ =\ _3\ !=\ stamp_14(D);\l\
+}"];
+
+	fn_1_basic_block_4 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 4\>:\l\
+|#\ prephitmp_29\ =\ PHI\ \<1(2),\ _27(3)\>\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:11\ discrim\ 6]\ _2\ =\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:12:11\ discrim\ 6]\ VIEW_CONVERT_EXPR\<unsigned\ char\>(prephitmp_29);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:13:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:13:17]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:13:4]\ r_13(D)-\>last_stamp\ =\ stamp_14(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:14:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:14:17]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:14:4]\ r_13(D)-\>have_stamp\ =\ 1;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:15:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:15:15]\ _5\ =\ now_17(D)\ -\ stamp_14(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91]\ if\ (geometry_ok_18(D)\ !=\ 0)\l\
+\ \ goto\ \<bb\ 5\>;\ [50.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [50.00%]\l\
+}"];
+
+	fn_1_basic_block_5 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:536870912\<bb\ 5\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:25\ discrim\ 1]\ if\ (range_m_12(D)\ \<\ 3.276599884033203125e+1)\l\
+\ \ goto\ \<bb\ 6\>;\ [50.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [50.00%]\l\
+}"];
+
+	fn_1_basic_block_6 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:268435456\<bb\ 6\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:83\ discrim\ 3]\ _6\ =\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:83]\ p_19(D)-\>r_min;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:68\ discrim\ 3]\ if\ (_6\ \<=\ range_m_12(D))\l\
+\ \ goto\ \<bb\ 7\>;\ [50.00%]\l\
+else\l\
+\ \ goto\ \<bb\ 8\>;\ [50.00%]\l\
+}"];
+
+	fn_1_basic_block_7 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:134217728\<bb\ 7\>:\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:17:25]\ _7\ =\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:17:25]\ p_19(D)-\>r_max_used;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91\ discrim\ 5]\ _25\ =\ _7\ \>=\ range_m_12(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91\ discrim\ 5]\ _26\ =\ (int)\ _25;\l\
+}"];
+
+	fn_1_basic_block_8 [shape=record,style=filled,fillcolor=lightgrey,label="{COUNT:1073741824\<bb\ 8\>:\l\
+|#\ iftmp.1_10\ =\ PHI\ \<[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91\ discrim\ 7]\ _26(7),\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91\ discrim\ 8]\ 0(4),\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91\ discrim\ 8]\ 0(5),\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:91\ discrim\ 8]\ 0(6)\>\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:17:13]\ _8\ =\ (_Bool)\ iftmp.1_10;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:11]\ _20\ =\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:16:11]\ VIEW_CONVERT_EXPR\<unsigned\ char\>(_8);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:3]\ #\ DEBUG\ BEGIN_STMT\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:11:4]\ \<retval\>.raw\ =\ range_m_12(D);\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ MEM\ \<unsigned\ char\>\ [(struct\ \ *)&\<retval\>\ +\ 4B]\ =\ _20;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ MEM\ \<unsigned\ char\>\ [(struct\ \ *)&\<retval\>\ +\ 5B]\ =\ _2;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ [/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:15:4]\ \<retval\>.age\ =\ _5;\l\
+|[/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.c:18:10]\ return\ \<retval\>;\l\
+}"];
+
+	fn_1_basic_block_0:s -> fn_1_basic_block_2:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_1_basic_block_2:s -> fn_1_basic_block_4:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_2:s -> fn_1_basic_block_3:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_3:s -> fn_1_basic_block_4:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_1_basic_block_4:s -> fn_1_basic_block_5:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_4:s -> fn_1_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_5:s -> fn_1_basic_block_6:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_5:s -> fn_1_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_6:s -> fn_1_basic_block_7:n [style="solid,bold",color=forestgreen,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_6:s -> fn_1_basic_block_8:n [style="solid,bold",color=darkorange,weight=10,constraint=true,label="[50%]"];
+	fn_1_basic_block_7:s -> fn_1_basic_block_8:n [style="solid,bold",color=black,weight=100,constraint=true,label="[100%]"];
+	fn_1_basic_block_8:s -> fn_1_basic_block_1:n [style="solid,bold",color=black,weight=10,constraint=true,label="[100%]"];
+	fn_1_basic_block_0:s -> fn_1_basic_block_1:n [style="invis",constraint=true];
+}
+}

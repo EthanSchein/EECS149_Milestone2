@@ -1,0 +1,29 @@
+digraph "handleStart" {
+  label="handleStart  (GCC 14.2.1 GIMPLE CFG, flight-image flags)\nred: loop back edge   orange: block calls the firmware   dashed: exceptional/abnormal";
+  labelloc=t; node [shape=box, fontname="Helvetica", fontsize=9];
+  fn_12_basic_block_6 [label="bb 6\nif (waited \<= 649)"];
+  fn_12_basic_block_3 [label="bb 3\nL161\nif (_1 != 0)"];
+  fn_12_basic_block_5 [label="bb 5\nL164\ncalls: vTaskDelay", style=filled, fillcolor="#fbd7a8"];
+  fn_12_basic_block_0 [label="ENTRY", shape=Mdiamond];
+  fn_12_basic_block_1 [label="EXIT", shape=doublecircle];
+  fn_12_basic_block_2 [label="bb 2\nL159-160"];
+  fn_12_basic_block_4 [label="bb 4\nL162\nreturn"];
+  fn_12_basic_block_7 [label="bb 7\nL166\nif (_2 != 0)"];
+  fn_12_basic_block_8 [label="bb 8\nL167\nreturn"];
+  fn_12_basic_block_9 [label="bb 9\nL169-173"];
+  fn_12_basic_block_10 [label="bb 10\nreturn"];
+  fn_12_basic_block_0 -> fn_12_basic_block_2 [];
+  fn_12_basic_block_2 -> fn_12_basic_block_6 [];
+  fn_12_basic_block_3 -> fn_12_basic_block_4 [];
+  fn_12_basic_block_3 -> fn_12_basic_block_5 [];
+  fn_12_basic_block_4 -> fn_12_basic_block_10 [];
+  fn_12_basic_block_5 -> fn_12_basic_block_6 [color=red, penwidth=2, style=dashed];
+  fn_12_basic_block_6 -> fn_12_basic_block_3 [];
+  fn_12_basic_block_6 -> fn_12_basic_block_7 [];
+  fn_12_basic_block_7 -> fn_12_basic_block_8 [];
+  fn_12_basic_block_7 -> fn_12_basic_block_9 [];
+  fn_12_basic_block_8 -> fn_12_basic_block_10 [];
+  fn_12_basic_block_9 -> fn_12_basic_block_10 [];
+  fn_12_basic_block_10 -> fn_12_basic_block_1 [];
+  fn_12_basic_block_0 -> fn_12_basic_block_1 [];
+}

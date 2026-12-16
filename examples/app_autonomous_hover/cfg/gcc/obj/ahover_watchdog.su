@@ -1,0 +1,2 @@
+/module/examples/app_autonomous_hover/src/ahover_watchdog.c:29:6:ahoverWatchdogCheck	64	static
+/module/examples/app_autonomous_hover/src/ahover_watchdog.c:71:6:ahoverWatchdogTripped	0	static

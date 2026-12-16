@@ -1,0 +1,2 @@
+/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:3:6:insp_governor_init	0	static
+/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.c:5:21:insp_governor_step	32	static

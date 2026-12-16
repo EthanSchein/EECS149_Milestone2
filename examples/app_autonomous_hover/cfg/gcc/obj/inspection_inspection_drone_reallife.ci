@@ -1,0 +1,51 @@
+graph: { title: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c"
+node: { title: "insp_default_params" label: "insp_default_params\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:8:15\n20 bytes (static)" }
+node: { title: "insp_d_free" label: "insp_d_free\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:61:7\n0 bytes (static)" }
+node: { title: "insp_mode_name" label: "insp_mode_name\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:63:13\n0 bytes (static)" }
+node: { title: "insp_init" label: "insp_init\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:76:6\n24 bytes (static)" }
+node: { title: "memcpy" label: "__builtin_memcpy\n<built-in>" shape : ellipse }
+edge: { sourcename: "insp_init" targetname: "memcpy" }
+node: { title: "insp_ranger_init" label: "insp_ranger_init\n/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.h:19:6" shape : ellipse }
+edge: { sourcename: "insp_init" targetname: "insp_ranger_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:79:3" }
+edge: { sourcename: "insp_init" targetname: "insp_ranger_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:80:3" }
+node: { title: "insp_margin_init" label: "insp_margin_init\n/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.h:29:6" shape : ellipse }
+edge: { sourcename: "insp_init" targetname: "insp_margin_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:81:3" }
+edge: { sourcename: "insp_init" targetname: "insp_margin_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:82:3" }
+node: { title: "insp_governor_init" label: "insp_governor_init\n/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.h:22:6" shape : ellipse }
+edge: { sourcename: "insp_init" targetname: "insp_governor_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:83:3" }
+edge: { sourcename: "insp_init" targetname: "insp_governor_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:84:3" }
+node: { title: "insp_monitor_init" label: "insp_monitor_init\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.h:36:6" shape : ellipse }
+edge: { sourcename: "insp_init" targetname: "insp_monitor_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:85:3" }
+edge: { sourcename: "insp_init" targetname: "insp_monitor_init" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:86:3" }
+node: { title: "insp_step" label: "insp_step\n/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:136:6\n88 bytes (static)" }
+node: { title: "insp_ranger_step" label: "insp_ranger_step\n/module/examples/app_autonomous_hover/src/inspection/ranger_reallife.h:22:19" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_ranger_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:143:26" }
+edge: { sourcename: "insp_step" targetname: "insp_ranger_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:144:26" }
+node: { title: "cosf" label: "cosf\n/usr/include/newlib/math.h:374:14" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "cosf" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:26" }
+edge: { sourcename: "insp_step" targetname: "cosf" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:146:43" }
+edge: { sourcename: "insp_step" targetname: "cosf" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:147:44" }
+node: { title: "insp_margin_step" label: "insp_margin_step\n/module/examples/app_autonomous_hover/src/inspection/margin_estimator_reallife.h:31:19" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_margin_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:148:13" }
+edge: { sourcename: "insp_step" targetname: "insp_margin_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:149:14" }
+node: { title: "insp_governor_step" label: "insp_governor_step\n/module/examples/app_autonomous_hover/src/inspection/channel_governor_reallife.h:23:21" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_governor_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:158:17" }
+edge: { sourcename: "insp_step" targetname: "insp_governor_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:159:18" }
+node: { title: "insp_monitor_step" label: "insp_monitor_step\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.h:38:6" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_monitor_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:163:5" }
+edge: { sourcename: "insp_step" targetname: "insp_monitor_step" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:164:5" }
+node: { title: "insp_monitor_pause" label: "insp_monitor_pause\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.h:43:6" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_monitor_pause" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:167:5" }
+edge: { sourcename: "insp_step" targetname: "insp_monitor_pause" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:168:5" }
+edge: { sourcename: "insp_step" targetname: "insp_d_free" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:198:39" }
+node: { title: "insp_velocity_action" label: "insp_velocity_action\n/module/examples/app_autonomous_hover/src/inspection/actuation_reallife.h:11:6" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_velocity_action" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:244:7" }
+edge: { sourcename: "insp_step" targetname: "insp_velocity_action" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:247:7" }
+edge: { sourcename: "insp_step" targetname: "insp_velocity_action" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:255:7" }
+edge: { sourcename: "insp_step" targetname: "insp_velocity_action" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:263:7" }
+edge: { sourcename: "insp_step" targetname: "insp_velocity_action" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:272:7" }
+edge: { sourcename: "insp_step" targetname: "insp_velocity_action" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:284:7" }
+node: { title: "insp_monitor_track" label: "insp_monitor_track\n/module/examples/app_autonomous_hover/src/inspection/monitors_reallife.h:46:6" shape : ellipse }
+edge: { sourcename: "insp_step" targetname: "insp_monitor_track" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:299:5" }
+edge: { sourcename: "insp_step" targetname: "insp_monitor_track" label: "/module/examples/app_autonomous_hover/src/inspection/inspection_drone_reallife.c:300:5" }
+}

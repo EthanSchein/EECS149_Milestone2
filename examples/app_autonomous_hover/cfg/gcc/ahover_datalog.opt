@@ -1,0 +1,245 @@
+
+;; Function logMemRead (logMemRead, funcdef_no=6, decl_uid=7293, cgraph_uid=7, symbol_order=13)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+_Bool logMemRead (const uint8_t internalId, const uint32_t memAddr, const uint8_t readLen, uint8_t * buffer)
+{
+  const _Bool ok;
+  const uint8_t state;
+  unsigned char _1;
+  _Bool _3;
+  struct QueueDefinition * lock.0_4;
+  struct QueueDefinition * lock.1_6;
+  _Bool _7;
+  long unsigned int _21;
+
+  <bb 2> [local count: 1073741822]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:55:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:57:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:57:25] state_12 = ahoverFlightGetState ();
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:58:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:58:54] _1 = state_12 + 253;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:17 discrim 1] _21 = (long unsigned int) readLen_13(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:6] if (_1 <= 1)
+    goto <bb 4>; [41.00%]
+  else
+    goto <bb 3>; [59.00%]
+
+  <bb 3> [local count: 924062212]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:62:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:62:3] lock.0_4 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:62:3] xQueueSemaphoreTake (lock.0_4, 4294967295);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:63:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:63:19] ok_19 = ahoverRingReadImage ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:63:39] &ring, [/module/examples/app_autonomous_hover/src/ahover_datalog.c:63:46] &meta, memAddr_14(D), _21, buffer_17(D));
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:64:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:64:3] lock.1_6 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:64:3] xQueueGenericSend (lock.1_6, 0B, 0, 0);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:65:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:65:10] goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 440234143]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:17 discrim 1] _3 = ahoverRingTouchesRecords ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:17] &ring, memAddr_14(D), _21);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:59:14 discrim 1] if (_3 != 0)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 5> [local count: 1073741824]:
+  # _7 = PHI <[/module/examples/app_autonomous_hover/src/ahover_datalog.c:60:12] 0(4), [/module/examples/app_autonomous_hover/src/ahover_datalog.c:65:10] ok_19(3)>
+  return _7;
+
+}
+
+
+
+;; Function logMemGetSize (logMemGetSize, funcdef_no=5, decl_uid=7287, cgraph_uid=6, symbol_order=12)
+
+uint32_t logMemGetSize (const uint8_t internalId)
+{
+  uint32_t _3;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:50:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:51:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:51:10] _3 = ahoverRingImageSize ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:51:30] &ring); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:51:10 discrim 1] return _3;
+
+}
+
+
+
+;; Function ahoverDatalogInit (ahoverDatalogInit, funcdef_no=7, decl_uid=6382, cgraph_uid=8, symbol_order=15)
+
+void ahoverDatalogInit ()
+{
+  struct QueueDefinition * _1;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:77:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:77:10] _1 = xQueueCreateMutexStatic (1, [/module/examples/app_autonomous_hover/src/ahover_datalog.c:77:10] &lockBuffer);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:77:8 discrim 1] lock = _1;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:78:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:78:3] ahoverRingInit ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:78:3] &ring, [/module/examples/app_autonomous_hover/src/ahover_datalog.c:78:25] &logStorageCcm, 130, [/module/examples/app_autonomous_hover/src/ahover_datalog.c:78:64] &logStorageRam, 200);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:79:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:79:20] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:79:7] meta.flightBuild = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:80:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:80:19] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:80:7] meta.finalState = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:81:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:81:3] memoryRegisterHandler ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:81:3] &memDef); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:82:1] return;
+
+}
+
+
+
+;; Function ahoverDatalogStartSession (ahoverDatalogStartSession, funcdef_no=8, decl_uid=6386, cgraph_uid=9, symbol_order=16)
+
+void ahoverDatalogStartSession (uint16_t sampleHz, uint32_t nowMs, const struct ahoverLogParams_t * params)
+{
+  struct QueueDefinition * lock.2_1;
+  struct QueueDefinition * lock.3_2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:85:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:85:3] lock.2_1 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:85:3] xQueueSemaphoreTake (lock.2_1, 4294967295);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:86:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:86:3] ahoverRingClear ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:86:3] &ring);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:87:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:87:15] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:87:7] meta.params = [/module/examples/app_autonomous_hover/src/ahover_datalog.c:87:17] *params_6(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:88:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:88:17] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:88:7] meta.sampleHz = sampleHz_8(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:89:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:89:23] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:89:7] meta.sessionStartMs = nowMs_10(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:90:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:91:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:92:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:92:18] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:92:7] meta.recording = 1;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:90:19] MEM <unsigned short> [(unsigned char *)&meta + 2B] = 2;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:93:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:93:3] lock.3_2 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:93:3] xQueueGenericSend (lock.3_2, 0B, 0, 0); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:94:1] return;
+
+}
+
+
+
+;; Function ahoverDatalogStopSession (ahoverDatalogStopSession, funcdef_no=9, decl_uid=6389, cgraph_uid=10, symbol_order=17)
+
+void ahoverDatalogStopSession (uint8_t finalState, uint8_t finalReason)
+{
+  struct QueueDefinition * lock.4_1;
+  struct QueueDefinition * lock.5_2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:97:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:97:3] lock.4_1 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:97:3] xQueueSemaphoreTake (lock.4_1, 4294967295);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:98:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:98:18] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:98:7] meta.recording = 0;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:99:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:99:19] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:99:7] meta.finalState = finalState_6(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:100:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:100:20] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:100:7] meta.finalReason = finalReason_8(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:101:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:101:3] lock.5_2 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:101:3] xQueueGenericSend (lock.5_2, 0B, 0, 0); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:102:1] return;
+
+}
+
+
+
+;; Function ahoverDatalogIsRecording (ahoverDatalogIsRecording, funcdef_no=10, decl_uid=6391, cgraph_uid=11, symbol_order=18)
+
+_Bool ahoverDatalogIsRecording ()
+{
+  unsigned char _1;
+  _Bool _3;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:105:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:105:14] _1 = [/module/examples/app_autonomous_hover/src/ahover_datalog.c:105:14] meta.recording;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:105:25] _3 = _1 != 0;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:105:25 discrim 1] return _3;
+
+}
+
+
+
+;; Function ahoverDatalogPublish (ahoverDatalogPublish, funcdef_no=11, decl_uid=6393, cgraph_uid=12, symbol_order=19)
+
+Removing basic block 5
+void ahoverDatalogPublish (const struct ahoverRecord_t * rec)
+{
+  struct QueueDefinition * lock.6_1;
+  unsigned char _2;
+  struct QueueDefinition * lock.7_3;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:109:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:109:3] lock.6_1 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:109:3] xQueueSemaphoreTake (lock.6_1, 4294967295);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:110:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:110:10] latest = [/module/examples/app_autonomous_hover/src/ahover_datalog.c:110:12] *rec_7(D);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:111:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:111:11] _2 = [/module/examples/app_autonomous_hover/src/ahover_datalog.c:111:11] meta.recording;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:111:6] if (_2 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:112:5] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:112:5] ahoverRingPush ([/module/examples/app_autonomous_hover/src/ahover_datalog.c:112:5] &ring, rec_7(D));
+
+  <bb 4> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:114:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:114:3] lock.7_3 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:114:3] xQueueGenericSend (lock.7_3, 0B, 0, 0); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:115:1] return;
+
+}
+
+
+
+;; Function ahoverDatalogGetLatest (ahoverDatalogGetLatest, funcdef_no=12, decl_uid=6395, cgraph_uid=13, symbol_order=20)
+
+void ahoverDatalogGetLatest (struct ahoverRecord_t * rec)
+{
+  struct QueueDefinition * lock.8_1;
+  struct QueueDefinition * lock.9_2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:118:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:118:3] lock.8_1 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:118:3] xQueueSemaphoreTake (lock.8_1, 4294967295);
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:119:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:119:8] [/module/examples/app_autonomous_hover/src/ahover_datalog.c:119:3] *rec_5(D) = latest;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:120:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:120:3] lock.9_2 = lock;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:120:3] xQueueGenericSend (lock.9_2, 0B, 0, 0); [tail call]
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:121:1] return;
+
+}
+
+
+
+;; Function ahoverDatalogCount (ahoverDatalogCount, funcdef_no=13, decl_uid=6397, cgraph_uid=14, symbol_order=21)
+
+uint16_t ahoverDatalogCount ()
+{
+  uint16_t _2;
+
+  <bb 2> [local count: 1073741824]:
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:124:3] # DEBUG BEGIN_STMT
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:124:14] _2 = [/module/examples/app_autonomous_hover/src/ahover_datalog.c:124:14] ring.count;
+  [/module/examples/app_autonomous_hover/src/ahover_datalog.c:124:14 discrim 1] return _2;
+
+}
+
+

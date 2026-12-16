@@ -1,0 +1,9 @@
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:59:13:ahoverActuatorName	0	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:63:6:ahoverActuatorPeriodic	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:76:6:ahoverActuatorGetStatus	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:89:6:ahoverActuatorArm	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:98:6:ahoverActuatorDisarm	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:109:6:ahoverActuatorHoldDisarmed	0	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:113:6:ahoverActuatorSetVelocity	40	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:128:6:ahoverActuatorMotorsOff	8	static
+/module/examples/app_autonomous_hover/src/ahover_actuator_bench.c:136:6:ahoverActuatorRelease	0	static
