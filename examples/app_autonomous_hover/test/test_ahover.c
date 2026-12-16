@@ -863,6 +863,7 @@ static ahoverRecord_t makeRecord(uint32_t i) {
   r.monBits[1] = 0x20;
   r.ageMs[0] = (uint8_t)(60 + i);
   r.ageMs[1] = 255;
+  r.supBits = (uint16_t)(AHOVER_SUP_ACTIVE | (i & 0x0FFF));
   r.posMm[0] = (int16_t)i;
   r.posMm[1] = (int16_t)(-(int)i);
   r.posMm[2] = (int16_t)(300 + i);
@@ -899,11 +900,11 @@ static void testRing(void) {
     ahoverHalBuildParams(&u, &p, &plan);
     ahoverHalLogParams(&p, &plan, &meta.params);
   }
-  enum { PREFIX = 32 + 136 };
-  CHECK_EQ(AHOVER_LOG_PARAM_COUNT, 34);           /* version 3: 28 of version 2, then the new contracts' */
+  enum { PREFIX = 32 + 140, REC = 62 };
+  CHECK_EQ(AHOVER_LOG_PARAM_COUNT, 35);           /* version 6: 34 of version 3, then SUP_SPEED */
 
   CHECK_EQ(r.capacity, CAP);
-  CHECK_EQ(ahoverRingImageSize(&r), PREFIX + CAP * 60);
+  CHECK_EQ(ahoverRingImageSize(&r), PREFIX + CAP * REC);
 
   for (uint32_t i = 0; i < 5; i++) {
     ahoverRecord_t rec = makeRecord(i);
@@ -924,7 +925,7 @@ static void testRing(void) {
 
   /* Read the whole image in odd-sized chunks (like 24-byte CRTP reads) and
    * check header + chronological order of the unrolled records. */
-  uint8_t image[PREFIX + CAP * 60];
+  uint8_t image[PREFIX + CAP * REC];
   const uint32_t size = ahoverRingImageSize(&r);
   for (uint32_t addr = 0; addr < size; addr += 23) {
     const uint32_t len = (size - addr < 23) ? size - addr : 23;
@@ -937,9 +938,9 @@ static void testRing(void) {
   /* Which reads reach the records (refused while flying), and which only the
    * header and the parameter block (always allowed). */
   CHECK(!ahoverRingTouchesRecords(&r, 0, 32));
-  CHECK(!ahoverRingTouchesRecords(&r, 32, 136));
-  CHECK(!ahoverRingTouchesRecords(&r, 144, 24));            /* ends exactly at the first record */
-  CHECK(ahoverRingTouchesRecords(&r, 145, 24));
+  CHECK(!ahoverRingTouchesRecords(&r, 32, 140));
+  CHECK(!ahoverRingTouchesRecords(&r, 148, 24));            /* ends exactly at the first record */
+  CHECK(ahoverRingTouchesRecords(&r, 149, 24));
   CHECK(ahoverRingTouchesRecords(&r, PREFIX, 1));
   CHECK(ahoverRingTouchesRecords(&r, 0, 255));
   CHECK(ahoverRingTouchesRecords(&r, size - 1, 1));
@@ -950,9 +951,9 @@ static void testRing(void) {
   ahoverLogHeader_t h;
   memcpy(&h, image, sizeof(h));
   CHECK_EQ(h.magic, AHOVER_LOG_MAGIC);
-  CHECK_EQ(h.version, 3);
+  CHECK_EQ(h.version, 6);
   CHECK_EQ(h.headerSize, PREFIX);
-  CHECK_EQ(h.recordSize, 60);
+  CHECK_EQ(h.recordSize, REC);
   ahoverLogParams_t lp;
   memcpy(&lp, &image[32], sizeof(lp));
   CHECK(memcmp(&lp, &meta.params, sizeof(lp)) == 0);
@@ -963,6 +964,8 @@ static void testRing(void) {
   CHECK(lp.v[AHOVER_LOG_PARAM_A9_WALL] == 0.5f && lp.v[AHOVER_LOG_PARAM_ACC_REL_ERR] == AHOVER_ACC_REL_ERR);
   CHECK(lp.v[AHOVER_LOG_PARAM_ACC_SPEED] == AHOVER_ACC_SPEED_MPS && lp.v[AHOVER_LOG_PARAM_ACC_SLACK] == AHOVER_ACC_SLACK_M);
   CHECK(fabsf(lp.v[AHOVER_LOG_PARAM_LAT_PIPE_MAX] - 0.050f) < 1e-6f && fabsf(lp.v[AHOVER_LOG_PARAM_LAT_E2E_MAX] - 0.150f) < 1e-6f);
+  /* Version 6: the supervisory submode's speed. */
+  CHECK(lp.v[AHOVER_LOG_PARAM_SUP_SPEED] == AHOVER_DEFAULT_SUP_SPEED);
   CHECK_EQ(h.capacity, CAP);
   CHECK_EQ(h.count, CAP);
   CHECK_EQ(h.oldestIndex, 30 % CAP);
@@ -972,7 +975,7 @@ static void testRing(void) {
   for (uint32_t k = 0; k < CAP; k++) {
     const uint32_t slotIdx = (h.oldestIndex + k) % CAP;
     ahoverRecord_t rec;
-    memcpy(&rec, &image[PREFIX + slotIdx * 60], sizeof(rec));
+    memcpy(&rec, &image[PREFIX + slotIdx * REC], sizeof(rec));
     const ahoverRecord_t expected = makeRecord(30 - CAP + k);
     CHECK(memcmp(&rec, &expected, sizeof(rec)) == 0);
   }
@@ -1130,8 +1133,8 @@ static void testProto(void) {
   }
   /* The last piece is short; beyond the end there is no data; a client cannot
    * ask for more than a packet holds. */
-  CHECK_EQ(ahoverProtoEncodeLive(1, 52, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER + 8);
-  CHECK_EQ(ahoverProtoEncodeLive(1, 60, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER);
+  CHECK_EQ(ahoverProtoEncodeLive(1, 52, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER + 10);
+  CHECK_EQ(ahoverProtoEncodeLive(1, 62, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER);
   CHECK_EQ(ahoverProtoEncodeLive(1, 200, raw, sizeof(live), 26, &lbuf[1]), AHOVER_PROTO_LIVE_HEADER);
   CHECK_EQ(ahoverProtoEncodeLive(1, 0, raw, sizeof(live), 255, &lbuf[1]),
            AHOVER_PROTO_LIVE_HEADER + AHOVER_PROTO_LIVE_MAX_DATA);
@@ -1411,6 +1414,193 @@ static void testContracts(void) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* Supervisory submode (ahover_contracts.h)                                  */
+/* ------------------------------------------------------------------------ */
+
+/* A step in GOVERNED with every contract far from its bound. */
+typedef struct {
+  ahoverContracts_t c;
+  insp_drone_t d;
+  insp_hal_in_t in;
+  insp_hal_out_t out;
+} supRig_t;
+
+static supRig_t supRig(void) {
+  supRig_t g;
+  memset(&g, 0, sizeof(g));
+  const insp_params_t p = insp_default_params();
+  insp_init(&g.d, &p, 0.0f);
+  ahoverContractsReset(&g.c);
+  g.d.mode = INSP_MODE_GOVERNED;
+  g.d.wall.margin = g.d.floor.margin = 0.5f;
+  g.d.wall.valid = g.d.floor.valid = true;
+  g.in.t = 10.0f;
+  g.d.est_wall.last_valid_stamp = 9.94f;
+  g.d.est_floor.last_valid_stamp = 9.99f;
+  g.in.wall_range_m = g.in.floor_range_m = 0.5f;
+  g.in.vbat = 4.0f;
+  g.in.flow_squal = 110.0f;
+  return g;
+}
+
+static void supStep(supRig_t* g) { ahoverSupervisorStep(&g->c, &g->d, &g->in, &g->out); }
+
+/* One change to the calm step: exactly @p bits are near, and any of them
+ * enters SUPERVISORY in that same step. */
+#define NEAR_CHECK(change, bits)                                             \
+  do {                                                                       \
+    supRig_t g = supRig();                                                   \
+    change;                                                                  \
+    supStep(&g);                                                             \
+    CHECK_EQ(g.c.sup.near, (bits));                                          \
+    CHECK_EQ(g.c.sup.active, (bits) != 0);                                   \
+    CHECK_EQ(ahoverSupervisorBits(&g.c.sup), (bits) ? ((bits) | AHOVER_SUP_ACTIVE) : 0); \
+  } while (0)
+
+static void testSupervisor(void) {
+  printf("supervisory submode: thresholds, entry, recovery\n");
+  CHECK(AHOVER_SUP_COUNT < 15);                               /* clear of AHOVER_SUP_ACTIVE */
+  CHECK_EQ(AHOVER_SUP_CLEAR_STEPS, 20);
+  NEAR_CHECK((void)0, 0);
+
+  /* Each threshold, from both sides, at the core's default bounds. Every
+   * "near" value is still inside the contract's own bound. */
+  /* minimum bounds, 1.20 x: d_min 0.20 m, q_min 30 */
+  NEAR_CHECK(g.d.wall.margin = 0.241f, 0);
+  NEAR_CHECK(g.d.wall.margin = 0.239f, AHOVER_SUP_BIT(G9_WALL));
+  NEAR_CHECK(g.d.floor.margin = 0.241f, 0);
+  NEAR_CHECK(g.d.floor.margin = 0.239f, AHOVER_SUP_BIT(G9_FLOOR));
+  NEAR_CHECK(g.in.flow_squal = 37.0f, 0);
+  NEAR_CHECK(g.in.flow_squal = 35.0f, AHOVER_SUP_BIT(A6_FLOW));
+  /* maximum bounds, 0.80 x: tilt 0.61 rad, yaw 0.35 rad, range 1.9 / 2.5 m, age 0.2 s */
+  const uint16_t both = AHOVER_SUP_BIT(A1_WALL) | AHOVER_SUP_BIT(A2_FLOOR);
+  NEAR_CHECK(g.in.roll = -0.487f, 0);
+  NEAR_CHECK(g.in.roll = -0.489f, both);
+  NEAR_CHECK(g.in.pitch = 0.487f, 0);
+  NEAR_CHECK(g.in.pitch = 0.489f, both);
+  NEAR_CHECK(g.in.yaw = -0.279f, 0);
+  NEAR_CHECK(g.in.yaw = -0.281f, AHOVER_SUP_BIT(A1_WALL));    /* the floor beam does not care */
+  NEAR_CHECK(g.in.wall_range_m = 1.519f, 0);
+  NEAR_CHECK(g.in.wall_range_m = 1.521f, AHOVER_SUP_BIT(A1_WALL));
+  NEAR_CHECK(g.in.floor_range_m = 1.999f, 0);
+  NEAR_CHECK(g.in.floor_range_m = 2.001f, AHOVER_SUP_BIT(A2_FLOOR));
+  NEAR_CHECK(g.d.est_wall.last_valid_stamp = 9.841f, 0);
+  NEAR_CHECK(g.d.est_wall.last_valid_stamp = 9.839f, AHOVER_SUP_BIT(A1_WALL));
+  NEAR_CHECK(g.d.est_floor.last_valid_stamp = 9.841f, 0);
+  NEAR_CHECK(g.d.est_floor.last_valid_stamp = 9.839f, AHOVER_SUP_BIT(A2_FLOOR));
+  /* G6, 0.80 x 0.15 m/s, against the command, not against zero */
+  NEAR_CHECK((g.out.vy = 0.3f, g.in.vy_est = 0.181f), 0);
+  NEAR_CHECK((g.out.vy = 0.3f, g.in.vy_est = 0.179f), AHOVER_SUP_BIT(G6_WALL));
+  NEAR_CHECK((g.out.vz = -0.2f, g.in.vz_est = -0.319f), 0);
+  NEAR_CHECK((g.out.vz = -0.2f, g.in.vz_est = -0.321f), AHOVER_SUP_BIT(G6_FLOOR));
+  /* latency, 0.80 x 50 ms and 150 ms */
+  NEAR_CHECK(g.c.lat.pipeMs = 40, 0);
+  NEAR_CHECK(g.c.lat.pipeMs = 41, AHOVER_SUP_BIT(GL1));
+  NEAR_CHECK(g.c.lat.e2eMs[AHOVER_CH_WALL] = 120, 0);
+  NEAR_CHECK(g.c.lat.e2eMs[AHOVER_CH_WALL] = 121, AHOVER_SUP_BIT(GL2));
+  NEAR_CHECK(g.c.lat.e2eMs[AHOVER_CH_FLOOR] = 121, AHOVER_SUP_BIT(GL2));
+  /* accuracy: taken from the accuracy monitor */
+  NEAR_CHECK(g.c.acc[AHOVER_CH_WALL].near = true, AHOVER_SUP_BIT(G1C_WALL));
+  NEAR_CHECK(g.c.acc[AHOVER_CH_FLOOR].near = true, AHOVER_SUP_BIT(G2C_FLOOR));
+  /* several at once, and the thresholds follow the parameters of the flight */
+  NEAR_CHECK((g.in.flow_squal = 33.0f, g.d.wall.margin = 0.23f), AHOVER_SUP_BIT(A6_FLOW) | AHOVER_SUP_BIT(G9_WALL));
+  NEAR_CHECK((g.d.p.q_min = 50.0f, g.in.flow_squal = 61.0f), 0);
+  NEAR_CHECK((g.d.p.q_min = 50.0f, g.in.flow_squal = 59.0f), AHOVER_SUP_BIT(A6_FLOW));
+  /* a value that is not a number counts as near */
+  NEAR_CHECK(g.in.flow_squal = NAN, AHOVER_SUP_BIT(A6_FLOW));
+
+  /* Not supervised: validity and "no target" (discrete), the governor at its
+   * cap (G5: where it always is), and A9 (over before GOVERNED). */
+  NEAR_CHECK((g.d.wall.valid = false, g.d.wall.margin = 0.1f), 0);
+  NEAR_CHECK(g.in.wall_range_m = INSP_RANGE_INVALID_M, 0);
+  NEAR_CHECK((g.d.wall_gov.cmd = 0.3f, g.out.vy = 0.3f, g.in.vy_est = 0.3f), 0);
+  NEAR_CHECK(g.d.a9_ok = false, 0);
+  /* Nor the battery, at any voltage: just above v_min it is still NORMAL. */
+  NEAR_CHECK(g.in.vbat = 3.50f, 0);
+  NEAR_CHECK(g.in.vbat = 3.21f, 0);
+
+  /* Recovery: exactly 20 consecutive clear steps. */
+  supRig_t g = supRig();
+  g.in.flow_squal = 33.0f;
+  supStep(&g);
+  CHECK(g.c.sup.active && g.c.sup.entries == 1);
+  g.in.flow_squal = 110.0f;
+  for (int k = 1; k <= 19; k++) {
+    supStep(&g);
+    CHECK(g.c.sup.active);
+  }
+  supStep(&g);
+  CHECK(!g.c.sup.active);                                     /* the 20th */
+  /* One near step after 19 clear ones: the count starts over. */
+  g.in.flow_squal = 33.0f;
+  supStep(&g);
+  g.in.flow_squal = 110.0f;
+  for (int k = 0; k < 19; k++) { supStep(&g); }
+  g.in.yaw = 0.30f;                                           /* another contract counts as well */
+  supStep(&g);
+  g.in.yaw = 0.0f;
+  for (int k = 0; k < 19; k++) { supStep(&g); }
+  CHECK(g.c.sup.active);
+  CHECK_EQ(g.c.sup.entries, 2);                               /* still the same stay */
+  /* A step whose margin is invalid cannot be judged: not a clear one. */
+  g.d.wall.valid = false;
+  supStep(&g);
+  g.d.wall.valid = true;
+  for (int k = 0; k < 19; k++) { supStep(&g); }
+  CHECK(g.c.sup.active);
+  supStep(&g);
+  CHECK(!g.c.sup.active);
+
+  /* RETREAT is watched as well; the other modes enter nothing and, if
+   * SUPERVISORY was on, keep it without counting. */
+  g = supRig();
+  g.d.mode = INSP_MODE_RETREAT;
+  g.d.wall.margin = 0.22f;
+  supStep(&g);
+  CHECK(g.c.sup.active && g.c.sup.near == AHOVER_SUP_BIT(G9_WALL));
+  static const insp_mode_t others[] = { INSP_MODE_TAKEOFF, INSP_MODE_HOVER, INSP_MODE_DONE, INSP_MODE_LAND,
+                                        INSP_MODE_REFUSED };
+  for (unsigned i = 0; i < sizeof(others) / sizeof(others[0]); i++) {
+    g.d.mode = others[i];
+    for (int k = 0; k < 30; k++) { supStep(&g); }
+    CHECK(g.c.sup.active && g.c.sup.near == 0 && g.c.sup.clearSteps == 0);
+    supRig_t fresh = supRig();
+    fresh.d.mode = others[i];
+    fresh.in.flow_squal = 20.0f;
+    supStep(&fresh);
+    CHECK_EQ(ahoverSupervisorBits(&fresh.c.sup), 0);
+  }
+
+  /* The accuracy monitor's side: a reading between 0.80 rho and rho is near
+   * and not an outlier; a worse one is both; a closer one neither. */
+  insp_params_t p = insp_default_params();
+  p.takeoff_height = 1.0e6f;
+  for (int kind = 0; kind < 3; kind++) {
+    insp_drone_t d;
+    ahoverAccuracyMon_t m;
+    float t = 0.0f;
+    insp_init(&d, &p, t);
+    ahoverAccuracyReset(&m);
+    for (int k = 0; k < 6; k++) {
+      t += 0.1f;
+      accStep(&d, &m, t, 1.30f, true);
+      CHECK(!m.near);
+    }
+    t += 0.1f;
+    const float dtS = (t - 0.03f) - m.stamp[1];               /* to the window's median (equal values: slot 1) */
+    float x = 1.30f;                                          /* the largest reading that still agrees */
+    while (ahoverAccuracyAgree(x + 0.001f, 1.30f, dtS)) { x += 0.001f; }
+    accStep(&d, &m, t, (kind == 0) ? x - 0.060f : (kind == 1) ? x - 0.005f : x + 0.010f, true);
+    CHECK_EQ(m.near, kind != 0);
+    CHECK_EQ(m.outliers, kind == 2);
+    CHECK(!m.violated);
+    t += 0.1f;
+    accStep(&d, &m, t, 1.30f, true);
+    CHECK(!m.near);                                           /* of this step's reading only */
+  }
+}
+
+/* ------------------------------------------------------------------------ */
 /* Bluetooth start command: the decision (ahover_start.h)                    */
 /* ------------------------------------------------------------------------ */
 
@@ -1533,6 +1723,7 @@ int main(void) {
   testConvergence();
   testRing();
   testContracts();
+  testSupervisor();
   testStart();
   printf("%d checks, %d failures\n", checks, failures);
   return failures ? EXIT_FAILURE : EXIT_SUCCESS;

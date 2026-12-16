@@ -168,6 +168,7 @@ static uint32_t previewT0Ms;
 static bool coreStepped;                /* the core ran in this cycle   */
 static bool coreSteppedPreview;
 static insp_mode_t lastMode;
+static bool lastSupervisory;
 static bool a9Reported;
 static bool landingReported;
 static bool watchdogOwned;              /* the failsafe is landing the drone */
@@ -480,6 +481,7 @@ static void resetMission(void) {
   previewValid = false;                   /* the preview starts over on the cleared core */
   coreFlying = false;
   lastMode = INSP_MODE_TAKEOFF;
+  lastSupervisory = false;
   a9Reported = false;
   landingReported = false;
   watchdogOwned = false;
@@ -807,6 +809,8 @@ static void publishCore(bool preview) {
   ahoverInsp.latMaxMs = sat16((int)pc->lat.pipeMaxMs);
   ahoverInsp.e2eMaxW = sat16((int)pc->lat.e2eMaxMs[AHOVER_CH_WALL]);
   ahoverInsp.e2eMaxF = sat16((int)pc->lat.e2eMaxMs[AHOVER_CH_FLOOR]);
+  ahoverInsp.supBits = ahoverSupervisorBits(&pc->sup);
+  ahoverInsp.supCnt = pc->sup.entries;
   ahoverInsp.retreats = sat8(d->retreat_count);
   ahoverInsp.hovers = sat8(d->hover_count);
   /* The monitors start at a huge value: -1 means "no step under contract". */
@@ -847,6 +851,7 @@ static void startFlight(uint32_t now) {
   ahoverHalFlightStart(&flight, &inspParams, &plan, &limits, refX, refY, now);
   coreFlying = true;
   lastMode = flight.drone.mode;
+  lastSupervisory = false;
   a9Reported = false;
   landingReported = false;
   watchdogOwned = false;
@@ -892,6 +897,7 @@ static void finishFlight(void) {
               (pc->lat.violated[AHOVER_CH_WALL] || pc->lat.violated[AHOVER_CH_FLOOR]) ? "VIOLATED" : "ok",
               (unsigned)pc->lat.pipeMaxMs, AHOVER_LAT_PIPE_MAX_MS, (unsigned)pc->lat.e2eMaxMs[AHOVER_CH_WALL],
               (unsigned)pc->lat.e2eMaxMs[AHOVER_CH_FLOOR], AHOVER_LAT_E2E_MAX_MS);
+  DEBUG_PRINT("  supervisory submode entered %u time(s)\n", (unsigned)pc->sup.entries);
 }
 
 static bool supervisorStoppedFlight(const ahoverSystemStatus_t* sys) {
@@ -920,6 +926,20 @@ static void reportFlight(uint32_t now) {
                 insp_mode_name(flight.stepMode), (double)d->wall.margin, d->wall.valid ? "" : " invalid",
                 (double)d->floor.margin, d->floor.valid ? "" : " invalid");
     lastMode = flight.stepMode;
+  }
+  const ahoverSupervisor_t* sup = &flight.contracts.sup;
+  if (sup->active != lastSupervisory) {
+    lastSupervisory = sup->active;
+    if (sup->active) {
+      DEBUG_PRINT("submode: NORMAL -> SUPERVISORY (cruise x %.2f), near the bound of:\n", (double)flight.plan.supSpeed);
+      for (int i = 0; i < AHOVER_SUP_COUNT; i++) {
+        if (sup->near & (1u << i)) {
+          DEBUG_PRINT("  %s\n", ahoverSupName(i));
+        }
+      }
+    } else {
+      DEBUG_PRINT("submode: SUPERVISORY -> NORMAL (%d clear steps)\n", AHOVER_SUP_CLEAR_STEPS);
+    }
   }
   if (d->a9_checked && !a9Reported) {
     a9Reported = true;

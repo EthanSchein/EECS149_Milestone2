@@ -12,7 +12,7 @@
 # Optional compile-time mission defaults (runtime params in group "insp" can
 # still change them before a flight):
 #   INSP_CRUISE=0.3  INSP_END_X=3.0  INSP_MISSION_S=15
-# Onboard log size in 60-byte records (see src/ahover_config.h):
+# Onboard log size in 62-byte records (see src/ahover_config.h):
 #   AHOVER_LOG_CCM=150  AHOVER_LOG_RAM=200
 #
 # Flash the image just built over USB DFU (README section 17 says how to enter

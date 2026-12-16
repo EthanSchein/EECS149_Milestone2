@@ -248,6 +248,21 @@
 #define AHOVER_LAT_E2E_MAX_MS          (AHOVER_SAMPLE_PERIOD_MS + AHOVER_LAT_PIPE_MAX_MS)
 
 /* ------------------------------------------------------------------------ */
+/* Supervisory submode of GOVERNED (README section 4.3)                      */
+/* ------------------------------------------------------------------------ */
+
+/* Distance of the supervisory thresholds from the contracts' own: a minimum is
+ * supervised at 1.20 x its bound, a maximum at 0.80 x. The contracts and their
+ * bounds are not changed. */
+#define AHOVER_SUP_MARGIN              0.20f
+/* Consecutive core steps (10 Hz) with nothing near a bound before NORMAL. */
+#define AHOVER_SUP_CLEAR_STEPS         20
+/* Forward speed in SUPERVISORY, as a fraction of insp.cruise (insp.supSpeed).
+ * Not 0: a drone that stops can stay in the gust that troubles it. */
+#define AHOVER_DEFAULT_SUP_SPEED       0.5f
+#define AHOVER_SUP_SPEED_MIN           0.1f
+
+/* ------------------------------------------------------------------------ */
 /* Setpoint limits, external control and failsafe                            */
 /* ------------------------------------------------------------------------ */
 
@@ -291,7 +306,7 @@
 /* Onboard log buffer                                                        */
 /* ------------------------------------------------------------------------ */
 
-/* 60 bytes per record, one record per core step (10 Hz). The ring is split
+/* 62 bytes per record, one record per core step (10 Hz). The ring is split
  * over two static arrays so it can use the spare core-coupled RAM (CCM) first.
  * Measured on this firmware (cf2, 2026.08+107) without the buffer:
  *   main RAM about 20 kB free, CCM 9.5 kB free.

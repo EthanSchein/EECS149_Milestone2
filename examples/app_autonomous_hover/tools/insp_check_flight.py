@@ -28,7 +28,8 @@ this tool checks what the log can show, and says what it cannot:
             onboard only (insp.latMax)
     G6      tracking proxy: velocity estimate against the setpoint sent
     wiring  that the setpoint sent is what the mode says it should be (or
-            the hold of a contract response)
+            the hold of a contract response); in GOVERNED, the cruise speed
+            its submode asks for: full in NORMAL, reduced in SUPERVISORY
 
   NOT checkable without an external measurement (motion capture, Lighthouse,
   or a tape measure and a camera)
@@ -70,6 +71,8 @@ DEFAULT_PARAMS = {
     # version 3 on: A9's wall threshold, the platform contracts' bounds (src/ahover_config.h)
     'a9_wall': 0.5, 'acc_rel_err': 0.05, 'acc_speed': 1.0, 'acc_slack': 0.01, 'lat_pipe_max': 0.05,
     'lat_e2e_max': 0.15,
+    # version 6 on: the supervisory submode
+    'sup_speed': 1.0,
 }
 # insp_default_params(), not logged
 R_MIN = {'wall': 0.02, 'floor': 0.0}
@@ -366,7 +369,8 @@ def analyse(rows, p):
             held += 1                        # the response: this step's output was not sent
             continue
         if r['mode'] == 'GOVERNED':
-            ok = (abs(vx - p['cruise_speed']) <= TOL and abs(vy - num(r, 'wall_cmd')) <= TOL
+            cruise = p['cruise_speed'] * (p['sup_speed'] if r.get('submode') == 'SUPERVISORY' else 1.0)
+            ok = (abs(vx - cruise) <= TOL and abs(vy - num(r, 'wall_cmd')) <= TOL
                   and abs(vz + num(r, 'floor_cmd')) <= TOL)
         elif r['mode'] == 'TAKEOFF':
             ok = abs(vx) <= TOL and abs(vy) <= TOL and abs(vz - p['takeoff_rate']) <= TOL
@@ -382,6 +386,16 @@ def analyse(rows, p):
             wiring += 1
     res['wiring_bad'] = wiring
     res['held'] = held
+
+    # ---- supervisory submode ----
+    governed = [r for r in flight if r['mode'] == 'GOVERNED' and r.get('submode')]
+    res['sup_logged'] = bool(governed)
+    res['governed_steps'] = len(governed)
+    res['sup_steps'] = sum(1 for r in governed if r['submode'] == 'SUPERVISORY')
+    res['sup_triggers'] = {}
+    for r in flight:
+        for name in filter(None, (r.get('sup_triggers') or '').split('+')):
+            res['sup_triggers'][name] = res['sup_triggers'].get(name, 0) + 1
 
     # ---- data age ----
     for ch in ('wall', 'floor'):
@@ -506,6 +520,11 @@ def report(res, p, session, params_from_log):
           % (fmt(res['wall_age_mean'], '%.0f'), fmt(res['wall_age_max'], '%.0f'),
              fmt(res['floor_age_mean'], '%.0f'), fmt(res['floor_age_max'], '%.0f'), 2 * p['t'] * 1000))
     print('  RETREAT entered %d time(s), HOVER %d time(s)' % (res['retreats'], res['hovers']))
+    if res['sup_logged']:
+        print('  SUPERVISORY submode  : %d of %d GOVERNED steps, at %.0f %% of the cruise speed%s'
+              % (res['sup_steps'], res['governed_steps'], 100 * p['sup_speed'],
+                 '' if not res['sup_triggers'] else '; steps near a bound: ' + ', '.join(
+                     '%s %d' % kv for kv in sorted(res['sup_triggers'].items(), key=lambda kv: -kv[1]))))
 
     print('\nVerdict on sensed data: %s' % res['verdict'])
     print('Plots of this flight: python3 insp_plot_flight.py <the csv>')
@@ -530,11 +549,11 @@ def load(csv_path, params_path):
 def selftest(sample_dir):
     """Decode the log images written by the C tests (model flights flown by
     the real core) and check that this tool reaches the same conclusions."""
-    def run(name):
+    def run(name, change=lambda r: r):
         with open(os.path.join(sample_dir, name), 'rb') as f:
             h, rows = dl.decode_image(f.read())
         # Through the CSV text form, as a real log goes.
-        rows = [{k: ('' if v == '' else str(v)) for k, v in r.items()} for r in rows]
+        rows = [change({k: ('' if v == '' else str(v)) for k, v in r.items()}) for r in rows]
         p = contract_params(h['params'])
         return analyse(rows, p), p
 
@@ -579,14 +598,38 @@ def selftest(sample_dir):
     assert res['wall_latency_bad'] == 0 and res['wall_outliers'] == 0 and not res['monitor_disagrees']
     assert res['wiring_bad'] == 0 and res['held'] == 1
 
-    # A version 2 log (before the A9 change): same records, 28 parameters, and
-    # A9 judged against the threshold that firmware used, the wall's D_FREE.
+    # SUPERVISORY for 10 steps near the bound and 19 of recovery, and before
+    # that for the G6 transient at the start of GOVERNED: the cruise setpoint is
+    # checked against the logged submode.
+    res, p = run('sample_flight_supervisory.raw')
+    assert res['verdict'] == 'PASS' and res['wiring_bad'] == 0, res
+    slow = res['sup_steps']
+    assert 29 + 20 < slow < 29 + 26 and res['sup_triggers'].pop('A6_FLOW') == 10, (slow, res['sup_triggers'])
+    assert set(res['sup_triggers']) == {'G6_WALL', 'G6_FLOOR'}, res['sup_triggers']
+    assert abs(p['sup_speed'] - 0.5) < 1e-6
+    res, _p = run('sample_flight_supervisory.raw', lambda r: dict(r, submode=r['submode'] and 'NORMAL'))
+    assert res['wiring_bad'] == slow, res['wiring_bad']
+
+    # Older logs: 60-byte records and the first parameters only.
     with open(os.path.join(sample_dir, 'sample_flight_pass.raw'), 'rb') as f:
-        v3 = f.read()
-    v2_prefix = dl.HEADER_SIZE + 4 * dl.PARAM_COUNT_V2
-    v2 = bytearray(v3[:v2_prefix] + v3[dl.PREFIX_SIZE:])
-    v2[4], v2[5] = 2, v2_prefix                                     # version, headerSize
-    h, rows = dl.decode_image(bytes(v2))
+        v6 = f.read()
+
+    def older(version, param_count):
+        prefix = dl.HEADER_SIZE + 4 * param_count
+        records = b''.join(v6[a:a + dl.RECORD_SIZE_V3] for a in range(dl.PREFIX_SIZE, len(v6), dl.RECORD_SIZE))
+        image = bytearray(v6[:prefix] + records)
+        image[4], image[5], image[6] = version, prefix, dl.RECORD_SIZE_V3      # version, headerSize, recordSize
+        return dl.decode_image(bytes(image))
+
+    # Version 3 (before the supervisory submode).
+    h, rows = older(3, dl.PARAM_COUNT_V3)
+    assert h['version'] == 3 and 'a9_wall' in h['params'] and 'sup_speed' not in h['params'] and len(rows) > 100
+    res = analyse([{k: ('' if v == '' else str(v)) for k, v in r.items()} for r in rows], contract_params(h['params']))
+    assert res['verdict'] == 'PASS' and not res['sup_logged'], res['verdict']
+
+    # Version 2 (before the A9 change): A9 judged against the threshold that
+    # firmware used, the wall's D_FREE.
+    h, rows = older(2, dl.PARAM_COUNT_V2)
     assert h['version'] == 2 and 'a9_wall' not in h['params'] and len(rows) > 100
     p = contract_params(h['params'])
     assert abs(a9_threshold(p, 'wall') - 0.85) < 1e-6 and not p['platform_monitors']

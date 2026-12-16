@@ -92,6 +92,9 @@ typedef struct {
   uint16_t latMaxMs;     /* largest on a judged step this flight */
   uint16_t e2eMaxW;      /* publication -> decision of new wall readings, largest this flight, ms (GL2) */
   uint16_t e2eMaxF;      /* same, floor                         */
+  /* Supervisory submode of GOVERNED */
+  uint16_t supBits;      /* AHOVER_SUP_BIT() near a bound at this step, AHOVER_SUP_ACTIVE */
+  uint16_t supCnt;       /* times SUPERVISORY was entered this flight */
 } ahoverInspTlm_t;
 
 extern ahoverParams_t ahoverParams;

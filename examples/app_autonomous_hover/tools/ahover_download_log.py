@@ -18,7 +18,7 @@ Then check the flight against the contracts:
 The app exposes the log as a read-only MEM_TYPE_APP memory (type 0x18); this
 script reads it with cflib's memory API. The binary layout is defined in
 src/ahover_ringlog.h: a 32-byte header, the parameter set the flight used, and
-a ring of 60-byte records, one per core step (the sensors, the state estimate,
+a ring of 62-byte records, one per core step (the sensors, the state estimate,
 and the core's view of that step). The parameters are written next to the CSV
 as <name>.json, where insp_check_flight.py picks them up.
 
@@ -38,14 +38,18 @@ import sys
 import threading
 
 HEADER_FMT = '<IBBBBHHHHIIBBB5x'               # ahoverLogHeader_t, 32 bytes
-RECORD_FMT = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'     # ahoverRecord_t (versions 2 and 3), 60 bytes
+RECORD_FMT_V3 = '<IBBBB6HBB3h3h3hH2h2h3h2B2B'  # ahoverRecord_t (versions 2 and 3), 60 bytes
+RECORD_FMT = RECORD_FMT_V3 + 'H'               # version 6: + supBits, 62 bytes
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 RECORD_SIZE = struct.calcsize(RECORD_FMT)
-LOG_VERSION = 3
+RECORD_SIZE_V3 = struct.calcsize(RECORD_FMT_V3)
+LOG_VERSION = 6                        # 4 and 5 are formats of the wind-contracts branch
 # Version 2 (before the A9 change and the platform's accuracy and latency
 # contracts) has the same records and the first 28 parameters; still decoded,
 # so earlier flights can be checked again.
 PARAM_COUNT_V2 = 28
+# Version 3 (before the supervisory submode): likewise, with the first 34.
+PARAM_COUNT_V3 = 34
 MAGIC = 0x31564841                     # "AHV1"
 NO_TARGET_MM = 32767
 INT16_MIN = -32768
@@ -59,7 +63,13 @@ INSP_FLAG_NAMES = ['wall_valid', 'floor_valid', 'a9_checked', 'a9_ok', 'a6_viola
 # monitors, 6-7 the platform's contracts (sensor accuracy G1c/G2c, latency GL).
 MONITOR_NAMES = ['cap', 'rate', 'full', 'prev', 'next', 'clearance', 'accuracy', 'latency']
 
-assert HEADER_SIZE == 32 and RECORD_SIZE == 60
+SUP_ACTIVE = 0x8000                     # AHOVER_SUP_ACTIVE: the submode is SUPERVISORY
+
+assert HEADER_SIZE == 32 and RECORD_SIZE == 62 and RECORD_SIZE_V3 == 60
+
+
+def record_size_for(version):
+    return RECORD_SIZE if version == LOG_VERSION else RECORD_SIZE_V3
 
 
 def load_names():
@@ -81,6 +91,18 @@ def load_names():
     states = [name for name, _ in entries('AHOVER_STATE_LIST')]
     reasons = [desc for _, desc in entries('AHOVER_REASON_LIST')]
     return states, reasons
+
+
+def load_sup_names():
+    """Supervisory trigger names, in bit order (AHOVER_SUP_LIST)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'ahover_types.h')
+    try:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        return []
+    m = re.search(r'#define\s+AHOVER_SUP_LIST\(X\)(.*?)\n\n', text, re.S)
+    return re.findall(r'X\(\s*(\w+)\s*,', m.group(1)) if m else []
 
 
 def load_param_names():
@@ -109,6 +131,7 @@ def load_mode_names():
 
 
 STATE_NAMES, REASON_NAMES = load_names()
+SUP_NAMES = load_sup_names()
 MODE_NAMES = load_mode_names()
 PARAM_NAMES = load_param_names()
 PREFIX_SIZE = HEADER_SIZE + 4 * len(PARAM_NAMES)      # offset of the first record (this version)
@@ -116,7 +139,7 @@ PREFIX_SIZE = HEADER_SIZE + 4 * len(PARAM_NAMES)      # offset of the first reco
 
 def param_names_for(version):
     """The logged parameters of a log of @version, in order."""
-    return PARAM_NAMES[:PARAM_COUNT_V2] if version == 2 else PARAM_NAMES
+    return PARAM_NAMES[:{2: PARAM_COUNT_V2, 3: PARAM_COUNT_V3}.get(version)]
 
 
 def mode_name(code):
@@ -127,6 +150,10 @@ def mode_name(code):
 
 def monitor_names(bits):
     return '+'.join(n for i, n in enumerate(MONITOR_NAMES) if bits & (1 << i))
+
+
+def sup_trigger_names(bits):
+    return '+'.join(n for i, n in enumerate(SUP_NAMES) if bits & (1 << i))
 
 
 def state_name(code):
@@ -148,10 +175,11 @@ def parse_header(blob):
     if not PARAM_NAMES:
         raise ValueError('cannot read the parameter names from ../src/ahover_ringlog.h')
     names = param_names_for(h['version'])
-    if (h['version'] not in (2, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
-            or h['record_size'] != RECORD_SIZE):
+    if (h['version'] not in (2, 3, LOG_VERSION) or h['header_size'] != HEADER_SIZE + 4 * len(names)
+            or h['record_size'] != record_size_for(h['version'])):
         raise ValueError('unsupported log format (version %d, header %d, record %d): this tool reads '
-                         'versions 2 and %d. A version 1 log comes from the milestone-1 hover firmware; decode it '
+                         'versions 2, 3 and %d. Versions 4 and 5 come from the wind-contracts branch; decode '
+                         'them with its tools. A version 1 log comes from the milestone-1 hover firmware; decode it '
                          'with that revision of the tool.'
                          % (h['version'], h['header_size'], h['record_size'], LOG_VERSION))
     h['param_names'] = names
@@ -161,15 +189,18 @@ def parse_header(blob):
 def decode_records(h, record_area):
     """Unroll the ring into chronological order and convert units."""
     rows = []
+    size = h['record_size']
+    fmt = RECORD_FMT if size == RECORD_SIZE else RECORD_FMT_V3
     for k in range(h['count']):
         slot = (h['oldest_index'] + k) % h['capacity']
-        f = struct.unpack_from(RECORD_FMT, record_area, slot * RECORD_SIZE)
+        f = struct.unpack_from(fmt, record_area, slot * size)
         time_ms, state, reason, insp_mode, insp_flags = f[0:5]
         ranges_mm = f[5:11]
         valid_bits, squal = f[11], f[12]
         pos, vel, rpy, vbat_mv = f[13:16], f[16:19], f[19:22], f[22]
         margin, gov, out = f[23:25], f[25:27], f[27:30]
         mon, age = f[30:32], f[32:34]
+        sup = f[34] if len(f) > 34 else None            # None: firmware without the submode
 
         def scaled(v, s):
             return '' if v == INT16_MIN else round(v / s, 4)
@@ -212,6 +243,10 @@ def decode_records(h, record_area):
             'mon_floor': monitor_names(mon[1]) if flying else '',
             'mon_wall_bits': mon[0] if flying else '',
             'mon_floor_bits': mon[1] if flying else '',
+            # The submode of GOVERNED, and what was near its bound (GOVERNED and RETREAT).
+            'submode': ('SUPERVISORY' if sup & SUP_ACTIVE else 'NORMAL')
+                       if sup is not None and row['mode'] == 'GOVERNED' else '',
+            'sup_triggers': sup_trigger_names(sup) if flying and sup is not None else '',
             'wall_age_ms': age[0] if have_core else '',
             'floor_age_ms': age[1] if have_core else '',
         })
@@ -231,20 +266,20 @@ def decode_records(h, record_area):
 
 
 def decode_single_record(raw):
-    """Decode one 60-byte record on its own (the live view over Bluetooth)."""
-    return decode_records({'count': 1, 'capacity': 1, 'oldest_index': 0}, raw)[0]
+    """Decode one 62-byte record on its own (the live view over Bluetooth)."""
+    return decode_records({'count': 1, 'capacity': 1, 'oldest_index': 0, 'record_size': RECORD_SIZE}, raw)[0]
 
 
 def used_record_bytes(h):
     """Bytes of the record area that hold records. A ring that has not wrapped
     yet is filled from slot 0, so a download can stop after the last one."""
-    return min(h['count'], h['capacity']) * RECORD_SIZE
+    return min(h['count'], h['capacity']) * h['record_size']
 
 
 def decode_image(image):
     h = parse_header(image)
     prefix = h['header_size']
-    need = prefix + h['capacity'] * RECORD_SIZE
+    need = prefix + h['capacity'] * h['record_size']
     if len(image) < need:
         raise ValueError('image truncated: %d bytes, expected %d' % (len(image), need))
     values = struct.unpack_from('<%df' % len(h['param_names']), image, HEADER_SIZE)
@@ -316,7 +351,7 @@ CSV_COLUMNS = (['t_s', 'time_ms', 'state', 'reason', 'mode']
                + ['flow_squal', 'x_m', 'y_m', 'z_m', 'vx_mps', 'vy_mps', 'vz_mps', 'vy_body_mps',
                   'roll_deg', 'pitch_deg', 'yaw_deg', 'vbat_v']
                + ['%s_raw_mm' % n for n in RANGE_NAMES]
-               + ['mon_wall_bits', 'mon_floor_bits'])
+               + ['mon_wall_bits', 'mon_floor_bits', 'submode', 'sup_triggers'])
 
 
 def write_csv(path, rows):
@@ -383,7 +418,7 @@ def download(uri):
 
         image = bytearray(read_memory(cf, mem, 0, HEADER_SIZE))
         h = parse_header(image)
-        total = h['header_size'] + h['capacity'] * RECORD_SIZE
+        total = h['header_size'] + h['capacity'] * h['record_size']
         chunk = 2048
         addr = HEADER_SIZE
         while addr < total:

@@ -12,19 +12,26 @@
 #include "ahover_config.h"
 #include "ahover_hal.h"
 
-/* From |r - d| <= rho d follows d <= r / (1 - rho), so |r - d| <= rho/(1-rho) r:
- * the error bound in terms of the reading, which is all the drone has. */
-#define ACC_K (AHOVER_ACC_REL_ERR / (1.0f - AHOVER_ACC_REL_ERR))
+/* The supervisory threshold of a minimum and of a maximum bound. */
+#define SUP_MIN(bound) ((1.0f + AHOVER_SUP_MARGIN) * (bound))
+#define SUP_MAX(bound) ((1.0f - AHOVER_SUP_MARGIN) * (bound))
 
 /* ------------------------------------------------------------------------ */
 /* Sensor accuracy (G1c / G2c)                                               */
 /* ------------------------------------------------------------------------ */
 
-bool ahoverAccuracyAgree(float a, float b, float dtS) {
+static bool agreeWithin(float rho, float a, float b, float dtS) {
+  /* From |r - d| <= rho d follows d <= r / (1 - rho), so |r - d| <= rho/(1-rho) r:
+   * the error bound in terms of the reading, which is all the drone has. */
+  const float k = rho / (1.0f - rho);
   /* |a - b| <= |a - d_a| + |d_a - d_b| + |d_b - b|
    *         <= k a + v dt + k b                      (+ slack) */
-  const float bound = ACC_K * (fabsf(a) + fabsf(b)) + AHOVER_ACC_SPEED_MPS * fabsf(dtS) + AHOVER_ACC_SLACK_M;
+  const float bound = k * (fabsf(a) + fabsf(b)) + AHOVER_ACC_SPEED_MPS * fabsf(dtS) + AHOVER_ACC_SLACK_M;
   return fabsf(a - b) <= bound;
+}
+
+bool ahoverAccuracyAgree(float a, float b, float dtS) {
+  return agreeWithin(AHOVER_ACC_REL_ERR, a, b, dtS);
 }
 
 /* The slot insp_median_or_min() takes its value from, with the same tie
@@ -60,6 +67,7 @@ void ahoverAccuracyStep(ahoverAccuracyMon_t* m, const insp_margin_channel_t* est
   m->lastStamp = stamp;
   m->haveStamp = true;
   const bool pushed = fresh && est->last_reading_valid && est->last_valid_stamp == stamp;
+  m->near = false;
 
   if (pushed) {
     const int slot = m->head;               /* where the core just wrote it */
@@ -69,7 +77,9 @@ void ahoverAccuracyStep(ahoverAccuracyMon_t* m, const insp_margin_channel_t* est
       /* Against the median of the window it joins: the margin the governor
        * used last step, itself robust to one outlier. */
       const int ms = medianSlot(m->val, m->n);
-      outlier = !ahoverAccuracyAgree(sample, m->val[ms], stamp - m->stamp[ms]);
+      const float dtS = stamp - m->stamp[ms];
+      outlier = !ahoverAccuracyAgree(sample, m->val[ms], dtS);
+      m->near = !agreeWithin(SUP_MAX(AHOVER_ACC_REL_ERR), sample, m->val[ms], dtS);
     }
     m->stamp[slot] = stamp;
     m->outlier[slot] = outlier;
@@ -149,7 +159,86 @@ void ahoverLatencyStep(ahoverLatencyMon_t* m, uint32_t acqMs, const uint32_t pub
 }
 
 /* ------------------------------------------------------------------------ */
-/* Both                                                                      */
+/* Supervisory submode                                                       */
+/* ------------------------------------------------------------------------ */
+
+/* A1/A2, the two numbers behind one channel's reading. No target at all is the
+ * validity check's business, not a range near its limit. */
+static bool readingNear(const insp_channel_params_t* p, const insp_margin_channel_t* est, float rangeM, float now,
+                        float T) {
+  const bool hasTarget = rangeM < INSP_RANGE_INVALID_M - 0.001f;
+  return (hasTarget && rangeM > SUP_MAX(p->r_max_used)) ||
+         !(now - est->last_valid_stamp <= SUP_MAX(2.0f * T));      /* the core's freshness rule: 2T */
+}
+
+static uint16_t nearBounds(const ahoverContracts_t* c, const insp_drone_t* d, const insp_hal_in_t* in,
+                           const insp_hal_out_t* out) {
+  const insp_params_t* p = &d->p;
+  uint16_t b = 0;
+
+  /* Like the core's monitor, an invalid margin is not judged. */
+  if (d->wall.valid && !(d->wall.margin > SUP_MIN(p->wall.d_min)))    { b |= AHOVER_SUP_BIT(G9_WALL); }
+  if (d->floor.valid && !(d->floor.margin > SUP_MIN(p->floor.d_min))) { b |= AHOVER_SUP_BIT(G9_FLOOR); }
+
+  const bool tilt = !(fabsf(in->roll) <= SUP_MAX(p->theta_max) && fabsf(in->pitch) <= SUP_MAX(p->theta_max));
+  const bool yaw = !(fabsf(in->yaw) <= SUP_MAX(p->psi_max));
+  if (tilt || yaw || readingNear(&p->wall, &d->est_wall, in->wall_range_m, in->t, p->T)) {
+    b |= AHOVER_SUP_BIT(A1_WALL);
+  }
+  if (tilt || readingNear(&p->floor, &d->est_floor, in->floor_range_m, in->t, p->T)) {
+    b |= AHOVER_SUP_BIT(A2_FLOOR);
+  }
+
+  if (!(in->flow_squal >= SUP_MIN(p->q_min))) { b |= AHOVER_SUP_BIT(A6_FLOW); }
+
+  if (!(fabsf(in->vy_est - out->vy) <= SUP_MAX(p->track_err))) { b |= AHOVER_SUP_BIT(G6_WALL); }
+  if (!(fabsf(in->vz_est - out->vz) <= SUP_MAX(p->track_err))) { b |= AHOVER_SUP_BIT(G6_FLOOR); }
+
+  if (c->acc[AHOVER_CH_WALL].near)  { b |= AHOVER_SUP_BIT(G1C_WALL); }
+  if (c->acc[AHOVER_CH_FLOOR].near) { b |= AHOVER_SUP_BIT(G2C_FLOOR); }
+
+  if ((float)c->lat.pipeMs > SUP_MAX((float)AHOVER_LAT_PIPE_MAX_MS)) { b |= AHOVER_SUP_BIT(GL1); }
+  if ((float)c->lat.e2eMs[AHOVER_CH_WALL] > SUP_MAX((float)AHOVER_LAT_E2E_MAX_MS) ||
+      (float)c->lat.e2eMs[AHOVER_CH_FLOOR] > SUP_MAX((float)AHOVER_LAT_E2E_MAX_MS)) {
+    b |= AHOVER_SUP_BIT(GL2);
+  }
+  return b;
+}
+
+void ahoverSupervisorStep(ahoverContracts_t* c, const insp_drone_t* d, const insp_hal_in_t* in,
+                          const insp_hal_out_t* out) {
+  ahoverSupervisor_t* s = &c->sup;
+  const bool contractMode = (d->mode == INSP_MODE_GOVERNED) || (d->mode == INSP_MODE_RETREAT);
+  s->near = contractMode ? nearBounds(c, d, in, out) : 0;
+
+  /* A step that cannot be judged does not count as a clear one. */
+  const bool clear = contractMode && s->near == 0 && d->wall.valid && d->floor.valid;
+  s->clearSteps = (s->active && clear) ? (uint8_t)(s->clearSteps + 1) : 0;
+
+  if (s->near != 0 && !s->active) {
+    s->active = true;
+    s->entries++;
+  } else if (s->clearSteps >= AHOVER_SUP_CLEAR_STEPS) {
+    s->active = false;
+    s->clearSteps = 0;
+  }
+}
+
+uint16_t ahoverSupervisorBits(const ahoverSupervisor_t* s) {
+  return (uint16_t)(s->near | (s->active ? AHOVER_SUP_ACTIVE : 0u));
+}
+
+const char* ahoverSupName(int idx) {
+  static const char* const names[] = {
+#define AHOVER_X(name, str) str,
+    AHOVER_SUP_LIST(AHOVER_X)
+#undef AHOVER_X
+  };
+  return (idx >= 0 && idx < AHOVER_SUP_COUNT) ? names[idx] : "?";
+}
+
+/* ------------------------------------------------------------------------ */
+/* All                                                                       */
 /* ------------------------------------------------------------------------ */
 
 void ahoverContractsReset(ahoverContracts_t* c) {
@@ -157,6 +246,7 @@ void ahoverContractsReset(ahoverContracts_t* c) {
     ahoverAccuracyReset(&c->acc[ch]);
   }
   ahoverLatencyReset(&c->lat);
+  memset(&c->sup, 0, sizeof(c->sup));
 }
 
 void ahoverContractsStep(ahoverContracts_t* c, const insp_drone_t* d, const insp_hal_in_t* in,

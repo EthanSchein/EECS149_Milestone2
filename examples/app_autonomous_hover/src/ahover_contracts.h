@@ -50,6 +50,29 @@
  * (ahover_hal.c): this step's output is not sent (zero-velocity hold), then
  * the core's LAND. Verdict FAIL. Outliers alone: verdict ASSUMPTION VIOLATED.
  *
+ * Supervisory submode: the same contracts, watched 20 % before their bounds
+ * (AHOVER_SUP_MARGIN). It only decides between NORMAL and SUPERVISORY; what
+ * SUPERVISORY does (a slower cruise in GOVERNED) is in ahoverHalFlightCycle.
+ * No bound, verdict or response above depends on it.
+ *   Minimum bounds, supervised at 1.20 x:
+ *     G9     sensed margin, wall and floor (d_min)
+ *     A6     flow quality (q_min)
+ *   Maximum bounds, supervised at 0.80 x:
+ *     A1/A2  roll, pitch, yaw (A1), longest trusted range, age of the reading
+ *     G6     tracking proxy (track_err), sideways and vertical
+ *     G1c/2c the relative error rho of the consistency check
+ *     GL1/2  latency
+ *   Not supervised, because there is no "near" to detect:
+ *     A9     checked once, before governed flight begins
+ *     G5     the governor's command EQUALS its bound whenever it works as
+ *            specified, so 0.80 x would hold at every step of every approach
+ *     valid/invalid readings, step counters, "no target": discrete
+ *   Not supervised, by choice: the A6 battery. 1.20 x v_min = 3.84 V is above
+ *   the voltage in the air, so the drone would never be in NORMAL. Below v_min
+ *   the core lands, as always.
+ *   Not listed, because another entry always comes first: the shortest trusted
+ *   range (G9) and AS, the speed along the beam (G6).
+ *
  * Pure logic, host-testable: no firmware or FreeRTOS calls.
  */
 #pragma once
@@ -78,6 +101,8 @@ typedef struct {
   float lastStamp;           /* stamp of the reading at the previous step */
   bool  haveStamp;
   /* Results */
+  bool  near;                /* this step's new reading agrees with the window
+                                at rho, but not at 0.80 rho (or not at all)  */
   bool  violated;            /* latched                                     */
   int   outliers;            /* outliers that joined the window on judged steps */
 } ahoverAccuracyMon_t;
@@ -94,9 +119,18 @@ typedef struct {
   uint32_t e2eMaxMs[AHOVER_CH_COUNT];
 } ahoverLatencyMon_t;
 
+/* The supervisory submode. */
+typedef struct {
+  bool     active;           /* SUPERVISORY; false = NORMAL                 */
+  uint8_t  clearSteps;       /* consecutive steps with nothing near a bound */
+  uint16_t near;             /* AHOVER_SUP_BIT(): near its bound at this step */
+  uint16_t entries;          /* times SUPERVISORY was entered               */
+} ahoverSupervisor_t;
+
 typedef struct {
   ahoverAccuracyMon_t acc[AHOVER_CH_COUNT];
   ahoverLatencyMon_t lat;
+  ahoverSupervisor_t sup;
 } ahoverContracts_t;
 
 void ahoverContractsReset(ahoverContracts_t* c);
@@ -109,6 +143,22 @@ void ahoverContractsReset(ahoverContracts_t* c);
  *  @p judged      the step started in GOVERNED or RETREAT */
 void ahoverContractsStep(ahoverContracts_t* c, const insp_drone_t* d, const insp_hal_in_t* in,
                          const ahoverSnapshot_t* s, uint32_t decisionMs, bool judged);
+
+/** Choose NORMAL or SUPERVISORY for the step just taken. Call right after
+ *  ahoverContractsStep(), whose results it uses. @p out: the core's output.
+ *
+ *  Evaluated on steps that END in GOVERNED or RETREAT. Any contract near its
+ *  bound enters SUPERVISORY at once; AHOVER_SUP_CLEAR_STEPS consecutive steps
+ *  without one, with both margins valid, leave it. In the other modes the
+ *  submode is kept and the count starts over, so a GOVERNED flight that was
+ *  interrupted resumes as it was. */
+void ahoverSupervisorStep(ahoverContracts_t* c, const insp_drone_t* d, const insp_hal_in_t* in,
+                          const insp_hal_out_t* out);
+
+/** The submode and its triggers in one word (AHOVER_SUP_BIT, _ACTIVE). */
+uint16_t ahoverSupervisorBits(const ahoverSupervisor_t* s);
+
+const char* ahoverSupName(int idx);
 
 /** AHOVER_MONBIT_ACCURACY / AHOVER_MONBIT_LATENCY of one channel. */
 uint8_t ahoverContractsBits(const ahoverContracts_t* c, ahoverChannel_t ch);

@@ -50,6 +50,7 @@ void ahoverHalParamsDefault(ahoverInspParams_t* u) {
   u->vMin      = p.v_min;
   u->qMin      = p.q_min;
   u->psiMaxDeg = p.psi_max * RAD_TO_DEG;
+  u->supSpeed  = AHOVER_DEFAULT_SUP_SPEED;
 }
 
 static void buildChannel(insp_channel_params_t* c, float alpha, float dMin, float buffer, float rate) {
@@ -102,6 +103,7 @@ uint8_t ahoverHalBuildParams(const ahoverInspParams_t* u, insp_params_t* p, ahov
   plan->cruiseMps  = p->cruise_speed;
   plan->endXM      = p->end_x;
   plan->doneHoldS  = ahoverClampOr(u->doneHoldS, 0.0f, AHOVER_DONE_HOLD_MAX_S, d.doneHoldS);
+  plan->supSpeed   = ahoverClampOr(u->supSpeed, AHOVER_SUP_SPEED_MIN, 1.0f, d.supSpeed);
 
   uint8_t bad = 0;
   /* A9 is checked once, when the floor margin first reaches the takeoff
@@ -424,6 +426,7 @@ void ahoverHalFlightCycle(ahoverHalFlight_t* f, const ahoverSnapshot_t* s, uint3
   ahoverContractsStep(&f->contracts, &f->drone, &f->in, s, decisionMs, judged);
   const uint8_t platformBits = (uint8_t)(ahoverContractsBits(&f->contracts, AHOVER_CH_WALL) |
                                          ahoverContractsBits(&f->contracts, AHOVER_CH_FLOOR));
+  ahoverSupervisorStep(&f->contracts, &f->drone, &f->in, &out);
 
   /* ---- 3. Responses to the contract monitors, end of mission ---- */
   ahoverHalDecision_t decision;
@@ -444,6 +447,10 @@ void ahoverHalFlightCycle(ahoverHalFlight_t* f, const ahoverSnapshot_t* s, uint3
     flightRequestLand(f, AHOVER_REASON_CONTROL_OUTPUT_INVALID);   /* f->cmd is a zero-velocity hold */
   } else if (decision.holdOutput) {
     memset(&f->cmd, 0, sizeof(f->cmd));
+  } else if (f->stepMode == INSP_MODE_GOVERNED && f->contracts.sup.active) {
+    /* SUPERVISORY: slower along the wall. The governors' commands (vy, vz) are
+     * sent as they are: they keep the distances and back away. */
+    f->cmd.vx *= f->plan.supSpeed;
   }
 
   /* Backstop: the core stops the motors itself on touchdown, at the latest
@@ -550,6 +557,7 @@ void ahoverHalLogParams(const insp_params_t* p, const ahoverPlan_t* plan, ahover
   v[AHOVER_LOG_PARAM_ACC_SLACK]         = AHOVER_ACC_SLACK_M;
   v[AHOVER_LOG_PARAM_LAT_PIPE_MAX]      = (float)AHOVER_LAT_PIPE_MAX_MS * 0.001f;
   v[AHOVER_LOG_PARAM_LAT_E2E_MAX]       = (float)AHOVER_LAT_E2E_MAX_MS * 0.001f;
+  v[AHOVER_LOG_PARAM_SUP_SPEED]         = plan->supSpeed;
 }
 
 void ahoverHalRecordSnapshot(ahoverRecord_t* r, const ahoverSnapshot_t* s, uint8_t state, uint8_t reason) {
@@ -594,6 +602,7 @@ void ahoverHalRecordCore(ahoverRecord_t* r, const insp_drone_t* d, const ahoverC
   if (pc) {
     r->monBits[0] |= ahoverContractsBits(pc, AHOVER_CH_WALL);
     r->monBits[1] |= ahoverContractsBits(pc, AHOVER_CH_FLOOR);
+    r->supBits = ahoverSupervisorBits(&pc->sup);
   }
   r->ageMs[0] = ahoverHalAgeMs(in->t, in->wall_stamp);
   r->ageMs[1] = ahoverHalAgeMs(in->t, in->floor_stamp);

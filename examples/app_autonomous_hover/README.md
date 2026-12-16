@@ -99,7 +99,7 @@ controller, one actuation path.
 src/
   inspection/            THE CORE, from the simulation, with one change (section 2)
   ahover_hal.c/.h        PURE: adapter between platform and core; the flight cycle
-  ahover_contracts.c/.h  PURE: the platform's contracts: sensor accuracy, end-to-end latency
+  ahover_contracts.c/.h  PURE: the platform's contracts: sensor accuracy, end-to-end latency; the supervisory submode
   ahover_safety.c/.h     PURE: preflight checks, envelope monitor, failsafe lander
   ahover_start.c/.h      PURE: whether a Bluetooth START may begin a mission (token, repeats, checks)
   ahover_trigger.c/.h    PURE: up-sensor classifier (cancels the countdown); the former start gesture, unused
@@ -356,6 +356,56 @@ while ago, and a closing command is what ages badly; the core's LAND needs
 neither fresh data nor horizontal motion. GL1 is the part the app controls and
 usually trips first; GL2 is the end-to-end statement the error budget needs.
 
+### 4.3 Supervisory submode
+
+GOVERNED has two submodes. **NORMAL** is the controller as described above.
+**SUPERVISORY** is the same controller, governors, PID gains and distances with
+the forward speed reduced to `insp.supSpeed` × `cruise` (default 0.5). The
+core does not know about it: `ahoverSupervisorStep` (`ahover_contracts.c`)
+chooses the submode after each core step, and `ahoverHalFlightCycle` scales
+`vx` as its last action, only on steps that end in GOVERNED.
+
+**Entry**, in the same step, when a contract comes within 20 % of its bound
+(`AHOVER_SUP_MARGIN`). The bounds themselves are unchanged:
+
+| Contract | Bound | Supervised at | Trigger |
+|---|---|---|---|
+| G9 clearance, wall / floor | > 0.20 m | 0.24 m | `G9_WALL`, `G9_FLOOR` |
+| A1 wall reading: tilt, yaw, range, age | 35°, 20°, 1.9 m, 0.2 s | 28°, 16°, 1.52 m, 0.16 s | `A1_WALL` |
+| A2 floor reading: tilt, range, age | 35°, 2.5 m, 0.2 s | 28°, 2.0 m, 0.16 s | `A2_FLOOR` |
+| A6 flow quality | 30 | 36 | `A6_FLOW` |
+| G6 tracking proxy, sideways / vertical | 0.15 m/s | 0.12 m/s | `G6_WALL`, `G6_FLOOR` |
+| G1c / G2c accuracy: rho of the consistency check | 5 % | 4 % | `G1C_WALL`, `G2C_FLOOR` |
+| GL1, GL2 latency | 50, 150 ms | 40, 120 ms | `GL1`, `GL2` |
+
+Not supervised: A9 (checked once, before GOVERNED), reading validity and step
+counters (discrete), and G5. The governor's command *equals* its G5 bound
+whenever it works as specified, so a threshold at 0.8 × would hold at every
+step of every approach. The **A6 battery** is left out by choice: 1.20 × 3.2 V =
+3.84 V is above the voltage in the air (flight `f2`: 3.59 to 3.73 V), so the
+drone would never be in NORMAL. Below 3.2 V it lands, as always.
+
+**Exit** after 20 consecutive steps (2 s) with nothing near a bound and both
+margins valid. Steps in RETREAT count; the other modes keep the submode and
+restart the count.
+
+**Safety responses come first and are unchanged.** RETREAT, HOVER, DONE and LAND
+keep their speeds (RETREAT its full cruise as well), the governors' `vy` and
+`vz` are never scaled, and a held output stays zero. Tested in `test_hal.c`:
+eight responses, each flown in SUPERVISORY with and without the reduction, give
+the same steps, reasons and verdicts.
+
+What to expect in flight:
+
+* **Every GOVERNED phase starts in SUPERVISORY for about 2 s**: the commands
+  step from the climb to the approach, and G6 compares the velocity estimate
+  with the command of the same step.
+* **The wall's G9 threshold (0.24 m) lies below the RETREAT entry (0.25 m)**: by
+  the time it trips, the drone is already backing away.
+* **The mission time is not extended.** A slower drone can reach `missionS`
+  before `endX`: verdict INCOMPLETE instead of PASS.
+* With `cruise = 0` the submode is reported and changes nothing.
+
 ## 5. The platform around the core
 
 ### State machine
@@ -532,6 +582,7 @@ START is accepted, again for every mission; reset on reboot.
 | `vMin` | 3.2 | 3.0–3.7 | A6 battery V |
 | `qMin` | 30 | 0–150 | A6 flow quality |
 | `psiMax` | 20 | 5–45 | A1 yaw limit, degrees |
+| `supSpeed` | 0.5 | 0.1–1 | forward speed in SUPERVISORY, fraction of `cruise` (section 4.3). 1 = no reduction |
 
 Bold defaults are the platform's, chosen small for first flights
 (`ahover_config.h`; `make INSP_CRUISE=0.3 INSP_END_X=3 INSP_MISSION_S=15`
@@ -581,7 +632,9 @@ cycle, µs), `wallAge`, `floorAge` (ms), `minWall`, `minFloor` (smallest sensed
 margin under contract, −1 = none), `accW`, `accF` (accuracy outliers),
 `latMs` (acquisition → decision of the latest step, ms; also on the ground),
 `latMax`, `e2eMaxW`, `e2eMaxF` (largest GL1 / GL2 values under contract this
-flight, ms).
+flight, ms), `supBits` (bit 15 SUPERVISORY; bits 0–10 the contracts near their
+bound at this step, in the order of `AHOVER_SUP_LIST`, `src/ahover_types.h`),
+`supCnt` (times SUPERVISORY was entered this flight).
 
 `ahover` — platform status: `state`, `reason`, `pfPhase`, `startTok` (start
 token, section 10.4), `startReady` (1 = IDLE and every gate check passes), `pfFailed`
@@ -596,14 +649,17 @@ Reason codes: `AHOVER_REASON_LIST` in `src/ahover_types.h` (0-based).
 ### Onboard log
 
 A session starts when a START is accepted and is frozen 2 s after DONE,
-FAULT or an aborted preflight. **One 60-byte record per core step** (10 Hz):
+FAULT or an aborted preflight. **One 62-byte record per core step** (10 Hz):
 time, state, reason; the six ranges; flow quality; position, velocity,
 attitude; battery; and the core's view of that step: mode, flags, both margins,
 both governor commands, the setpoint sent, the monitor bits (the core's and
-the platform's) and the age of the wall and floor readings. The **parameter
+the platform's), the age of the wall and floor readings, and the supervisory
+submode with its triggers (CSV columns `submode`, `sup_triggers`; the console
+prints each transition). The **parameter
 set the flight used** is stored with it, including A9's wall threshold and the
-accuracy and latency bounds (log version 3; the tools still read version 2
-logs, and judge their A9 against the 0.85 m that firmware used). 350 records =
+accuracy and latency bounds (log version 6; the tools still read versions 2 and
+3, and judge A9 in a version 2 log against the 0.85 m that firmware used.
+Versions 4 and 5 are the `wind-contracts` branch's). 350 records =
 35 s; when full the oldest are overwritten.
 
 ```sh
@@ -628,7 +684,7 @@ python3 tools/ahover_ble.py --address <ADDR> console                 # the firmw
 ```
 
 `live` shows the record the flight task produced in its latest cycle: the
-same 60 bytes that go into the log, decoded by the same code, so the columns
+same 62 bytes that go into the log, decoded by the same code, so the columns
 are those of a downloaded log. It exists whether or not a session is
 recording; on the ground it carries the perception preview. The link carries
 a few records a second of the ten the core produces: **for checking a flight,
@@ -765,7 +821,7 @@ Two properties of the STM32 side (`radiolink.c`, `crtp.c`) shape everything:
 | Ranges request | `D2 41 03`, then poll | this app: six distances, validity, blocked masks |
 | Sensor statistics | `D2 41 04 <0..5>` / reset `D2 41 05` | this app: per-sensor counters (every sample) |
 | Contract status | `D2 41 06`, then poll | this app: core mode, margins, governor commands, monitor verdicts (`ahoverInspMsg_t`) |
-| Latest log record | `D2 41 07 <offset> <len>`, then poll | this app: the newest 60-byte record in pieces of ≤ 26 bytes. Offset 0 takes a snapshot; each reply names its snapshot and offset, so pieces are never mixed |
+| Latest log record | `D2 41 07 <offset> <len>`, then poll | this app: the newest 62-byte record in pieces of ≤ 26 bytes. Offset 0 takes a snapshot; each reply names its snapshot and offset, so pieces are never mixed |
 | Flight log | `41 <id> <addr 4> <len>` (CRTP port 4), then poll | **firmware** memory service, unchanged: the same read cflib does over USB. ≤ 24 bytes per packet. Refused for the records while flying |
 | Console text | – (arrives with the polls) | **firmware** console, port 0 |
 | Emergency-stop watchdog (optional dead-man) | `91 04` every < 1 s | firmware supervisor |
@@ -903,7 +959,7 @@ occupies the one connection.
 * Everything a Bluetooth client can ask for is served by tasks below the
   flight task's priority (AHV-LINK and the firmware's memory task at 1,
   against 2), from data the flight task has already published; the one lock
-  they share with it is held for a single 60-byte copy.
+  they share with it is held for a single 62-byte copy.
 * Losing BLE (range, Mac asleep) has no effect on the flight, once started.
   Neither has using it: no setpoint, parameter or contract input can arrive
   that way. A client can ask for three things: start (only from IDLE, with
@@ -1164,7 +1220,7 @@ Done here, without hardware:
 * **The core is the simulation's plus the A9 change** (section 2): checksums
   match `CORE.sha256`; the simulation's unit tests, with the A9 additions,
   pass on the copy (78 checks).
-* **Platform modules**: 516 checks (gesture, the START decision (token,
+* **Platform modules**: 716 checks (the supervisory thresholds, entry and recovery; gesture, the START decision (token,
   repeats, state, checks, age, token sequence), preflight incl. parameter
   consistency, envelope monitor, failsafe lander, clearance hold, range
   statistics, convergence, ring log incl. the parameter block and the
@@ -1174,7 +1230,7 @@ Done here, without hardware:
   of bench run 2n, gaps,
   judged and not; the latency monitor: bounds, new vs held readings, clock
   wrap).
-* **Adapter and whole flights**: 464 checks. A model drone (velocity follows
+* **Adapter and whole flights**: 6912 checks (most of them step-by-step comparisons of the supervisory flights). A model drone (velocity follows
   the setpoint with a lag; the same sensor snapshots, units, publish rates and
   ages as the firmware's) is flown by the real core through the real flight
   cycle (`ahoverHalFlightCycle`, the function the flight task calls). Covered:
@@ -1189,7 +1245,7 @@ Done here, without hardware:
   wall, estimator switch; takeoff timeout; landing without the ranger; landing
   backstop. Every nominal flight also checks that no accuracy or latency
   monitor fires.
-* **The real flight and link tasks** (`test_flight.c`, 530 checks):
+* **The real flight and link tasks** (`test_flight.c`, 562 checks):
   `ahover_flight.c` and `ahover_link.c`, unchanged, compiled as a flight image
   on the host against stand-ins for FreeRTOS, the supervisor, the commander,
   the sensors and the app channel; a model drone flies; START and LAND reach

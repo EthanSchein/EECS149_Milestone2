@@ -167,6 +167,7 @@ typedef struct {
   uint32_t leftTick, downTick, seq, rng;
   /* Conditions and faults */
   float vbat;
+  uint8_t squal;
   bool usb, batteryLow;
   uint16_t rightMm;             /* 32766 = nothing */
   float carriedZ;               /* > 0: held up by hand at this height */
@@ -203,6 +204,7 @@ static void worldInit(void) {
   w.wallY = 10.0f;
   placeDrone(1.2f);
   w.vbat = 3.95f;
+  w.squal = 110;
   w.rightMm = 32766;
   w.leftMm = 1200;
   w.downMm = 15;
@@ -440,7 +442,7 @@ static void runSample(void) {
   s.varPX = s.varPY = s.varPZ = 0.0001f;
   s.varZ = 0.0002f;
   s.estimateFinite = true;
-  s.flowSqual = 110;
+  s.flowSqual = w.squal;
   s.vbat = w.vbat;
   s.usbPower = w.usb;
   s.batteryLow = w.batteryLow;
@@ -771,6 +773,43 @@ static void testContractsAcrossMissions(void) {
   CHECK_EQ(ahoverInsp.verdict, AHOVER_VERDICT_INCOMPLETE);
 }
 
+static void testSupervisorySubmode(void) {
+  printf("supervisory submode: transitions and triggers on the console and in the telemetry\n");
+  placeDrone(1.2f);
+  runFor(1.5f);
+  ahoverInspParams.cruise = 0.2f;
+  ahoverInspParams.missionS = 8.0f;
+  CHECK_EQ(pressS().result, AHOVER_START_ACCEPTED);
+  CHECK(runUntilMode(INSP_MODE_GOVERNED, 20.0f));
+  runFor(3.0f);                                               /* past the G6 transient at the start */
+  consoleClear();
+  CHECK_EQ(ahoverInsp.supBits, 0);
+  CHECK(fabsf(ahoverInsp.vx - 0.2f) < 1e-6f && !consoleSaid("submode:"));
+  w.vbat = 3.50f;                                             /* the battery is not supervised */
+  runFor(0.5f);
+  CHECK(ahoverInsp.supBits == 0 && !consoleSaid("submode:"));
+  w.squal = 33;                                               /* between q_min 30 and 1.20 x q_min 36 */
+  runFor(0.1f);
+  CHECK_EQ(ahoverInsp.supBits, AHOVER_SUP_ACTIVE | AHOVER_SUP_BIT(A6_FLOW));
+  CHECK(fabsf(ahoverInsp.vx - 0.1f) < 1e-6f && fabsf(sup.vx - 0.1f) < 1e-6f);   /* what the commander got */
+  CHECK(consoleSaid("submode: NORMAL -> SUPERVISORY") && consoleSaid("A6 flow quality") && !consoleSaid("G9 wall"));
+  w.squal = 110;
+  runFor(1.9f);
+  CHECK(!consoleSaid("submode: SUPERVISORY -> NORMAL"));
+  runFor(0.1f);
+  CHECK(consoleSaid("submode: SUPERVISORY -> NORMAL"));
+  CHECK(ahoverInsp.supBits == 0 && fabsf(sup.vx - 0.2f) < 1e-6f);
+  CHECK(runUntilState(AHOVER_STATE_IDLE, 40.0f));
+  CHECK_EQ(reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(ahoverInsp.supCnt, 2);
+  CHECK(consoleSaid("supervisory submode entered 2 time(s)"));
+  checkIdleAndReset();
+  CHECK_EQ(ahoverSupervisorBits(&flight.contracts.sup), 0);   /* nothing for the next mission to inherit */
+  w.vbat = 3.95f;
+  ahoverInspParams.cruise = AHOVER_DEFAULT_CRUISE_MPS;
+  ahoverInspParams.missionS = 3.0f;
+}
+
 static void testCancelAndOperatorLand(void) {
   printf("cancel during the countdown (Bluetooth land, hand above); operator land in flight\n");
   placeDrone(1.2f);
@@ -961,6 +1000,7 @@ int main(void) {
   testRefusedTokenAndState();
   testMissionsInARow();
   testContractsAcrossMissions();
+  testSupervisorySubmode();
   testCancelAndOperatorLand();
   testUndecidedNeverLate();
   testWatchdogAcrossMissions();

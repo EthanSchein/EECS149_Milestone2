@@ -146,6 +146,8 @@ PARAM_ADD(PARAM_FLOAT, vMin, &ahoverInspParams.vMin)
 PARAM_ADD(PARAM_FLOAT, qMin, &ahoverInspParams.qMin)
 /** @brief A1: largest yaw from the takeoff heading at which the wall reading is trusted [deg] */
 PARAM_ADD(PARAM_FLOAT, psiMax, &ahoverInspParams.psiMaxDeg)
+/** @brief Supervisory submode: forward speed as a fraction of cruise, 0.1..1 (1 = no reduction) */
+PARAM_ADD(PARAM_FLOAT, supSpeed, &ahoverInspParams.supSpeed)
 PARAM_GROUP_STOP(insp)
 
 /**
@@ -255,4 +257,8 @@ LOG_ADD(LOG_UINT16, latMax, &ahoverInsp.latMaxMs)
 LOG_ADD(LOG_UINT16, e2eMaxW, &ahoverInsp.e2eMaxW)
 /** @brief GL2: largest floor publication-to-decision latency under contract this flight [ms] */
 LOG_ADD(LOG_UINT16, e2eMaxF, &ahoverInsp.e2eMaxF)
+/** @brief Supervisory submode: bit 15 = SUPERVISORY; bits 0-10 the contracts within 20 % of their bound at this step (AHOVER_SUP_LIST in ahover_types.h) */
+LOG_ADD(LOG_UINT16, supBits, &ahoverInsp.supBits)
+/** @brief Times SUPERVISORY was entered this flight */
+LOG_ADD(LOG_UINT16, supCnt, &ahoverInsp.supCnt)
 LOG_GROUP_STOP(insp)

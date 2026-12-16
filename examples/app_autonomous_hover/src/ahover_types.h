@@ -105,6 +105,34 @@ typedef enum {
 } ahoverReason_t;
 
 /* ------------------------------------------------------------------------ */
+/* Supervisory submode: the contracts that can trigger it                    */
+/* ------------------------------------------------------------------------ */
+
+/* Bit i of a trigger mask (log insp.supBits, record supBits) is entry i. */
+#define AHOVER_SUP_LIST(X)                                                        \
+  X(G9_WALL,    "G9 wall clearance")                                              \
+  X(G9_FLOOR,   "G9 floor clearance")                                             \
+  X(A1_WALL,    "A1 wall reading")                                                \
+  X(A2_FLOOR,   "A2 floor reading")                                               \
+  X(A6_FLOW,    "A6 flow quality")                                                \
+  X(G6_WALL,    "G6 sideways tracking")                                           \
+  X(G6_FLOOR,   "G6 vertical tracking")                                           \
+  X(G1C_WALL,   "G1c wall accuracy")                                              \
+  X(G2C_FLOOR,  "G2c floor accuracy")                                             \
+  X(GL1,        "GL1 decision latency")                                           \
+  X(GL2,        "GL2 end-to-end latency")
+
+typedef enum {
+#define AHOVER_X(name, str) AHOVER_SUP_IDX_##name,
+  AHOVER_SUP_LIST(AHOVER_X)
+#undef AHOVER_X
+  AHOVER_SUP_COUNT
+} ahoverSupIdx_t;
+
+#define AHOVER_SUP_BIT(name) ((uint16_t)(1u << AHOVER_SUP_IDX_##name))
+#define AHOVER_SUP_ACTIVE    ((uint16_t)(1u << 15))   /* the submode is SUPERVISORY */
+
+/* ------------------------------------------------------------------------ */
 /* Sensor snapshot, produced by the acquisition task at the sample rate      */
 /* ------------------------------------------------------------------------ */
 
@@ -201,4 +229,5 @@ typedef struct {
   float cruiseMps;    /* forward speed along the wall                        */
   float endXM;        /* distance to fly along the wall                      */
   float doneHoldS;    /* time to hold the end position before landing        */
+  float supSpeed;     /* SUPERVISORY: forward speed as a fraction of cruise  */
 } ahoverPlan_t;

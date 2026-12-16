@@ -27,8 +27,11 @@
  * a flight can be checked offline the way a simulation run is.
  * Version 3: the same records; monBits bits 6-7 carry the platform's sensor
  * accuracy and latency contracts, and the parameter block grew by their
- * bounds and A9's wall threshold (appended: a version 2 block is a prefix). */
-#define AHOVER_LOG_VERSION 3
+ * bounds and A9's wall threshold (appended: a version 2 block is a prefix).
+ * Version 6: records grew by supBits, the supervisory submode, and the
+ * parameters by SUP_SPEED (both appended). Versions 4 and 5 are other formats,
+ * of the wind-contracts branch. */
+#define AHOVER_LOG_VERSION 6
 
 typedef struct __attribute__((packed)) {
   /* Platform */
@@ -55,6 +58,8 @@ typedef struct __attribute__((packed)) {
                              bits 0-5 the core's, 6-7 the platform's        */
   uint8_t  ageMs[2];      /* wall, floor: age of the reading used, ms
                              (255 = older)                                   */
+  uint16_t supBits;       /* AHOVER_SUP_BIT(): contracts near their bound at
+                             this step; AHOVER_SUP_ACTIVE: SUPERVISORY       */
 } ahoverRecord_t;
 
 /* The parameters latched for the session, so that a log can be checked
@@ -94,7 +99,8 @@ typedef struct __attribute__((packed)) {
   X(ACC_SPEED)          /* m/s, speed bound of the consistency check */ \
   X(ACC_SLACK)          /* m, slack of the consistency check          */ \
   X(LAT_PIPE_MAX)       /* s, GL1 acquisition -> decision bound       */ \
-  X(LAT_E2E_MAX)        /* s, GL2 publication -> decision bound       */
+  X(LAT_E2E_MAX)        /* s, GL2 publication -> decision bound       */ \
+  X(SUP_SPEED)          /* SUPERVISORY forward speed / cruise (version 6 on) */
 
 typedef enum {
 #define AHOVER_X(name) AHOVER_LOG_PARAM_##name,
@@ -127,9 +133,9 @@ typedef struct __attribute__((packed)) {
   uint8_t  reserved[5];
 } ahoverLogHeader_t;
 
-_Static_assert(sizeof(ahoverRecord_t) == 60, "record layout is part of the download format");
+_Static_assert(sizeof(ahoverRecord_t) == 62, "record layout is part of the download format");
 _Static_assert(sizeof(ahoverLogHeader_t) == 32, "header layout is part of the download format");
-_Static_assert(sizeof(ahoverLogParams_t) == 136, "parameter block layout is part of the download format");
+_Static_assert(sizeof(ahoverLogParams_t) == 140, "parameter block layout is part of the download format");
 
 /* Slots 0..n0-1 live in seg0, slots n0..n0+n1-1 in seg1. The two segments
  * allow the ring to span CCM and main RAM; clients only see slot numbers. */

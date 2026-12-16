@@ -82,6 +82,7 @@ static void testParams(void) {
   CHECK(plan.heightM == sim.takeoff_height && plan.ascentMps == sim.takeoff_rate && plan.descentMps == sim.land_rate);
   CHECK(plan.missionS == AHOVER_DEFAULT_MISSION_S && plan.doneHoldS == AHOVER_DEFAULT_DONE_HOLD_S);
   CHECK(plan.cruiseMps == p.cruise_speed && plan.endXM == p.end_x);
+  CHECK(plan.supSpeed == AHOVER_DEFAULT_SUP_SPEED);
 
   /* Clamping, and non-finite values fall back to the defaults. */
   ahoverHalParamsDefault(&u);
@@ -91,7 +92,9 @@ static void testParams(void) {
   u.vMin = 1.0f;
   u.missionS = 1000.0f;
   u.psiMaxDeg = 90.0f;
+  u.supSpeed = 0.0f;                     /* SUPERVISORY slows down, it does not stop */
   ahoverHalBuildParams(&u, &p, &plan);
+  CHECK(plan.supSpeed == AHOVER_SUP_SPEED_MIN);
   CHECK(p.cruise_speed == AHOVER_CRUISE_MAX_MPS);
   CHECK(p.takeoff_height == sim.takeoff_height);
   CHECK(p.wall.max_rate == 0.05f && p.wall.max_retreat == 0.05f);   /* retreat follows the approach speed */
@@ -1190,6 +1193,254 @@ static void testFlightLatency(void) {
   CHECK_EQ(f.contracts.lat.pipeMaxMs, 0);                       /* the largest on a judged step */
 }
 
+/* ---- supervisory submode ------------------------------------------------- */
+
+/* Flow quality 33 in [squalFromS, squalToS): below 1.20 x q_min = 36, above
+ * q_min = 30. It moves nothing in the model, so any difference between two
+ * flights is the submode's doing. */
+static float squalFromS, squalToS;
+
+static void hookLowSqual(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
+  (void)f;
+  (void)ext;
+  w->squal = (t > squalFromS - 0.05f && t < squalToS - 0.05f) ? 33 : 110;
+}
+
+#define TRACE_N 700
+typedef struct {
+  ahoverRecord_t rec[TRACE_N];
+  int n;
+} trace_t;
+
+static void flyTraced(trace_t* tr, world_t* w, ahoverHalFlight_t* f, const ahoverInspParams_t* u, flown_t* r,
+                      hook_t hook) {
+  ahoverRing_t ring;
+  ahoverRingInit(&ring, tr->rec, TRACE_N, NULL, 0);
+  recorder = &ring;
+  fly(w, f, u, r, 60.0f, hook);
+  recorder = NULL;
+  tr->n = ring.count;
+  CHECK(ring.total == ring.count);                     /* the whole flight fits */
+}
+
+static bool isSupervisory(const ahoverRecord_t* r) { return (r->supBits & AHOVER_SUP_ACTIVE) != 0; }
+
+/* GOVERNED begins with a step in both velocity commands (from the climb to the
+ * approach), and the G6 proxy compares the estimate with the command of the
+ * same step: until the drone has followed, G6 is not just near its bound but
+ * beyond it, in every flight. So the first seconds are SUPERVISORY. Checks
+ * that this is all that happens, and returns the first NORMAL step after it. */
+static int checkStartTransient(const trace_t* tr) {
+  int k = 0;
+  while (k < tr->n && tr->rec[k].inspMode == INSP_MODE_TAKEOFF) {
+    CHECK_EQ(tr->rec[k].supBits, 0);
+    k++;
+  }
+  const int first = k;
+  int lastNear = -1;
+  for (; k < tr->n && isSupervisory(&tr->rec[k]); k++) {
+    const uint16_t near = tr->rec[k].supBits & (uint16_t)~AHOVER_SUP_ACTIVE;
+    CHECK_EQ(near & ~(AHOVER_SUP_BIT(G6_WALL) | AHOVER_SUP_BIT(G6_FLOOR)), 0);
+    if (near) { lastNear = k; }
+  }
+  CHECK(lastNear >= first && lastNear < first + 5);            /* the lag: under half a second */
+  CHECK_EQ(k, lastNear + AHOVER_SUP_CLEAR_STEPS);              /* NORMAL on the 20th clear step */
+  return k;
+}
+
+static void testFlightSupervisory(void) {
+  printf("flight: supervisory submode: entry, reduced cruise, recovery\n");
+  static trace_t sup, ref;
+  world_t w;
+  ahoverInspParams_t u;
+  ahoverHalFlight_t f, fRef;
+  flown_t r, rRef;
+  squalFromS = 6.0f;
+  squalToS = 7.0f;
+
+  /* The same flight with the reduction off (supSpeed 1), then on. */
+  for (int on = 0; on < 2; on++) {
+    worldInit(&w, 1.20f);
+    ahoverHalParamsDefault(&u);
+    u.cruise = 0.3f;
+    u.endX = 9.0f;
+    u.missionS = 10.0f;
+    u.supSpeed = on ? 0.5f : 1.0f;
+    flyTraced(on ? &sup : &ref, &w, on ? &f : &fRef, &u, on ? &r : &rRef, hookLowSqual);
+  }
+  CHECK_EQ(sup.n, ref.n);
+  const int settled = checkStartTransient(&sup);
+  CHECK(settled < 55);
+  int supervisory = 0;
+  for (int k = 0; k < sup.n; k++) {
+    const ahoverRecord_t* a = &sup.rec[k];
+    const ahoverRecord_t* b = &ref.rec[k];
+    /* 6.0 .. 6.9 s near the bound (10 steps). NORMAL again on the 20th clear
+     * step, 8.9 s. */
+    const bool expectSup = a->inspMode == INSP_MODE_GOVERNED && (k < settled || (k >= 60 && k < 89));
+    if (a->inspMode == INSP_MODE_GOVERNED) {
+      CHECK_EQ(isSupervisory(a), expectSup);
+      CHECK_EQ(a->outMmps[0], expectSup ? 150 : 300);          /* the cruise command, and only it */
+      supervisory += expectSup;
+    }
+    if (k >= settled) {
+      CHECK_EQ(a->supBits & ~AHOVER_SUP_ACTIVE, (k >= 60 && k < 70) ? AHOVER_SUP_BIT(A6_FLOW) : 0);
+    }
+    CHECK_EQ(a->inspMode, b->inspMode);
+    CHECK_EQ(a->outMmps[1], b->outMmps[1]);                    /* the governors: same commands, ... */
+    CHECK_EQ(a->outMmps[2], b->outMmps[2]);
+    CHECK_EQ(a->marginMm[0], b->marginMm[0]);                  /* ... same distances */
+    CHECK_EQ(a->marginMm[1], b->marginMm[1]);
+    CHECK_EQ(b->inspMode == INSP_MODE_GOVERNED ? b->outMmps[0] : 300, 300);   /* supSpeed 1: no reduction */
+  }
+  CHECK(supervisory > 29 + 20 && supervisory < 29 + 26);
+  CHECK_EQ(f.contracts.sup.entries, 2);
+  CHECK(NEAR(rRef.endX - r.endX, (float)supervisory * 0.1f * 0.15f, 0.02f));   /* it did fly slower */
+  /* Nothing else changed: mission time, reason, contracts, verdict. */
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK(r.landStartS == rRef.landStartS && r.durationS == rRef.durationS);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  CHECK_EQ(ahoverHalVerdict(&f), ahoverHalVerdict(&fRef));
+
+  /* Calm air: NORMAL from the transient to the end ... */
+  worldInit(&w, 1.20f);
+  flyTraced(&sup, &w, &f, &u, &r, NULL);
+  for (int k = checkStartTransient(&sup); k < sup.n; k++) {
+    CHECK_EQ(sup.rec[k].supBits, 0);
+    CHECK_EQ(sup.rec[k].inspMode == INSP_MODE_GOVERNED ? sup.rec[k].outMmps[0] : 300, 300);
+  }
+  CHECK_EQ(f.contracts.sup.entries, 1);
+
+  /* ... also on a battery just above v_min, which is not supervised. */
+  worldInit(&w, 1.20f);
+  w.vbat = 3.25f;
+  flyTraced(&sup, &w, &f, &u, &r, NULL);
+  for (int k = checkStartTransient(&sup); k < sup.n; k++) {
+    CHECK_EQ(sup.rec[k].supBits, 0);
+  }
+  CHECK(NEAR(r.maxVx, 0.3f, 1e-6f));
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+}
+
+static void testFlightSupervisoryRetreat(void) {
+  printf("flight: supervisory submode: RETREAT keeps its speeds; GOVERNED resumes slowly\n");
+  static trace_t tr;
+  world_t w;
+  worldInit(&w, 1.20f);
+  w.gustFromMs = w.nowMs + 9000;
+  w.gustToMs = w.nowMs + 9700;
+  w.gustVy = 0.50f;
+  ahoverInspParams_t u;
+  ahoverHalParamsDefault(&u);
+  u.cruise = 0.3f;
+  u.endX = 9.0f;
+  u.missionS = 18.0f;
+  ahoverHalFlight_t f;
+  flown_t r;
+  flyTraced(&tr, &w, &f, &u, &r, NULL);
+
+  CHECK_EQ(f.reason, AHOVER_REASON_MISSION_TIME);
+  CHECK_EQ(allMonitorBits(&f), 0);
+  int retreat = 0, backingOff = 0, lastNear = 0, normalAgain = 0;
+  for (int k = 0; k < tr.n; k++) {
+    const ahoverRecord_t* a = &tr.rec[k];
+    if (a->inspMode == INSP_MODE_RETREAT) {
+      retreat++;
+      CHECK(isSupervisory(a));
+      CHECK_EQ(a->outMmps[0], 300);                            /* full cruise, as without the submode */
+      backingOff += (a->outMmps[1] == -300);                   /* and full retreat speed */
+    } else if (a->inspMode == INSP_MODE_GOVERNED) {
+      CHECK_EQ(a->outMmps[0], isSupervisory(a) ? 150 : 300);
+      CHECK_EQ(a->outMmps[1], a->govCmdMmps[0]);               /* the governor's command, unscaled */
+      CHECK_EQ(a->outMmps[2], -a->govCmdMmps[1]);
+    }
+    if (retreat > 0 && normalAgain == 0) {
+      if (a->supBits & (uint16_t)~AHOVER_SUP_ACTIVE) { lastNear = k; }
+      if (!isSupervisory(a)) { normalAgain = k; }
+    }
+  }
+  CHECK(retreat > 0 && backingOff > 0);
+  /* Slow for 20 clear steps after the last near one, counted through RETREAT. */
+  CHECK_EQ(normalAgain, lastNear + AHOVER_SUP_CLEAR_STEPS);
+  CHECK_EQ(tr.rec[normalAgain].inspMode, INSP_MODE_GOVERNED);
+}
+
+/* Every safety response, met in SUPERVISORY with the reduction on and off:
+ * the same steps, reasons, commands and verdicts. Forward speed in GOVERNED is
+ * the one thing allowed to differ. */
+static void hookFaultInSupervisory(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t);
+static int faultKind;
+
+enum { FAULT_A6, FAULT_ACCURACY, FAULT_LATENCY, FAULT_CLEARANCE, FAULT_WALL_LOST, FAULT_GOVERNOR, FAULT_OPERATOR,
+       FAULT_OBSTACLE, FAULT_COUNT };
+
+static void hookFaultInSupervisory(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
+  w->squal = 33;                                               /* SUPERVISORY from the first governed step */
+  const bool now = t > 7.95f && t < 8.05f;
+  switch (faultKind) {
+    case FAULT_LATENCY:  hookLateDecision(w, f, ext, t); break;
+    case FAULT_GOVERNOR: if (now) { f->drone.gov_wall.last_cmd = 0.9f; } break;
+    case FAULT_OPERATOR: ext->operatorLand = now; break;
+    case FAULT_OBSTACLE: w->rightMm = (t > 7.95f) ? 250 : 32766; break;
+    default: break;
+  }
+}
+
+static void testFlightSupervisoryPriority(void) {
+  printf("flight: supervisory submode: every safety response unchanged and first\n");
+  static const ahoverReason_t reasons[FAULT_COUNT] = {
+    AHOVER_REASON_CONTRACT_A6, AHOVER_REASON_CONTRACT_ACCURACY, AHOVER_REASON_CONTRACT_LATENCY,
+    AHOVER_REASON_CONTRACT_CLEARANCE, AHOVER_REASON_CONTRACT_SENSING, AHOVER_REASON_CONTRACT_GOVERNOR,
+    AHOVER_REASON_OPERATOR_LAND, AHOVER_REASON_OBSTACLE_HORIZONTAL };
+  static trace_t tr[2];
+  for (faultKind = 0; faultKind < FAULT_COUNT; faultKind++) {
+    ahoverHalFlight_t f[2];
+    flown_t r[2];
+    for (int on = 0; on < 2; on++) {
+      world_t w;
+      worldInit(&w, 1.20f);
+      if (faultKind == FAULT_A6)        { w.vbatLowFromMs = w.nowMs + 8000; }
+      if (faultKind == FAULT_ACCURACY)  { w.leftErrM = 0.60f; w.leftErrFromMs = w.nowMs + 8000; }
+      if (faultKind == FAULT_WALL_LOST) { w.leftLostFromMs = w.nowMs + 8000; }
+      if (faultKind == FAULT_CLEARANCE) { w.gustFromMs = w.nowMs + 9000; w.gustToMs = w.nowMs + 9700; w.gustVy = 0.60f; }
+      lateAtS = 8.0f;
+      lateByMs = 80;
+      ahoverInspParams_t u;
+      ahoverHalParamsDefault(&u);
+      u.cruise = 0.3f;
+      u.endX = 9.0f;
+      u.missionS = 30.0f;
+      u.supSpeed = on ? 0.5f : 1.0f;
+      flyTraced(&tr[on], &w, &f[on], &u, &r[on], hookFaultInSupervisory);
+      CHECK_EQ(f[on].reason, reasons[faultKind]);
+      CHECK(r[on].landed && f[on].landingSafety);
+    }
+    CHECK_EQ(tr[0].n, tr[1].n);
+    CHECK(r[0].landStartS == r[1].landStartS);
+    CHECK_EQ(allMonitorBits(&f[0]), allMonitorBits(&f[1]));
+    CHECK_EQ(ahoverHalVerdict(&f[0]), ahoverHalVerdict(&f[1]));
+    bool held = false;
+    int slowed = 0;
+    for (int k = 0; k < tr[1].n && k < tr[0].n; k++) {
+      const ahoverRecord_t* a = &tr[1].rec[k];
+      const ahoverRecord_t* b = &tr[0].rec[k];
+      CHECK(a->inspMode == b->inspMode && a->reason == b->reason && a->inspFlags == b->inspFlags);
+      CHECK(a->monBits[0] == b->monBits[0] && a->monBits[1] == b->monBits[1] && a->supBits == b->supBits);
+      CHECK(a->outMmps[1] == b->outMmps[1] && a->outMmps[2] == b->outMmps[2]);
+      if (a->inspMode == INSP_MODE_GOVERNED && b->outMmps[0] != 0) {
+        CHECK(isSupervisory(a) && a->outMmps[0] == 150 && b->outMmps[0] == 300);
+        slowed++;
+      } else {
+        CHECK_EQ(a->outMmps[0], b->outMmps[0]);                /* RETREAT, HOVER, LAND, and held steps */
+        held = held || a->inspMode == INSP_MODE_GOVERNED;
+      }
+    }
+    CHECK(slowed > 30);                                        /* it was SUPERVISORY until then */
+    /* The responses that hold the output still send zero, not a scaled cruise. */
+    CHECK_EQ(held, faultKind == FAULT_ACCURACY || faultKind == FAULT_LATENCY || faultKind == FAULT_GOVERNOR);
+  }
+}
+
 /* ---- platform envelope and landing -------------------------------------- */
 
 static void hookOperatorLand(world_t* w, ahoverHalFlight_t* f, ahoverHalCycleIn_t* ext, float t) {
@@ -1424,7 +1675,7 @@ static void writeFlightLog(const char* path, world_t* w, const ahoverInspParams_
   meta.sampleHz = AHOVER_SAMPLE_HZ;
   ahoverHalLogParams(&f->params, &f->plan, &meta.params);
 
-  static uint8_t image[32 + sizeof(ahoverLogParams_t) + (N0 + N1) * 60];
+  static uint8_t image[32 + sizeof(ahoverLogParams_t) + (N0 + N1) * sizeof(ahoverRecord_t)];
   const uint32_t size = ahoverRingImageSize(&ring);
   CHECK_EQ(size, sizeof(image));
   CHECK(ahoverRingReadImage(&ring, &meta, 0, size, image));
@@ -1488,6 +1739,18 @@ static void testFlightLogs(void) {
   writeFlightLog("build/sample_flight_latency.raw", &w, &u, &f, &r, hookLateDecision);
   CHECK_EQ(f.reason, AHOVER_REASON_CONTRACT_LATENCY);
   CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_FAIL);
+
+  /* Flow quality near its limit from 6 to 7 s: SUPERVISORY for a while; PASS. */
+  worldInit(&w, 1.00f);
+  squalFromS = 6.0f;
+  squalToS = 7.0f;
+  ahoverHalParamsDefault(&u);
+  u.cruise = 0.3f;
+  u.endX = 3.0f;
+  u.missionS = 30.0f;
+  writeFlightLog("build/sample_flight_supervisory.raw", &w, &u, &f, &r, hookLowSqual);
+  CHECK_EQ(f.contracts.sup.entries, 2);                /* and once at the start of GOVERNED */
+  CHECK_EQ(ahoverHalVerdict(&f), AHOVER_VERDICT_PASS);
 }
 
 int main(void) {
@@ -1509,6 +1772,9 @@ int main(void) {
   testFlightNanOutput();
   testFlightAccuracy();
   testFlightLatency();
+  testFlightSupervisory();
+  testFlightSupervisoryRetreat();
+  testFlightSupervisoryPriority();
   testFlightOperatorLand();
   testFlightEnvelope();
   testFlightTakeoffTimeout();

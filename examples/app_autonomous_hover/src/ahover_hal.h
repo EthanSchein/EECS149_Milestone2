@@ -62,6 +62,8 @@ typedef struct {
   float vMin;        /* V, A6 battery                                        */
   float qMin;        /* A6 flow quality (motion.squal)                       */
   float psiMaxDeg;   /* deg, A1: largest yaw at which the wall beam is trusted */
+  /* Supervisory submode (platform) */
+  float supSpeed;    /* forward speed in SUPERVISORY, fraction of cruise     */
 } ahoverInspParams_t;
 
 /* Consistency problems found by ahoverHalBuildParams (log insp.cfgBits). Any
@@ -227,10 +229,13 @@ void ahoverHalFlightStart(ahoverHalFlight_t* f, const insp_params_t* p, const ah
  *      limits, operator: a trip makes the core land from this very step;
  *   2. one core step: perception, governors, contract monitors, mode logic;
  *      then the platform's contracts on that step (sensor accuracy, latency
- *      from acquisition to this decision);
+ *      from acquisition to this decision), and from all of them the submode of
+ *      GOVERNED: NORMAL or SUPERVISORY (ahoverSupervisorStep);
  *   3. responses to latched contract violations and the end of the mission
  *      (ahoverHalAfterStep): the landing then starts with the next step;
- *   4. the command in f->cmd, checked; and the landing backstop.
+ *   4. the command in f->cmd, checked; in GOVERNED and SUPERVISORY its forward
+ *      speed is reduced, unless a response holds the command; and the landing
+ *      backstop.
  *
  * The caller sends f->cmd: a velocity setpoint, or motors off, which ends the
  * flight. The first reason to land wins and stays in f->reason. */
