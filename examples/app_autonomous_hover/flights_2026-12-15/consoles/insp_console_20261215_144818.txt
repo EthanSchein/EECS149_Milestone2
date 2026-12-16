@@ -1,0 +1,261 @@
+14:48:28 36002A and I have 1024KB of flash!
+14:48:28 CFGBLK: v1, verification [OK]
+14:48:28 DECK_DISCOVERY: Backend found: onewire
+14:48:28 DECK_DISCOVERY: Backend found: deckctrl
+14:48:28 DECK_CORE: 2 deck(s) found
+14:48:28 DECK_CORE: Calling INIT on driver bcMultiranger for deck 0
+14:48:28 DECK_CORE: Calling INIT on driver bcFlow2 for deck 1
+14:48:28 ZR2: Z-down sensor [OK]
+14:48:28 PMW: Motion chip id: 0x49:0xB6
+14:48:29 IMU: BMI088: Using I2C interface.
+14:48:29 IMU: BMI088 Gyro connection [OK].
+14:48:29 IMU: BMI088 Accel connection [OK]
+14:48:29 IMU: BMP388 I2C connection [OK]
+14:48:29 ESTIMATOR: Using Kalman (2) estimator
+14:48:29 CONTROLLER: Using PID (1) controller
+14:48:29 MTR-DRV: Using brushed motor driver: PWM
+14:48:30 SYS: About to run tests in system.c.
+14:48:30 SYS: NRF51 version: 2022.03
+14:48:30 EEPROM: I2C connection [OK].
+14:48:30 STORAGE: Storage check [OK].
+14:48:30 IMU: BMI088 gyro self-test [OK]
+14:48:30 MR: Init front sensor [OK]
+14:48:30 MR: Init back sensor [OK]
+14:48:30 MR: Init up sensor [OK]
+14:48:30 MR: Init left sensor [OK]
+14:48:30 MR: Init right sensor [OK]
+14:48:30 DECK_CORE: Deck 0 test [OK].
+14:48:30 DECK_CORE: Deck 1 test [OK].
+14:48:30 SYS: Self test passed!
+14:48:31 STAB: Wait for sensor calibration...
+14:48:31 SYS: Free heap: 13056 bytes
+14:48:31 AHOVER: controller: thrustBase 43500, vxy kp 30.0 ki 3.0, vz ki 20.0, yaw kp 10.0 rate kp 160.0
+14:48:31 AHOVER: InspectionDrone app: FLIGHT image (can arm and fly)
+14:48:31 AHOVER: default mission: takeoff 0.80 m, wall 0.50 m, cruise 0.20 m/s, end 1.5 m, at most 25.0 s; log 330 records
+14:48:31 AHOVER: flow quality checked from 0.25 m, lands after 5 low readings in a row
+14:48:32 STAB: Starting stabilizer loop
+14:48:32 ESTKALMAN: State out of bounds, resetting
+14:48:32 AHOVER: IMU calibrated, decks OK (flow v2, multi-ranger), Kalman + PID active
+14:48:32 AHOVER: Kalman not converged yet (drone moving?); it is reset and re-checked before takeoff
+14:48:32 AHOVER: NOT CONVERGED: PX/PY: too few optical flow measurements fused
+14:48:33 AHOVER: conv 10100 ms: var PX 0.120994 PY 0.120172 PZ 0.000484, Z 0.000002
+14:48:33 AHOVER:   spread PX 0.043120 PY 0.074009 PZ 0.000183 (each < 0.001000), 20/20 samples over 1900/1900 ms
+14:48:33 AHOVER:   fused: flow 0 (0 of them at-rest updates), ToF 202; motion 0x30 squal 13 down 68 mm; extra resets 0
+14:48:33 AHOVER:   -1900 ms: 0.137922 0.133822 0.000486
+14:48:33 AHOVER:   -1800 ms: 0.114152 0.137896 0.000368
+14:48:33 AHOVER:   -1700 ms: 0.109272 0.142088 0.000338
+14:48:34 AHOVER:   -1600 ms: 0.103993 0.146380 0.000357
+14:48:34 AHOVER:   -1500 ms: 0.095168 0.150798 0.000405
+14:48:34 AHOVER:   -1400 ms: 0.096945 0.155333 0.000400
+14:48:34 AHOVER:   -1300 ms: 0.095095 0.159995 0.000363
+14:48:34 AHOVER:   -1200 ms: 0.094801 0.164798 0.000349
+14:48:34 AHOVER:   -1100 ms: 0.096102 0.169704 0.000366
+14:48:34 AHOVER:   -1000 ms: 0.096282 0.174700 0.000395
+14:48:34 AHOVER:   -900 ms: 0.098422 0.179677 0.000397
+14:48:35 AHOVER:   -800 ms: 0.100491 0.184016 0.000377
+14:48:35 AHOVER:   -700 ms: 0.102446 0.188644 0.000372
+14:48:35 AHOVER:   -600 ms: 0.105111 0.192053 0.000436
+14:48:35 AHOVER:   -500 ms: 0.107283 0.192335 0.000476
+14:48:35 AHOVER:   -400 ms: 0.109853 0.194181 0.000419
+14:48:35 AHOVER:   -300 ms: 0.112493 0.180132 0.000319
+14:48:35 AHOVER:   -200 ms: 0.115232 0.180357 0.000302
+14:48:35 AHOVER:   -100 ms: 0.118068 0.148640 0.000383
+14:48:36 AHOVER:   -0 ms: 0.120994 0.120172 0.000484
+14:48:36 AHOVER: waiting for a start command (s in tools/ahover_ble.py monitor)
+14:48:36 AHOVER: INIT -> IDLE
+14:48:36 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:48:40 AHOVER: START accepted: mission 1. Takeoff to 0.80 m, then along the wall at 0.20 m/s for 1.5 m (at most 25.0 s)
+14:48:40 AHOVER: standoff: wall 0.50 m (start beyond 0.50), floor 0.50 m (start beyond 0.74)
+14:48:40 AHOVER: STEP BACK: takeoff in 5 s (hand over the drone, l or ahover.land=1 cancels)
+14:48:40 AHOVER: IDLE -> PREFLIGHT
+14:48:41 AHOVER: takeoff sequence in 4 s
+14:48:41 AHOVER: takeoff sequence in 3 s
+14:48:43 AHOVER: takeoff sequence in 2 s
+14:48:44 AHOVER: takeoff sequence in 1 s
+14:48:45 AHOVER: Kalman reset requested (reset count 2), waiting for convergence
+14:48:45 AHOVER: Kalman reset done (reset count 3)
+14:48:47 AHOVER: conv 2000 ms: var PX 0.000488 PY 0.000488 PZ 0.000170, Z 0.000002
+14:48:47 AHOVER:   spread PX 0.000461 PY 0.000461 PZ 0.000020 (each < 0.001000), 18/20 samples over 1700/1900 ms
+14:48:47 AHOVER:   fused: flow 19 (20 of them at-rest updates), ToF 40; motion 0x30 squal 15 down 17 mm; extra resets 0
+14:48:47 AHOVER: conv 2200 ms: var PX 0.000484 PY 0.000484 PZ 0.000170, Z 0.000002
+14:48:48 AHOVER:   spread PX 0.000465 PY 0.000465 PZ 0.000020 (each < 0.001000), 20/20 samples over 1900/1900 ms
+14:48:48 AHOVER:   fused: flow 21 (22 of them at-rest updates), ToF 44; motion 0x30 squal 13 down 21 mm; extra resets 0
+14:48:48 AHOVER: WARNING: the flow sensor cannot see the floor from here (squal 13). If it is still below 30 at 0.25 m, the drone lands
+14:48:48 AHOVER: converged, all checks passed (vbat 3.84 V). Arming
+14:48:48 SUP: Ready to fly
+14:48:49 AHOVER: core in control: TAKEOFF
+14:48:49 AHOVER: PREFLIGHT -> FLIGHT
+14:48:49 AHOVER: TAKEOFF x=0.05 wall=0.75 floor=0.21 out=0.0/0.0/0.30 vbat=3.38
+14:48:49 AHOVER: TAKEOFF x=-0.0 wall=0.78 floor=0.54 out=0.0/0.0/0.30 vbat=3.37
+14:48:50 AHOVER: core: TAKEOFF -> GOVERNED (wall 0.79 m, floor 0.82 m)
+14:48:50 AHOVER: A9 initial clearance ok: wall 0.79 m (needs 0.50), floor 0.82 m (needs 0.74)
+14:48:50 AHOVER: GOVERNED x=0.0 wall=0.79 floor=0.82 out=0.20/0.29/-0.20 vbat=3.36
+14:48:51 AHOVER: GOVERNED x=0.15 wall=0.61 floor=0.75 out=0.20/0.11/-0.20 vbat=3.38
+14:48:52 AHOVER: GOVERNED x=0.36 wall=0.49 floor=0.54 out=0.20/-0.0/-0.04 vbat=3.33
+14:48:53 AHOVER: GOVERNED x=0.53 wall=0.48 floor=0.49 out=0.20/-0.01/0.0 vbat=3.34
+14:48:54 AHOVER: GOVERNED x=0.69 wall=0.47 floor=0.49 out=0.20/-0.02/0.0 vbat=3.33
+14:48:55 AHOVER: GOVERNED x=0.70 wall=0.47 floor=0.49 out=0.20/-0.02/0.0 vbat=3.33
+14:48:56 AHOVER: GOVERNED x=1.14 wall=0.49 floor=0.52 out=0.20/-0.0/-0.02 vbat=3.33
+14:48:57 AHOVER: GOVERNED x=1.22 wall=0.50 floor=0.52 out=0.20/0.0/-0.02 vbat=3.32
+14:48:58 AHOVER: GOVERNED x=1.42 wall=0.54 floor=0.48 out=0.20/0.04/0.01 vbat=3.32
+14:48:58 AHOVER: core: GOVERNED -> DONE (wall 0.50 m, floor 0.48 m)
+14:48:59 AHOVER: DONE x=1.60 wall=0.46 floor=0.48 out=-0.07/-0.03/0.01 vbat=3.31
+14:49:00 AHOVER: DONE x=1.59 wall=0.46 floor=0.48 out=-0.06/-0.03/0.01 vbat=3.31
+14:49:00 AHOVER: normal landing: inspection complete (normal landing)
+14:49:00 AHOVER: core: DONE -> LAND (wall 0.46 m, floor 0.49 m)
+14:49:01 AHOVER: LAND x=1.58 wall=0.46 floor=0.43 out=0.0/-0.06/-0.15 vbat=3.29
+14:49:02 AHOVER: LAND x=1.57 wall=0.48 floor=0.26 out=0.0/-0.02/-0.15 vbat=3.30
+14:49:03 AHOVER: LAND x=1.56 wall=0.56 floor=0.10 out=0.0/0.0/-0.15 vbat=3.33
+14:49:04 AHOVER: touchdown, motors off
+14:49:04 AHOVER: flight ended in core mode LAND: PASS (sensed data only)
+14:49:04 AHOVER:   A9 ok, A6 ok, inconclusive steps wall 0 floor 0, retreats 0, hovers 0
+14:49:04 AHOVER:   smallest sensed margin: wall 0.458 m, floor 0.482 m (d_min 0.20 / 0.20); -1 = never under contract
+14:49:05 AHOVER:   monitors (1 = violated) wall 0x00 floor 0x00; G6 proxy misses wall 3 floor 5
+14:49:05 AHOVER:   G1c/G2c accuracy ok (outliers wall 0 floor 0); GL latency ok: acquisition->decision max 0 ms (<= 50), publication->decision max wall 61 floor 5 ms (<= 150)
+14:49:05 AHOVER:   AW wind ok: declared along 0.0 cross 0.0 vertical 0.0 m/s (rated 0.5), largest 1 s lean 2.1 deg (<= 4.0)
+14:49:06 AHOVER:   G6w movement ok: closer than commanded by wall 0.05 floor 0.04 m/s (<= 0.15), short by 0.06 / 0.12 (<= 0.25)
+14:49:06 AHOVER:   GP position estimate: off the rangers by up to wall 0.09 floor 0.06 m (<= 0.30)
+14:49:06 AHOVER: FLIGHT -> TOUCHDOWN
+14:49:06 AHOVER: landed and disarmed (inspection complete (normal landing))
+14:49:06 AHOVER: TOUCHDOWN -> DONE
+14:49:06 SUP: Disarming
+14:49:08 AHOVER: onboard log frozen: 285 records (download over USB with tools/ahover_download_log.py)
+14:49:08 AHOVER: mission 1 finished (inspection complete (normal landing)); ready for the next start command
+14:49:08 AHOVER: DONE -> IDLE
+14:49:09 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:49:10 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:49:10 AHOVER:   back sensor: now 115 mm, clearance 300 mm
+14:49:12 AHOVER: not ready: battery voltage too low (checks 0x00B00)
+14:49:12 AHOVER:   back sensor: now 32766 mm (no target), clearance 300 mm (held: was closer < 1 s ago)
+14:49:13 AHOVER:   left sensor: now 5 mm, clearance 300 mm
+14:49:13 AHOVER:   right sensor: now 0 mm, clearance 300 mm
+14:49:14 AHOVER: not ready: battery voltage too low (checks 0x00F00)
+14:49:14 AHOVER:   front sensor: now 367 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:49:14 AHOVER:   left sensor: now 17 mm, clearance 300 mm
+14:49:15 AHOVER:   right sensor: now 0 mm, clearance 300 mm
+14:49:18 AHOVER: not ready: drone not level (checks 0x00E00)
+14:49:18 AHOVER:   front sensor: now 138 mm, clearance 300 mm
+14:49:18 AHOVER:   left sensor: now 5 mm, clearance 300 mm
+14:49:18 AHOVER:   right sensor: now 0 mm, clearance 300 mm
+14:49:20 AHOVER: not ready: drone not level (checks 0x00A00)
+14:49:20 AHOVER:   front sensor: now 501 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:49:20 AHOVER:   left sensor: now 20 mm, clearance 300 mm
+14:49:20 AHOVER:   right sensor: now 1 mm, clearance 300 mm
+14:49:22 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:49:22 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:49:22 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:49:34 AHOVER: not ready: obstacle too close (front/back/right, or any side before takeoff) (checks 0x00800)
+14:49:34 AHOVER:   front sensor: now 0 mm, clearance 300 mm
+14:49:37 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:50:53 AHOVER: START accepted: mission 2. Takeoff to 0.80 m, then along the wall at 0.20 m/s for 1.5 m (at most 25.0 s)
+14:50:53 AHOVER: standoff: wall 0.50 m (start beyond 0.50), floor 0.50 m (start beyond 0.74)
+14:50:53 AHOVER: STEP BACK: takeoff in 5 s (hand over the drone, l or ahover.land=1 cancels)
+14:50:53 AHOVER: IDLE -> PREFLIGHT
+14:50:53 AHOVER: takeoff sequence in 4 s
+14:50:54 AHOVER: takeoff sequence in 3 s
+14:50:55 AHOVER: takeoff sequence in 2 s
+14:50:56 AHOVER: takeoff sequence in 1 s
+14:50:57 AHOVER: Kalman reset requested (reset count 3), waiting for convergence
+14:50:58 AHOVER: Kalman reset done (reset count 4)
+14:51:00 AHOVER: conv 2000 ms: var PX 0.000481 PY 0.000481 PZ 0.000179, Z 0.000002
+14:51:00 AHOVER:   spread PX 0.000467 PY 0.000467 PZ 0.000030 (each < 0.001000), 18/20 samples over 1700/1900 ms
+14:51:00 AHOVER:   fused: flow 19 (20 of them at-rest updates), ToF 40; motion 0x30 squal 13 down 34 mm; extra resets 0
+14:51:00 AHOVER: conv 2200 ms: var PX 0.000483 PY 0.000483 PZ 0.000182, Z 0.000002
+14:51:01 AHOVER:   spread PX 0.000467 PY 0.000467 PZ 0.000040 (each < 0.001000), 20/20 samples over 1900/1900 ms
+14:51:01 AHOVER:   fused: flow 21 (22 of them at-rest updates), ToF 44; motion 0x30 squal 12 down 14 mm; extra resets 0
+14:51:01 AHOVER: WARNING: the flow sensor cannot see the floor from here (squal 12). If it is still below 30 at 0.25 m, the drone lands
+14:51:01 AHOVER: converged, all checks passed (vbat 3.81 V). Arming
+14:51:02 SUP: Ready to fly
+14:51:02 AHOVER: core in control: TAKEOFF
+14:51:02 AHOVER: PREFLIGHT -> FLIGHT
+14:51:02 AHOVER: TAKEOFF x=0.06 wall=0.69 floor=0.21 out=0.0/0.0/0.30 vbat=3.38
+14:51:02 AHOVER: TAKEOFF x=0.0 wall=0.64 floor=0.51 out=0.0/0.0/0.30 vbat=3.34
+14:51:03 AHOVER: core: TAKEOFF -> GOVERNED (wall 0.64 m, floor 0.80 m)
+14:51:03 AHOVER: A9 initial clearance ok: wall 0.64 m (needs 0.50), floor 0.80 m (needs 0.74)
+14:51:03 AHOVER: GOVERNED x=0.01 wall=0.64 floor=0.80 out=0.20/0.14/-0.20 vbat=3.35
+14:51:04 AHOVER: GOVERNED x=0.18 wall=0.55 floor=0.71 out=0.20/0.05/-0.20 vbat=3.35
+14:51:05 AHOVER: GOVERNED x=0.33 wall=0.49 floor=0.51 out=0.20/-0.0/-0.01 vbat=3.32
+14:51:06 AHOVER: GOVERNED x=0.52 wall=0.51 floor=0.51 out=0.20/0.01/-0.01 vbat=3.34
+14:51:07 AHOVER: GOVERNED x=0.71 wall=0.50 floor=0.50 out=0.20/0.0/-0.0 vbat=3.32
+14:51:08 AHOVER: GOVERNED x=0.86 wall=0.51 floor=0.49 out=0.20/0.01/0.0 vbat=3.32
+14:51:09 AHOVER: GOVERNED x=0.90 wall=0.54 floor=0.51 out=0.20/0.04/-0.01 vbat=3.32
+14:51:10 AHOVER: GOVERNED x=1.24 wall=0.49 floor=0.50 out=0.20/-0.0/-0.0 vbat=3.31
+14:51:11 AHOVER: core: GOVERNED -> DONE (wall 0.29 m, floor 0.49 m)
+14:51:11 AHOVER: DONE x=1.51 wall=0.29 floor=0.49 out=0.0/-0.20/0.0 vbat=3.31
+14:51:12 AHOVER: DONE x=1.51 wall=0.37 floor=0.50 out=-0.0/-0.12/-0.0 vbat=3.31
+14:51:13 AHOVER: normal landing: inspection complete (normal landing)
+14:51:13 AHOVER: DONE x=1.53 wall=0.47 floor=0.50 out=-0.01/-0.02/-0.0 vbat=3.29
+14:51:13 AHOVER: core: DONE -> LAND (wall 0.48 m, floor 0.49 m)
+14:51:14 AHOVER: LAND x=1.53 wall=0.54 floor=0.38 out=0.0/0.0/-0.15 vbat=3.30
+14:51:15 AHOVER: LAND x=1.55 wall=0.56 floor=0.20 out=0.0/0.0/-0.15 vbat=3.29
+14:51:16 AHOVER: LAND x=1.54 wall=0.60 floor=0.05 out=0.0/0.0/-0.15 vbat=3.30
+14:51:16 AHOVER: touchdown, motors off
+14:51:16 AHOVER: flight ended in core mode LAND: ASSUMPTION VIOLATED (run excluded)
+14:51:16 AHOVER:   A9 ok, A6 ok, inconclusive steps wall 0 floor 0, retreats 0, hovers 0
+14:51:17 AHOVER:   smallest sensed margin: wall 0.290 m, floor 0.487 m (d_min 0.20 / 0.20); -1 = never under contract
+14:51:17 AHOVER:   monitors (1 = violated) wall 0x00 floor 0x00; G6 proxy misses wall 0 floor 3
+14:51:17 AHOVER:   G1c/G2c accuracy ok (outliers wall 0 floor 0); GL latency ok: acquisition->decision max 0 ms (<= 50), publication->decision max wall 61 floor 5 ms (<= 150)
+14:51:17 AHOVER:   AW wind ok: declared along 0.0 cross 0.0 vertical 0.0 m/s (rated 0.5), largest 1 s lean 1.4 deg (<= 4.0)
+14:51:18 AHOVER:   G6w movement NOT MET: closer than commanded by wall 0.27 floor 0.06 m/s (<= 0.15), short by 0.06 / 0.10 (<= 0.25)
+14:51:18 AHOVER:   GP position estimate: off the rangers by up to wall 0.12 floor 0.05 m (<= 0.30)
+14:51:18 AHOVER: FLIGHT -> TOUCHDOWN
+14:51:18 AHOVER: landed and disarmed (inspection complete (normal landing))
+14:51:18 AHOVER: TOUCHDOWN -> DONE
+14:51:19 SUP: Disarming
+14:51:20 AHOVER: onboard log frozen: 277 records (download over USB with tools/ahover_download_log.py)
+14:51:20 AHOVER: mission 2 finished (inspection complete (normal landing)); ready for the next start command
+14:51:20 AHOVER: DONE -> IDLE
+14:51:20 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:51:26 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:51:26 AHOVER:   front sensor: now 299 mm, clearance 300 mm
+14:51:38 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:52:08 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:52:08 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:52:09 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:52:11 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:52:16 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:52:16 AHOVER:   left sensor: now 0 mm, clearance 300 mm
+14:52:16 AHOVER:   right sensor: now 0 mm, clearance 300 mm
+14:52:18 AHOVER: not ready: battery voltage too low (checks 0x00F00)
+14:52:18 AHOVER:   back sensor: now 739 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:52:19 AHOVER:   left sensor: now 1 mm, clearance 300 mm
+14:52:19 AHOVER:   right sensor: now 10 mm, clearance 300 mm
+14:52:21 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:52:21 AHOVER:   left sensor: now 778 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:52:21 AHOVER:   right sensor: now 701 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:52:23 AHOVER: not ready: battery voltage too low (checks 0x00B00)
+14:52:23 AHOVER:   front sensor: now 237 mm, clearance 300 mm
+14:52:24 AHOVER:   right sensor: now 135 mm, clearance 300 mm
+14:52:24 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:52:24 AHOVER:   front sensor: now 281 mm, clearance 300 mm
+14:52:25 AHOVER: not ready: battery voltage too low (checks 0x00B00)
+14:52:25 AHOVER:   front sensor: now 271 mm, clearance 300 mm
+14:52:29 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:52:29 AHOVER:   front sensor: now 246 mm, clearance 300 mm
+14:52:31 AHOVER: not ready: obstacle too close (front/back/right, or any side before takeoff) (checks 0x00800)
+14:52:31 AHOVER:   front sensor: now 246 mm, clearance 300 mm
+14:52:31 AHOVER:   right sensor: now 32766 mm (no target), clearance 300 mm (held: was closer < 1 s ago)
+14:52:33 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:52:33 AHOVER:   front sensor: now 286 mm, clearance 300 mm
+14:52:35 AHOVER: not ready: battery voltage too low (checks 0x00B00)
+14:52:35 AHOVER:   front sensor: now 287 mm, clearance 300 mm
+14:52:38 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:52:38 AHOVER:   back sensor: now 282 mm, clearance 300 mm
+14:52:52 ESTKALMAN: State out of bounds, resetting
+14:53:49 ESTKALMAN: State out of bounds, resetting
+14:53:50 AHOVER: not ready: battery voltage too low (checks 0x00100)
+14:53:54 AHOVER: not ready: battery voltage too low (checks 0x00900)
+14:53:54 AHOVER:   left sensor: now 0 mm, clearance 300 mm
+14:53:54 AHOVER:   right sensor: now 16 mm, clearance 300 mm
+14:53:56 AHOVER: not ready: battery voltage too low (checks 0x00B00)
+14:53:56 AHOVER:   front sensor: now 353 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:53:56 AHOVER:   back sensor: now 33 mm, clearance 300 mm
+14:53:56 AHOVER:   left sensor: now 1180 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:53:57 AHOVER:   right sensor: now 123 mm, clearance 300 mm
+14:53:59 AHOVER: not ready: supervisor not ready (tumbled/locked/crashed) (checks 0x01B00)
+14:53:59 AHOVER:   front sensor: now 10 mm, clearance 300 mm
+14:53:59 AHOVER:   back sensor: now 193 mm, clearance 300 mm
+14:53:59 AHOVER:   right sensor: now 100 mm, clearance 300 mm
+14:54:01 AHOVER: not ready: battery voltage too low (checks 0x00B00)
+14:54:01 AHOVER:   front sensor: now 32766 mm (no target), clearance 300 mm (held: was closer < 1 s ago)
+14:54:01 AHOVER:   left sensor: now 34 mm, clearance 300 mm

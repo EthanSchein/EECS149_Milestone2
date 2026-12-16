@@ -1,0 +1,82 @@
+14:33:49 36002A and I have 1024KB of flash!
+14:33:49 CFGBLK: v1, verification [OK]
+14:33:49 DECK_DISCOVERY: Backend found: onewire
+14:33:49 DECK_DISCOVERY: Backend found: deckctrl
+14:33:49 DECK_CORE: 2 deck(s) found
+14:33:50 DECK_CORE: Calling INIT on driver bcMultiranger for deck 0
+14:33:50 DECK_CORE: Calling INIT on driver bcFlow2 for deck 1
+14:33:50 ZR2: Z-down sensor [OK]
+14:33:50 PMW: Motion chip id: 0x49:0xB6
+14:33:50 IMU: BMI088: Using I2C interface.
+14:33:50 IMU: BMI088 Gyro connection [OK].
+14:33:50 IMU: BMI088 Accel connection [OK]
+14:33:50 IMU: BMP388 I2C connection [OK]
+14:33:50 ESTIMATOR: Using Kalman (2) estimator
+14:33:51 CONTROLLER: Using PID (1) controller
+14:33:51 MTR-DRV: Using brushed motor driver: PWM
+14:33:51 SYS: About to run tests in system.c.
+14:33:51 SYS: NRF51 version: 2022.03
+14:33:51 EEPROM: I2C connection [OK].
+14:33:51 STORAGE: Storage check [OK].
+14:33:51 IMU: BMI088 gyro self-test [OK]
+14:33:51 MR: Init front sensor [OK]
+14:33:51 MR: Init back sensor [OK]
+14:33:51 MR: Init up sensor [OK]
+14:33:51 MR: Init left sensor [OK]
+14:33:51 MR: Init right sensor [OK]
+14:33:52 DECK_CORE: Deck 0 test [OK].
+14:33:52 DECK_CORE: Deck 1 test [OK].
+14:33:52 SYS: Self test passed!
+14:33:52 STAB: Wait for sensor calibration...
+14:33:52 SYS: Free heap: 13056 bytes
+14:33:52 AHOVER: controller: thrustBase 43500, vxy kp 30.0 ki 3.0, vz ki 20.0, yaw kp 10.0 rate kp 160.0
+14:33:52 AHOVER: InspectionDrone app: FLIGHT image (can arm and fly)
+14:33:52 AHOVER: default mission: takeoff 0.80 m, wall 0.50 m, cruise 0.20 m/s, end 1.5 m, at most 25.0 s; log 330 records
+14:33:53 AHOVER: flow quality checked from 0.25 m, lands after 5 low readings in a row
+14:33:53 STAB: Starting stabilizer loop
+14:33:53 ESTKALMAN: State out of bounds, resetting
+14:33:53 AHOVER: IMU calibrated, decks OK (flow v2, multi-ranger), Kalman + PID active
+14:33:53 AHOVER: Kalman not converged yet (drone moving?); it is reset and re-checked before takeoff
+14:33:54 AHOVER: NOT CONVERGED: PX/PY: too few optical flow measurements fused
+14:33:54 AHOVER: conv 10100 ms: var PX 1.183885 PY 1.329923 PZ 0.002397, Z 0.000002
+14:33:54 AHOVER:   spread PX 0.415762 PY 0.488659 PZ 0.000836 (each < 0.001000), 20/20 samples over 1900/1900 ms
+14:33:54 AHOVER:   fused: flow 0 (0 of them at-rest updates), ToF 202; motion 0x30 squal 11 down 23 mm; extra resets 0
+14:33:54 AHOVER:   -1900 ms: 0.768123 0.841263 0.001560
+14:33:54 AHOVER:   -1800 ms: 0.788473 0.863911 0.001570
+14:33:55 AHOVER:   -1700 ms: 0.808152 0.886739 0.001611
+14:33:55 AHOVER:   -1600 ms: 0.826539 0.909643 0.001668
+14:33:55 AHOVER:   -1500 ms: 0.844146 0.932716 0.001732
+14:33:55 AHOVER:   -1400 ms: 0.863119 0.956347 0.001794
+14:33:55 AHOVER:   -1300 ms: 0.884733 0.980722 0.001825
+14:33:55 AHOVER:   -1200 ms: 0.906676 1.005462 0.001850
+14:33:55 AHOVER:   -1100 ms: 0.928922 1.030568 0.001879
+14:33:55 AHOVER:   -1000 ms: 0.951039 1.055965 0.001917
+14:33:56 AHOVER:   -900 ms: 0.973577 1.081749 0.001962
+14:33:56 AHOVER:   -800 ms: 0.996199 1.107874 0.001996
+14:33:56 AHOVER:   -700 ms: 1.018114 1.134222 0.002054
+14:33:56 AHOVER:   -600 ms: 1.040929 1.161020 0.002123
+14:33:56 AHOVER:   -500 ms: 1.064742 1.188538 0.002179
+14:33:56 AHOVER:   -400 ms: 1.089120 1.216238 0.002225
+14:33:56 AHOVER:   -300 ms: 1.113725 1.244293 0.002234
+14:33:56 AHOVER:   -200 ms: 1.137891 1.272616 0.002280
+14:33:57 AHOVER:   -100 ms: 1.160320 1.301020 0.002337
+14:33:57 AHOVER:   -0 ms: 1.183885 1.329923 0.002397
+14:33:57 AHOVER: waiting for a start command (s in tools/ahover_ble.py monitor)
+14:33:57 AHOVER: INIT -> IDLE
+14:33:57 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:33:57 AHOVER: not ready: obstacle too close (front/back/right, or any side before takeoff) (checks 0x00800)
+14:33:57 AHOVER:   back sensor: now 282 mm, clearance 300 mm
+14:33:58 AHOVER: READY: all start checks pass; press s in tools/ahover_ble.py monitor to start
+14:33:58 ESTKALMAN: State out of bounds, resetting
+14:34:13 ESTKALMAN: State out of bounds, resetting
+14:34:43 AHOVER: not ready: obstacle too close (front/back/right, or any side before takeoff) (checks 0x00800)
+14:34:43 AHOVER:   right sensor: now 0 mm, clearance 300 mm
+14:34:44 ESTKALMAN: State out of bounds, resetting
+14:34:45 AHOVER: not ready: drone not level (checks 0x00E00)
+14:34:45 AHOVER:   back sensor: now 673 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:34:46 AHOVER:   left sensor: now 775 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:34:46 AHOVER:   right sensor: now 44 mm, clearance 300 mm
+14:34:47 AHOVER: not ready: drone not level (checks 0x00A00)
+14:34:47 AHOVER:   front sensor: now 2509 mm, clearance 300 mm (held: was closer < 1 s ago)
+14:34:48 AHOVER:   left sensor: now 32766 mm (no target), clearance 300 mm (held: was closer < 1 s ago)
+14:34:48 AHOVER:   right sensor: now 42 mm, clearance 300 mm
