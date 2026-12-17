@@ -65,7 +65,8 @@ float rangeGet(rangeDirection_t direction)
   return ranges[direction];
 }
 
-void rangeEnqueueDownRangeInEstimator(float distance, float stdDev, uint32_t timeStamp) {
+// Weak: an app can replace it, e.g. to account for obstacles below (examples/app_obstacle_avoidance)
+__attribute__((weak)) void rangeEnqueueDownRangeInEstimator(float distance, float stdDev, uint32_t timeStamp) {
   tofMeasurement_t tofData;
   tofData.timestamp = timeStamp;
   tofData.distance = distance;
